@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
-import { setAuthToken, setRefreshToken, setUser } from '@/lib/auth';
+import { setAuthToken, setRefreshToken, setUser, getAuthToken, getUser } from '@/lib/auth';
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
 
 export default function LoginPage() {
@@ -15,6 +15,17 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  // If already signed in (valid session from last time), skip the form and go home.
+  useEffect(() => {
+    if (!getAuthToken()) return;
+    const existing = getUser();
+    if (!existing?.role) return;
+    if (existing.role === 'admin') router.replace('/admin');
+    else if (existing.role === 'school_poc') router.replace('/school-poc');
+    else if (existing.role === 'association') router.replace('/association/login');
+    else router.replace('/student/dashboard');
+  }, [router]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

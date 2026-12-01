@@ -8,7 +8,7 @@ import { isStudent, getUser, setUser as persistUser } from '@/lib/auth';
 import { useAuthStore } from '@/store/useAuthStore';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import {
-  ArrowLeft, User, School, MapPin, Globe2, Save, Award, Sparkles,
+  User, School, MapPin, Globe2, Save, Award, Sparkles,
   CheckCircle, Lock, GraduationCap, Target, Star, Trophy,
 } from 'lucide-react';
 
@@ -157,31 +157,6 @@ export default function StudentProfilePage() {
 
   return (
     <div className="gamified-dash gamified-dash-bg min-h-screen pb-24">
-      {/* ── Header ── */}
-      <div className="bg-[linear-gradient(120deg,#123420,#08160D)] sticky top-16 z-30 border-b border-[#C9A84C]/20">
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-          <div className="flex justify-between items-center gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="hex w-9 h-9 bg-[#C9A84C] flex items-center justify-center flex-shrink-0">
-                <User className="w-4 h-4 text-[#0E2A1B]" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-lg sm:text-2xl font-extrabold text-white truncate disp">My Profile</h1>
-                <p className="text-[#9FB5A6] text-xs hidden xs:block">Your Titan identity, progress and achievements</p>
-              </div>
-            </div>
-            <button
-              onClick={() => router.push('/student/dashboard')}
-              className="flex items-center gap-1.5 px-4 py-2 border border-[#C9A84C]/60 text-[#E5C872] text-[13px] font-bold hover:bg-[#C9A84C]/10 transition-all flex-shrink-0"
-              style={CUT_SM}
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Dashboard</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
       <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-6">
         {/* Profile Header Card */}
         <div className="bg-white cut-panel border border-[#E7E3D6] p-6 sm:p-8">

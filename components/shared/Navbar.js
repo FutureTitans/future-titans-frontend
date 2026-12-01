@@ -73,7 +73,10 @@ export default function Navbar() {
   const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
 
   const publicPages = ['/', '/about-us', '/team', '/for-parents', '/for-schools', '/future-titans', '/academy', '/success-stories', '/media', '/contact', '/innovation-club', '/signup'];
-  if (publicPages.includes(pathname) || pathname?.startsWith('/school-poc') || pathname?.startsWith('/association')) return null;
+  // Auth pages are self-contained (own "Back to Home" header) — never show the app navbar,
+  // otherwise a stale/valid session renders the logged-in bar over the login form.
+  const authPages = ['/login', '/forgot-password', '/reset-password'];
+  if (publicPages.includes(pathname) || authPages.includes(pathname) || pathname?.startsWith('/school-poc') || pathname?.startsWith('/association')) return null;
   if (pathname?.startsWith('/student/innovation-club')) return null;
   if (!mounted) return null;
 

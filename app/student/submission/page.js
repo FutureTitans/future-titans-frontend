@@ -6,7 +6,7 @@ import { submission, payment, auth } from '@/lib/api';
 import { isStudent } from '@/lib/auth';
 import { upload } from '@vercel/blob/client';
 import {
-  Save, Send, FileText, Video, AlertCircle, CheckCircle, ArrowLeft, ArrowRight,
+  Save, Send, FileText, Video, AlertCircle, CheckCircle, ArrowRight,
   Users, Target, HelpCircle, Lightbulb, Globe, Wallet, Brain, Paperclip, Plus, X,
 } from 'lucide-react';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
@@ -734,31 +734,6 @@ export default function IdeaSubmissionPage() {
 
   return (
     <div className="gamified-dash gamified-dash-bg min-h-screen pb-24">
-      {/* ── Header ── */}
-      <div className="bg-[linear-gradient(120deg,#123420,#08160D)] sticky top-16 z-30 border-b border-[#C9A84C]/20">
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-          <div className="flex justify-between items-center gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="hex w-9 h-9 bg-[#C9A84C] flex items-center justify-center flex-shrink-0">
-                <Lightbulb className="w-4 h-4 text-[#0E2A1B]" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-lg sm:text-2xl font-extrabold text-white truncate disp">Build Your Idea</h1>
-                <p className="text-[#9FB5A6] text-xs hidden xs:block">Submit your innovation for the Future Titans Challenge</p>
-              </div>
-            </div>
-            <button
-              onClick={() => router.push('/student/dashboard')}
-              className="flex items-center gap-1.5 px-4 py-2 border border-[#C9A84C]/60 text-[#E5C872] text-[13px] font-bold hover:bg-[#C9A84C]/10 transition-all flex-shrink-0"
-              style={CUT_SM}
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Dashboard</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
       <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
         {/* Mobile Section Steps */}
         <div className="lg:hidden mb-4">
