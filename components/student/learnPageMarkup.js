@@ -106,6 +106,7 @@ function esc(s) {
 
 const LEVEL_LABEL_BY_INDEX = ['LEVEL 1', 'LEVEL 2', 'LEVEL 3', 'LEVEL 4', 'LEVEL 5', 'LEVEL 6', 'LEVEL 7', 'LEVEL 8'];
 const DIFFICULTY_LABEL = { beginner: 'BEGINNER', intermediate: 'INTERMEDIATE', advanced: 'ADVANCED' };
+const DIFFICULTY_CLASS_RANGE = { beginner: 'Class 6–7', intermediate: 'Class 8–10', advanced: 'Class 11–12' };
 
 // Icons rendered inside the node circle above each card.
 const NODE_ICON_BY_INDEX = [
@@ -207,6 +208,7 @@ export function buildCardHtml(module, index, isPaid) {
   const isStarted = pct > 0 && !isDone;
   const unlocked = true;
   const difficulty = DIFFICULTY_LABEL[module.difficulty] || (module.difficulty || '').toUpperCase();
+  const classRange = DIFFICULTY_CLASS_RANGE[module.difficulty] || '';
   const levelLabel = LEVEL_LABEL_BY_INDEX[index] || `LEVEL ${index + 1}`;
   const timeMin = module.estimatedCompletionTime || 60;
   const chapters = module.chapters?.length || 0;
@@ -251,6 +253,11 @@ export function buildCardHtml(module, index, isPaid) {
 
         <h3 style="margin:15px 0 0;font-size:clamp(16.5px,1.28vw,19px);font-weight:700;line-height:1.32;letter-spacing:-.01em;color:#22313C;min-height:2.6em;text-wrap:pretty;">${esc(module.title || 'Untitled module')}</h3>
         <p style="margin:9px 0 0;font-size:13px;line-height:1.6;color:#5F6D64;min-height:3.2em;">${esc(module.description || '')}</p>
+
+        ${classRange ? `<div style="display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:12px;padding:5px 11px;border-radius:999px;background:#F7EFD7;border:1px solid rgba(201,162,39,.4);">
+          <svg viewBox="0 0 18 18" style="width:13px;height:13px;flex:none;"><path d="M9 2.4L2.4 5.6 9 8.8l6.6-3.2zM4.6 7.4v3.4c0 1.2 2 2.2 4.4 2.2s4.4-1 4.4-2.2V7.4" style="fill:none;stroke:#8A6A0C;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;"></path></svg>
+          <span style="font-size:11.5px;font-weight:700;letter-spacing:.01em;color:#6E5407;">Recommended for ${esc(classRange)}</span>
+        </div>` : ''}
 
         <div style="display:flex;align-items:center;gap:22px;margin-top:14px;">
           <span style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:#4C594F;">

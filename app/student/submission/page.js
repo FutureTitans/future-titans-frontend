@@ -5,8 +5,32 @@ import { useRouter } from 'next/navigation';
 import { submission, payment, auth } from '@/lib/api';
 import { isStudent } from '@/lib/auth';
 import { upload } from '@vercel/blob/client';
-import { Save, Send, Upload, FileText, Video, AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react';
+import {
+  Save, Send, FileText, Video, AlertCircle, CheckCircle, ArrowLeft, ArrowRight,
+  Users, Target, HelpCircle, Lightbulb, Globe, Wallet, Brain, Paperclip, Plus, X,
+} from 'lucide-react';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
+
+// ── Titan theme field helpers (match the student dashboard) ──
+const fieldLabel = 'block text-[12px] font-bold uppercase tracking-wide text-[#0E2A1B] mb-2';
+const fieldBase = 'w-full px-4 py-2.5 bg-[#FAFAF6] border text-sm text-[#0E2A1B] placeholder:text-[#9A9E96] focus:outline-none focus:bg-white focus:border-[#C9A84C] focus:ring-2 focus:ring-[#C9A84C]/15 transition';
+const inputCls = (err) => `${fieldBase} ${err ? 'border-[#C0493B]' : 'border-[#E7E3D6]'}`;
+const errText = 'text-[#C0493B] text-xs mt-1.5 font-medium';
+const counterCls = 'text-[#B8952E] font-bold ml-2';
+
+const CUT_SM = { clipPath: 'polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px)' };
+const CUT_MD = { clipPath: 'polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px)' };
+
+function SectionHeader({ Icon, title }) {
+  return (
+    <div className="flex items-center gap-3 mb-6">
+      <div className="hex w-10 h-10 bg-[#EAF0EA] flex items-center justify-center flex-shrink-0">
+        <Icon className="w-5 h-5 text-[#1E5233]" />
+      </div>
+      <h3 className="text-[#0E2A1B] text-xl font-extrabold leading-tight disp">{title}</h3>
+    </div>
+  );
+}
 
 export default function IdeaSubmissionPage() {
   const router = useRouter();
@@ -61,15 +85,15 @@ export default function IdeaSubmissionPage() {
   const [errors, setErrors] = useState({});
 
   const sections = [
-    { id: 0, title: 'Participant Details', icon: '👥' },
-    { id: 1, title: 'Project Overview', icon: '🎯' },
-    { id: 2, title: 'Problem Statement', icon: '❓' },
-    { id: 3, title: 'Solution Overview', icon: '💡' },
-    { id: 4, title: 'Market & Impact', icon: '🌍' },
-    { id: 5, title: 'Business Model', icon: '💰' },
-    { id: 6, title: 'Think Like a Titan', icon: '🧠' },
-    { id: 7, title: 'Additional Info', icon: '📝' },
-    { id: 8, title: 'File Uploads', icon: '📎' },
+    { id: 0, title: 'Participant Details', Icon: Users },
+    { id: 1, title: 'Project Overview', Icon: Target },
+    { id: 2, title: 'Problem Statement', Icon: HelpCircle },
+    { id: 3, title: 'Solution Overview', Icon: Lightbulb },
+    { id: 4, title: 'Market & Impact', Icon: Globe },
+    { id: 5, title: 'Business Model', Icon: Wallet },
+    { id: 6, title: 'Think Like a Titan', Icon: Brain },
+    { id: 7, title: 'Additional Info', Icon: FileText },
+    { id: 8, title: 'File Uploads', Icon: Paperclip },
   ];
 
   useEffect(() => {
@@ -300,49 +324,52 @@ export default function IdeaSubmissionPage() {
     }
   };
 
-  const renderSection = () => {
+  const renderFields = () => {
     switch (currentSection) {
       case 0: // Participant Details
         return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold mb-4">👥 Participant Details</h3>
-
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium mb-2">Team Members (max 3)</label>
+              <label className={fieldLabel}>Team Members (max 3)</label>
               {formData.teamMembers.map((member, index) => (
-                <div key={index} className="border border-neutral-border rounded-lg p-4 mb-4">
+                <div key={index} className="bg-[#FAFAF6] border border-[#E7E3D6] cut-card p-4 mb-4">
                   <div className="flex justify-between items-center mb-3">
-                    <h4 className="font-medium">Team Member {index + 1}</h4>
+                    <div className="flex items-center gap-2">
+                      <span className="hex w-6 h-6 bg-[#EAF0EA] flex items-center justify-center text-[11px] font-extrabold text-[#1E5233] disp">
+                        {index + 1}
+                      </span>
+                      <h4 className="font-bold text-sm text-[#0E2A1B]">Team Member {index + 1}</h4>
+                    </div>
                     {index > 0 && (
                       <button
                         onClick={() => removeTeamMember(index)}
-                        className="text-semantic-error hover:text-red-600 text-sm"
+                        className="text-[#C0493B] hover:text-[#9B372C] text-xs font-bold flex items-center gap-1 transition"
                       >
-                        Remove
+                        <X className="w-3.5 h-3.5" /> Remove
                       </button>
                     )}
                   </div>
-                  <div className="grid md:grid-cols-3 gap-4">
+                  <div className="grid md:grid-cols-3 gap-3">
                     <input
                       type="text"
                       placeholder="Full Name"
                       value={member.name}
                       onChange={(e) => handleTeamMemberChange(index, 'name', e.target.value)}
-                      className="w-full px-3 py-2 border border-neutral-border rounded-lg"
+                      className={inputCls(false)}
                     />
                     <input
                       type="email"
                       placeholder="Email"
                       value={member.email}
                       onChange={(e) => handleTeamMemberChange(index, 'email', e.target.value)}
-                      className="w-full px-3 py-2 border border-neutral-border rounded-lg"
+                      className={inputCls(false)}
                     />
                     <input
                       type="text"
                       placeholder="Role"
                       value={member.role}
                       onChange={(e) => handleTeamMemberChange(index, 'role', e.target.value)}
-                      className="w-full px-3 py-2 border border-neutral-border rounded-lg"
+                      className={inputCls(false)}
                     />
                   </div>
                 </div>
@@ -351,9 +378,9 @@ export default function IdeaSubmissionPage() {
               {formData.teamMembers.length < 3 && (
                 <button
                   onClick={addTeamMember}
-                  className="text-primary-red hover:text-primary-darkRed transition"
+                  className="flex items-center gap-1.5 text-[#1E5233] hover:text-[#0E2A1B] text-sm font-bold transition"
                 >
-                  + Add Team Member
+                  <Plus className="w-4 h-4" /> Add Team Member
                 </button>
               )}
             </div>
@@ -362,27 +389,25 @@ export default function IdeaSubmissionPage() {
 
       case 1: // Project Overview
         return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold mb-4">🎯 Project Overview</h3>
-
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium mb-2">Project Title *</label>
+              <label className={fieldLabel}>Project Title *</label>
               <input
                 type="text"
                 value={formData.projectTitle}
                 onChange={(e) => handleInputChange('projectTitle', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg ${errors.projectTitle ? 'border-semantic-error' : 'border-neutral-border'}`}
+                className={inputCls(errors.projectTitle)}
                 placeholder="Enter your project title"
               />
-              {errors.projectTitle && <p className="text-semantic-error text-sm mt-1">{errors.projectTitle}</p>}
+              {errors.projectTitle && <p className={errText}>{errors.projectTitle}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Category *</label>
+              <label className={fieldLabel}>Category *</label>
               <select
                 value={formData.category}
                 onChange={(e) => handleInputChange('category', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg ${errors.category ? 'border-semantic-error' : 'border-neutral-border'}`}
+                className={inputCls(errors.category)}
               >
                 <option value="">Select a category</option>
                 <option value="Sustainability & Climate Action">Sustainability & Climate Action</option>
@@ -392,54 +417,52 @@ export default function IdeaSubmissionPage() {
                 <option value="Education & Workforce Development">Education & Workforce Development</option>
                 <option value="Others">Others</option>
               </select>
-              {errors.category && <p className="text-semantic-error text-sm mt-1">{errors.category}</p>}
+              {errors.category && <p className={errText}>{errors.category}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">
+              <label className={fieldLabel}>
                 Elevator Pitch * (Max 100 words)
-                <span className="text-neutral-medium ml-2">
+                <span className={counterCls}>
                   {formData.elevatorPitch ? formData.elevatorPitch.split(' ').length : 0}/100 words
                 </span>
               </label>
               <textarea
                 value={formData.elevatorPitch}
                 onChange={(e) => handleInputChange('elevatorPitch', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg h-24 ${errors.elevatorPitch ? 'border-semantic-error' : 'border-neutral-border'}`}
+                className={`${inputCls(errors.elevatorPitch)} h-24`}
                 placeholder="Describe your project in a compelling elevator pitch"
               />
-              {errors.elevatorPitch && <p className="text-semantic-error text-sm mt-1">{errors.elevatorPitch}</p>}
+              {errors.elevatorPitch && <p className={errText}>{errors.elevatorPitch}</p>}
             </div>
           </div>
         );
 
       case 2: // Problem Statement
         return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold mb-4">❓ Problem Statement</h3>
-
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium mb-2">
+              <label className={fieldLabel}>
                 What problem are you solving? * (Max 150 words)
-                <span className="text-neutral-medium ml-2">
+                <span className={counterCls}>
                   {formData.problemStatement ? formData.problemStatement.split(' ').length : 0}/150 words
                 </span>
               </label>
               <textarea
                 value={formData.problemStatement}
                 onChange={(e) => handleInputChange('problemStatement', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg h-32 ${errors.problemStatement ? 'border-semantic-error' : 'border-neutral-border'}`}
+                className={`${inputCls(errors.problemStatement)} h-32`}
                 placeholder="Clearly describe the problem you're addressing"
               />
-              {errors.problemStatement && <p className="text-semantic-error text-sm mt-1">{errors.problemStatement}</p>}
+              {errors.problemStatement && <p className={errText}>{errors.problemStatement}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Existing Solutions & Gaps</label>
+              <label className={fieldLabel}>Existing Solutions &amp; Gaps</label>
               <textarea
                 value={formData.existingSolutions}
                 onChange={(e) => handleInputChange('existingSolutions', e.target.value)}
-                className="w-full px-3 py-2 border border-neutral-border rounded-lg h-24"
+                className={`${inputCls(false)} h-24`}
                 placeholder="What solutions already exist and what gaps do they have?"
               />
             </div>
@@ -448,31 +471,29 @@ export default function IdeaSubmissionPage() {
 
       case 3: // Solution Overview
         return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold mb-4">💡 Solution Overview</h3>
-
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium mb-2">
+              <label className={fieldLabel}>
                 Your Innovation * (Max 200 words)
-                <span className="text-neutral-medium ml-2">
+                <span className={counterCls}>
                   {formData.solutionOverview ? formData.solutionOverview.split(' ').length : 0}/200 words
                 </span>
               </label>
               <textarea
                 value={formData.solutionOverview}
                 onChange={(e) => handleInputChange('solutionOverview', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg h-32 ${errors.solutionOverview ? 'border-semantic-error' : 'border-neutral-border'}`}
+                className={`${inputCls(errors.solutionOverview)} h-32`}
                 placeholder="Describe your innovative solution"
               />
-              {errors.solutionOverview && <p className="text-semantic-error text-sm mt-1">{errors.solutionOverview}</p>}
+              {errors.solutionOverview && <p className={errText}>{errors.solutionOverview}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Prototype / Proof of Concept (If Applicable)</label>
+              <label className={fieldLabel}>Prototype / Proof of Concept (If Applicable)</label>
               <textarea
                 value={formData.prototypeDescription}
                 onChange={(e) => handleInputChange('prototypeDescription', e.target.value)}
-                className="w-full px-3 py-2 border border-neutral-border rounded-lg h-24"
+                className={`${inputCls(false)} h-24`}
                 placeholder="Describe any prototypes or proof of concept you've developed"
               />
             </div>
@@ -482,35 +503,33 @@ export default function IdeaSubmissionPage() {
       // Market & Impact
       case 4:
         return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold mb-4">🌍 Market & Impact</h3>
-
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium mb-2">Who are your target users or beneficiaries?</label>
+              <label className={fieldLabel}>Who are your target users or beneficiaries?</label>
               <textarea
                 value={formData.userTypes}
                 onChange={(e) => handleInputChange('userTypes', e.target.value)}
-                className="w-full px-3 py-2 border border-neutral-border rounded-lg h-24"
+                className={`${inputCls(false)} h-24`}
                 placeholder="Describe the groups of people or organizations that will benefit from your solution"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">How will you reach them?</label>
+              <label className={fieldLabel}>How will you reach them?</label>
               <textarea
                 value={formData.reachStrategy}
                 onChange={(e) => handleInputChange('reachStrategy', e.target.value)}
-                className="w-full px-3 py-2 border border-neutral-border rounded-lg h-24"
+                className={`${inputCls(false)} h-24`}
                 placeholder="Channels, strategies, or partnerships you will use to reach your users"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">What impact do you want to create?</label>
+              <label className={fieldLabel}>What impact do you want to create?</label>
               <textarea
                 value={formData.impactDescription}
                 onChange={(e) => handleInputChange('impactDescription', e.target.value)}
-                className="w-full px-3 py-2 border border-neutral-border rounded-lg h-24"
+                className={`${inputCls(false)} h-24`}
                 placeholder="Explain the positive change your project will create in people’s lives or society"
               />
             </div>
@@ -520,29 +539,27 @@ export default function IdeaSubmissionPage() {
       // Business Model
       case 5:
         return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold mb-4">💰 Business Model</h3>
-
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium mb-2">How will this project sustain itself financially?</label>
+              <label className={fieldLabel}>How will this project sustain itself financially?</label>
               <textarea
                 value={formData.businessModel}
                 onChange={(e) => handleInputChange('businessModel', e.target.value)}
-                className="w-full px-3 py-2 border border-neutral-border rounded-lg h-24"
+                className={`${inputCls(false)} h-24`}
                 placeholder="Explain how you will cover costs or generate revenue (if applicable)"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">What are your two biggest costs?</label>
-              <div className="grid md:grid-cols-2 gap-4">
+              <label className={fieldLabel}>What are your two biggest costs?</label>
+              <div className="grid md:grid-cols-2 gap-3">
                 <input
                   type="text"
                   value={formData.biggestCosts[0]}
                   onChange={(e) =>
                     handleInputChange('biggestCosts', [e.target.value, formData.biggestCosts[1]])
                   }
-                  className="w-full px-3 py-2 border border-neutral-border rounded-lg"
+                  className={inputCls(false)}
                   placeholder="Biggest cost #1"
                 />
                 <input
@@ -551,7 +568,7 @@ export default function IdeaSubmissionPage() {
                   onChange={(e) =>
                     handleInputChange('biggestCosts', [formData.biggestCosts[0], e.target.value])
                   }
-                  className="w-full px-3 py-2 border border-neutral-border rounded-lg"
+                  className={inputCls(false)}
                   placeholder="Biggest cost #2"
                 />
               </div>
@@ -562,35 +579,33 @@ export default function IdeaSubmissionPage() {
       // Think Like a Titan
       case 6:
         return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold mb-4">🧠 Think Like a Titan</h3>
-
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium mb-2">What skills or strengths does your team have?</label>
+              <label className={fieldLabel}>What skills or strengths does your team have?</label>
               <textarea
                 value={formData.teamSkills}
                 onChange={(e) => handleInputChange('teamSkills', e.target.value)}
-                className="w-full px-3 py-2 border border-neutral-border rounded-lg h-24"
+                className={`${inputCls(false)} h-24`}
                 placeholder="Describe your team’s skills (technical, creative, leadership, etc.)"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">What do you want to learn or improve through this challenge?</label>
+              <label className={fieldLabel}>What do you want to learn or improve through this challenge?</label>
               <textarea
                 value={formData.wantToLearn}
                 onChange={(e) => handleInputChange('wantToLearn', e.target.value)}
-                className="w-full px-3 py-2 border border-neutral-border rounded-lg h-24"
+                className={`${inputCls(false)} h-24`}
                 placeholder="Be honest about areas you want to grow in as an innovator or entrepreneur"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">If selected, how will you improve your idea or pitch?</label>
+              <label className={fieldLabel}>If selected, how will you improve your idea or pitch?</label>
               <textarea
                 value={formData.improvementPlan}
                 onChange={(e) => handleInputChange('improvementPlan', e.target.value)}
-                className="w-full px-3 py-2 border border-neutral-border rounded-lg h-24"
+                className={`${inputCls(false)} h-24`}
                 placeholder="Describe concrete steps you would take to strengthen your project and presentation"
               />
             </div>
@@ -600,34 +615,29 @@ export default function IdeaSubmissionPage() {
       // Additional Info
       case 7:
         return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold mb-4">📝 Additional Information</h3>
-
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium mb-2">
+              <label className={fieldLabel}>
                 What inspired this idea? (Max 50 words)
-                <span className="text-neutral-medium ml-2">
+                <span className={counterCls}>
                   {formData.inspiration ? formData.inspiration.split(' ').length : 0}/50 words
                 </span>
               </label>
               <textarea
                 value={formData.inspiration}
                 onChange={(e) => handleInputChange('inspiration', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg h-24 ${errors.inspiration ? 'border-semantic-error' : 'border-neutral-border'
-                  }`}
+                className={`${inputCls(errors.inspiration)} h-24`}
                 placeholder="A short story or moment that sparked this project"
               />
-              {errors.inspiration && (
-                <p className="text-semantic-error text-sm mt-1">{errors.inspiration}</p>
-              )}
+              {errors.inspiration && <p className={errText}>{errors.inspiration}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Previous work or supporting information (optional)</label>
+              <label className={fieldLabel}>Previous work or supporting information (optional)</label>
               <textarea
                 value={formData.previousWork}
                 onChange={(e) => handleInputChange('previousWork', e.target.value)}
-                className="w-full px-3 py-2 border border-neutral-border rounded-lg h-24"
+                className={`${inputCls(false)} h-24`}
                 placeholder="Mention any earlier prototypes, experiments, or related work"
               />
             </div>
@@ -636,15 +646,15 @@ export default function IdeaSubmissionPage() {
 
       case 8: // File Uploads
         return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold mb-4">📎 File Uploads</h3>
-
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium mb-2">
+              <label className={fieldLabel}>
                 Idea Documentation PDF * (Max 5 pages, 10MB)
               </label>
-              <div className="border-2 border-dashed border-neutral-border rounded-lg p-6 text-center">
-                <FileText className="w-12 h-12 text-neutral-medium mx-auto mb-4" />
+              <div className="border-2 border-dashed border-[#D8D5CA] bg-[#FAFAF6] cut-card p-6 text-center">
+                <div className="hex w-14 h-14 bg-[#EAF0EA] flex items-center justify-center mx-auto mb-4">
+                  <FileText className="w-6 h-6 text-[#1E5233]" />
+                </div>
                 <input
                   type="file"
                   accept=".pdf"
@@ -654,30 +664,33 @@ export default function IdeaSubmissionPage() {
                 />
                 <label
                   htmlFor="pdf-upload"
-                  className="bg-primary-red text-white px-6 py-2 rounded-lg hover:bg-primary-darkRed transition cursor-pointer inline-block"
+                  className="inline-flex items-center gap-2 bg-[linear-gradient(120deg,#123420,#08160D)] text-[#E5C872] px-6 py-2.5 font-bold text-sm hover:brightness-110 transition cursor-pointer"
+                  style={CUT_MD}
                 >
                   Choose PDF File
                 </label>
                 {files.pdfFile && (
-                  <p className="mt-2 text-sm text-neutral-dark">
+                  <p className="mt-3 text-sm text-[#3B4A40] font-medium">
                     Selected: {files.pdfFile.name} ({(files.pdfFile.size / 1024 / 1024).toFixed(2)} MB)
                   </p>
                 )}
                 {!files.pdfFile && formData.pdfFile && (
-                  <p className="mt-2 text-sm text-emerald-600 flex items-center justify-center gap-1">
+                  <p className="mt-3 text-sm text-[#2C7A57] font-semibold flex items-center justify-center gap-1.5">
                     <CheckCircle className="w-4 h-4" /> PDF already uploaded from draft
                   </p>
                 )}
-                {errors.pdfFile && <p className="text-semantic-error text-sm mt-1">{errors.pdfFile}</p>}
+                {errors.pdfFile && <p className={errText}>{errors.pdfFile}</p>}
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">
+              <label className={fieldLabel}>
                 Video Pitch (Optional, Max 100MB)
               </label>
-              <div className="border-2 border-dashed border-neutral-border rounded-lg p-6 text-center">
-                <Video className="w-12 h-12 text-neutral-medium mx-auto mb-4" />
+              <div className="border-2 border-dashed border-[#D8D5CA] bg-[#FAFAF6] cut-card p-6 text-center">
+                <div className="hex w-14 h-14 bg-[#FBF3DA] flex items-center justify-center mx-auto mb-4">
+                  <Video className="w-6 h-6 text-[#B8952E]" />
+                </div>
                 <input
                   type="file"
                   accept="video/*"
@@ -687,16 +700,17 @@ export default function IdeaSubmissionPage() {
                 />
                 <label
                   htmlFor="video-upload"
-                  className="bg-accent-gold text-white px-6 py-2 rounded-lg hover:bg-accent-amber transition cursor-pointer inline-block"
+                  className="inline-flex items-center gap-2 bg-[linear-gradient(135deg,#E5C872,#C9A84C)] text-[#0E2A1B] px-6 py-2.5 font-bold text-sm hover:brightness-105 transition cursor-pointer"
+                  style={CUT_MD}
                 >
                   Choose Video File
                 </label>
                 {files.videoFile && (
-                  <p className="mt-2 text-sm text-neutral-dark">
+                  <p className="mt-3 text-sm text-[#3B4A40] font-medium">
                     Selected: {files.videoFile.name} ({(files.videoFile.size / 1024 / 1024).toFixed(2)} MB)
                   </p>
                 )}
-                {errors.videoFile && <p className="text-semantic-error text-sm mt-1">{errors.videoFile}</p>}
+                {errors.videoFile && <p className={errText}>{errors.videoFile}</p>}
               </div>
             </div>
           </div>
@@ -705,7 +719,7 @@ export default function IdeaSubmissionPage() {
       default:
         return (
           <div className="text-center py-12">
-            <p className="text-neutral-medium">Section under development</p>
+            <p className="text-[#9A9E96]">Section under development</p>
           </div>
         );
     }
@@ -715,19 +729,28 @@ export default function IdeaSubmissionPage() {
     return <LoadingSpinner message="Loading submission form..." />;
   }
 
+  const current = sections[currentSection];
+  const progressPct = ((currentSection + 1) / sections.length) * 100;
+
   return (
-    <div className="min-h-[calc(100dvh-4rem)] relative">
-      {/* Header */}
-      <div className="glass-strong border-b border-white/20 sticky top-16 z-30">
-        <div className="container-lg py-3 sm:py-4">
+    <div className="gamified-dash gamified-dash-bg min-h-screen pb-24">
+      {/* ── Header ── */}
+      <div className="bg-[linear-gradient(120deg,#123420,#08160D)] sticky top-16 z-30 border-b border-[#C9A84C]/20">
+        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
           <div className="flex justify-between items-center gap-4">
-            <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold gradient-text truncate">Idea Submission</h1>
-              <p className="text-gray-500 text-xs sm:text-sm hidden xs:block">Submit your innovation for the Future Titans Challenge</p>
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="hex w-9 h-9 bg-[#C9A84C] flex items-center justify-center flex-shrink-0">
+                <Lightbulb className="w-4 h-4 text-[#0E2A1B]" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-2xl font-extrabold text-white truncate disp">Build Your Idea</h1>
+                <p className="text-[#9FB5A6] text-xs hidden xs:block">Submit your innovation for the Future Titans Challenge</p>
+              </div>
             </div>
             <button
               onClick={() => router.push('/student/dashboard')}
-              className="text-[#D4AF37] hover:text-[#B8952E] transition flex items-center gap-1.5 text-sm font-medium flex-shrink-0"
+              className="flex items-center gap-1.5 px-4 py-2 border border-[#C9A84C]/60 text-[#E5C872] text-[13px] font-bold hover:bg-[#C9A84C]/10 transition-all flex-shrink-0"
+              style={CUT_SM}
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -736,54 +759,60 @@ export default function IdeaSubmissionPage() {
         </div>
       </div>
 
-      <div className="container-lg py-4 sm:py-8 pb-24">
+      <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
         {/* Mobile Section Steps */}
         <div className="lg:hidden mb-4">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
             {sections.map((section) => {
               const sectionErrors = getSectionErrors();
               const hasError = !!sectionErrors[section.id];
+              const active = currentSection === section.id;
               return (
                 <button
                   key={section.id}
                   onClick={() => setCurrentSection(section.id)}
-                  className={`relative flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all ${
-                    currentSection === section.id
-                      ? 'bg-gradient-to-r from-[#D4AF37] to-[#B8952E] text-white shadow-md'
+                  className={`relative flex items-center gap-1.5 pl-1.5 pr-3 py-1.5 text-xs font-bold whitespace-nowrap flex-shrink-0 transition-all ${
+                    active
+                      ? 'bg-[linear-gradient(120deg,#123420,#08160D)] text-white'
                       : hasError
-                        ? 'bg-red-50 text-red-600 border border-red-300'
-                        : 'bg-white/60 text-gray-500 border border-gray-200'
+                        ? 'bg-[#FBECE9] text-[#C0493B] border border-[#E8C5BF]'
+                        : 'bg-white text-[#3B4A40] border border-[#E7E3D6]'
                   }`}
+                  style={CUT_SM}
                 >
-                  <span>{section.icon}</span>
+                  <span className={`hex w-5 h-5 flex items-center justify-center text-[10px] font-extrabold disp ${active ? 'bg-[#C9A84C] text-[#0E2A1B]' : hasError ? 'bg-[#F6DAD5] text-[#C0493B]' : 'bg-[#EAF0EA] text-[#1E5233]'}`}>
+                    {String(section.id + 1).padStart(2, '0')}
+                  </span>
                   <span>{section.title}</span>
-                  {hasError && (
-                    <span className="w-2 h-2 bg-red-500 rounded-full flex-shrink-0" />
-                  )}
                 </button>
               );
             })}
           </div>
           <div className="mt-3 flex items-center gap-3">
-            <div className="flex-1 bg-gray-200 rounded-full h-1.5">
-              <div className="bg-gradient-to-r from-[#D4AF37] to-[#F5D76E] h-1.5 rounded-full transition-all" style={{ width: `${((currentSection + 1) / sections.length) * 100}%` }} />
+            <div className="flex-1 relative h-2.5 bg-[#EDEBE2] overflow-hidden">
+              <div className="absolute inset-y-0 left-0 bg-[#C9A84C] transition-all duration-500" style={{ width: `${progressPct}%` }} />
+              <div className="absolute inset-0 flex">
+                {Array.from({ length: sections.length }).map((_, i) => (
+                  <span key={i} className="flex-1 border-r border-white/70 last:border-r-0" />
+                ))}
+              </div>
             </div>
-            <span className="text-xs font-bold text-gray-500">{currentSection + 1}/{sections.length}</span>
+            <span className="text-xs font-extrabold text-[#0E2A1B] disp">{currentSection + 1}/{sections.length}</span>
           </div>
         </div>
 
         {Object.keys(errors).length > 0 && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-xl">
+          <div className="mb-5 p-4 bg-[#FBECE9] border border-[#E8C5BF] cut-card">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-5 h-5 text-[#C0493B] flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-semibold text-red-700 mb-2">Please fix the following errors before submitting:</p>
+                <p className="text-sm font-bold text-[#9B372C] mb-2">Please fix the following errors before submitting:</p>
                 <ul className="space-y-1">
                   {Object.entries(errors).map(([field, message]) => (
                     <li key={field}>
                       <button
                         onClick={() => setCurrentSection(fieldToSection[field] ?? 0)}
-                        className="text-sm text-red-600 hover:text-red-800 hover:underline text-left"
+                        className="text-sm text-[#C0493B] hover:text-[#9B372C] hover:underline text-left"
                       >
                         {sections[fieldToSection[field]]?.title}: {message}
                       </button>
@@ -798,41 +827,53 @@ export default function IdeaSubmissionPage() {
         <div className="flex gap-6 lg:gap-8">
           {/* Desktop Sidebar */}
           <div className="hidden lg:block w-72 flex-shrink-0">
-            <div className="card sticky top-36">
-              <h3 className="font-bold mb-4 text-gray-800">Sections</h3>
-              <div className="space-y-1">
+            <div className="bg-white cut-panel border border-[#E7E3D6] p-5 sticky top-36">
+              <div className="flex items-center gap-2.5 mb-5">
+                <div className="hex w-8 h-8 bg-[#C9A84C] flex items-center justify-center">
+                  <Target className="w-4 h-4 text-[#0E2A1B]" />
+                </div>
+                <h3 className="font-extrabold text-[#0E2A1B] text-base disp">Sections</h3>
+              </div>
+              <div className="space-y-1.5">
                 {sections.map((section) => {
                   const sectionErrors = getSectionErrors();
                   const hasError = !!sectionErrors[section.id];
+                  const active = currentSection === section.id;
                   return (
                     <button
                       key={section.id}
                       onClick={() => setCurrentSection(section.id)}
-                      className={`w-full text-left p-3 rounded-xl transition flex items-center gap-3 ${
-                        currentSection === section.id
-                          ? 'bg-gradient-to-r from-[#D4AF37] to-[#B8952E] text-white shadow-md'
+                      className={`w-full text-left p-2.5 transition flex items-center gap-3 ${
+                        active
+                          ? 'bg-[linear-gradient(120deg,#123420,#08160D)] text-white'
                           : hasError
-                            ? 'bg-red-50 text-red-600 border border-red-200'
-                            : 'hover:bg-white/60 text-gray-600'
+                            ? 'bg-[#FBECE9] text-[#C0493B] border border-[#E8C5BF]'
+                            : 'hover:bg-[#F6F5EF] text-[#3B4A40]'
                       }`}
+                      style={active || hasError ? CUT_SM : undefined}
                     >
-                      <span className="text-base">{section.icon}</span>
-                      <span className="text-sm font-medium flex-1">{section.title}</span>
-                      {hasError && (
-                        <span className="w-2 h-2 bg-red-500 rounded-full flex-shrink-0" />
-                      )}
+                      <span className={`hex w-7 h-7 flex items-center justify-center text-[11px] font-extrabold disp flex-shrink-0 ${active ? 'bg-[#C9A84C] text-[#0E2A1B]' : hasError ? 'bg-[#F6DAD5] text-[#C0493B]' : 'bg-[#EAF0EA] text-[#1E5233]'}`}>
+                        {String(section.id + 1).padStart(2, '0')}
+                      </span>
+                      <span className="text-sm font-bold flex-1">{section.title}</span>
+                      {hasError && <span className="w-2 h-2 bg-[#C0493B] rounded-full flex-shrink-0" />}
                     </button>
                   );
                 })}
               </div>
 
-              <div className="mt-6 pt-6 border-t border-gray-100">
+              <div className="mt-6 pt-5 border-t border-[#ECEAE0]">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm text-gray-500">Progress</span>
-                  <span className="text-sm font-semibold text-gray-700">{Math.round(((currentSection + 1) / sections.length) * 100)}%</span>
+                  <span className="text-[11px] text-[#8A9A8E] font-bold uppercase tracking-widest">Progress</span>
+                  <span className="text-sm font-extrabold text-[#0E2A1B] disp">{Math.round(progressPct)}%</span>
                 </div>
-                <div className="w-full bg-gray-100 rounded-full h-2">
-                  <div className="bg-gradient-to-r from-[#D4AF37] to-[#F5D76E] h-2 rounded-full transition-all" style={{ width: `${((currentSection + 1) / sections.length) * 100}%` }} />
+                <div className="relative h-2.5 bg-[#EDEBE2] overflow-hidden">
+                  <div className="absolute inset-y-0 left-0 bg-[#C9A84C] transition-all duration-500" style={{ width: `${progressPct}%` }} />
+                  <div className="absolute inset-0 flex">
+                    {Array.from({ length: sections.length }).map((_, i) => (
+                      <span key={i} className="flex-1 border-r border-white/70 last:border-r-0" />
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -840,14 +881,17 @@ export default function IdeaSubmissionPage() {
 
           {/* Main Content */}
           <div className="flex-1 min-w-0">
-            <div className="card">
-              {renderSection()}
+            <div className="bg-white cut-panel border border-[#E7E3D6] p-6 sm:p-8">
+              <SectionHeader Icon={current.Icon} title={current.title} />
 
-              <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-6 border-t border-gray-100 mt-6">
+              {renderFields()}
+
+              <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-6 border-t border-[#ECEAE0] mt-8">
                 <button
                   onClick={() => setCurrentSection(Math.max(0, currentSection - 1))}
                   disabled={currentSection === 0}
-                  className="px-5 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
+                  className="px-5 py-3 bg-[#F6F5EF] border border-[#E7E3D6] text-[#3B4A40] hover:bg-[#EDEBE2] transition disabled:opacity-50 disabled:cursor-not-allowed text-sm font-bold"
+                  style={CUT_SM}
                 >
                   Previous
                 </button>
@@ -856,7 +900,8 @@ export default function IdeaSubmissionPage() {
                   <button
                     onClick={saveDraft}
                     disabled={saving}
-                    className="flex items-center justify-center gap-2 px-5 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition disabled:opacity-50 text-sm font-medium"
+                    className="flex items-center justify-center gap-2 px-5 py-3 bg-white border-2 border-[#0E2A1B]/15 text-[#0E2A1B] hover:border-[#C9A84C] transition disabled:opacity-50 text-sm font-bold"
+                    style={CUT_SM}
                   >
                     <Save className="w-4 h-4" />
                     {saving ? 'Saving...' : 'Save Draft'}
@@ -865,15 +910,17 @@ export default function IdeaSubmissionPage() {
                   {currentSection < sections.length - 1 ? (
                     <button
                       onClick={() => setCurrentSection(currentSection + 1)}
-                      className="glass-button px-6 py-3 text-sm"
+                      className="flex items-center justify-center gap-2 px-6 py-3 bg-[linear-gradient(120deg,#123420,#08160D)] text-[#E5C872] hover:brightness-110 transition text-sm font-bold"
+                      style={CUT_MD}
                     >
-                      Next
+                      Next <ArrowRight className="w-4 h-4" />
                     </button>
                   ) : (
                     <button
                       onClick={handleSubmit}
                       disabled={submitting}
-                      className="flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-full hover:bg-emerald-700 transition disabled:opacity-50 text-sm font-semibold"
+                      className="flex items-center justify-center gap-2 px-7 py-3 bg-[linear-gradient(135deg,#E5C872,#C9A84C)] text-[#0E2A1B] hover:brightness-105 transition disabled:opacity-50 text-sm font-extrabold shadow-[0_8px_24px_rgba(201,168,76,0.3)]"
+                      style={CUT_MD}
                     >
                       <Send className="w-4 h-4" />
                       {submitting ? 'Submitting...' : 'Submit Idea'}
@@ -885,6 +932,22 @@ export default function IdeaSubmissionPage() {
           </div>
         </div>
       </div>
+
+      <style jsx global>{`
+        .gamified-dash { font-family: var(--font-rajdhani), ui-sans-serif, system-ui, sans-serif; }
+        .gamified-dash h1, .gamified-dash h2, .gamified-dash h3, .gamified-dash .disp { font-family: var(--font-oxanium), ui-sans-serif, system-ui, sans-serif; }
+        .hex { clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); }
+        .cut-panel { clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); }
+        .cut-card { clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%, 0 16px); }
+        .gamified-dash-bg {
+          background-color: #F3F1E9;
+          background-image:
+            repeating-linear-gradient(60deg, rgba(14,42,27,0.04) 0 1px, transparent 1px 46px),
+            repeating-linear-gradient(-60deg, rgba(14,42,27,0.04) 0 1px, transparent 1px 46px);
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      `}</style>
     </div>
   );
 }
