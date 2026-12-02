@@ -103,14 +103,8 @@ export default function AdminLayout({ children }) {
 
   const SideContent = (
     <div className="side-inner">
-      {/* Brand */}
-      <div className="px-5 pt-6 pb-5" style={{ borderBottom: '1px solid rgba(243,217,139,.12)' }}>
-        <img src="/images/yp-landing/yp-logo-gold.png" alt="Youngpreneurs" style={{ height: 26, width: 'auto', objectFit: 'contain', objectPosition: 'left center', display: 'block' }} />
-        <div className="brand-tag" style={{ marginTop: 10 }}>Admin Console</div>
-      </div>
-
       {/* Nav */}
-      <nav className="scroll flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <nav className="scroll flex-1 px-3 pt-6 pb-4 space-y-1 overflow-y-auto">
         <div className="nav-label px-3 pb-2">Menu</div>
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -144,7 +138,7 @@ export default function AdminLayout({ children }) {
         )}
 
         {/* Sidebar */}
-        <aside className={`side fixed lg:sticky top-16 left-0 h-[calc(100dvh-4rem)] w-64 z-50 lg:z-auto transform transition-transform lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`side fixed top-16 left-0 h-[calc(100dvh-4rem)] w-64 z-50 transform transition-transform lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <div className="grid" />
           {/* Mobile close */}
           <button onClick={() => setSidebarOpen(false)} className="lg:hidden absolute top-5 right-4 z-10 p-1.5 rounded-lg" style={{ color: 'rgba(236,253,245,.7)' }}>
@@ -154,7 +148,7 @@ export default function AdminLayout({ children }) {
         </aside>
 
         {/* Main */}
-        <main className="flex-1 min-w-0">
+        <main className="flex-1 min-w-0 lg:ml-64">
           {/* Mobile top bar */}
           <div className="topbar lg:hidden sticky top-16 z-30 px-4 py-3 flex items-center gap-3">
             <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-lg" style={{ color: '#ECFDF5' }}>
