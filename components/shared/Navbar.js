@@ -76,7 +76,7 @@ export default function Navbar() {
   // Auth pages are self-contained (own "Back to Home" header) — never show the app navbar,
   // otherwise a stale/valid session renders the logged-in bar over the login form.
   const authPages = ['/login', '/forgot-password', '/reset-password'];
-  if (publicPages.includes(pathname) || authPages.includes(pathname) || pathname?.startsWith('/school-poc') || pathname?.startsWith('/association')) return null;
+  if (publicPages.includes(pathname) || authPages.includes(pathname) || pathname?.startsWith('/school-poc') || pathname?.startsWith('/association') || pathname?.startsWith('/careers')) return null;
   if (pathname?.startsWith('/student/innovation-club')) return null;
   if (!mounted) return null;
 
