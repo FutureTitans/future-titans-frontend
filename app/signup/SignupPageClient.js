@@ -78,9 +78,14 @@ export default function SignupPageClient() {
     password: '',
     confirmPassword: '',
     schoolSlug: initialSlug,
+    website: '', // honeypot — must stay empty
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const turnstileRef = useRef(null);
+  const turnstileWidget = useRef(null);
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -106,6 +111,33 @@ export default function SignupPageClient() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // Load Cloudflare Turnstile and render the widget (only when a site key is set).
+  useEffect(() => {
+    if (!siteKey) return;
+    const render = () => {
+      if (window.turnstile && turnstileRef.current && turnstileWidget.current === null) {
+        turnstileWidget.current = window.turnstile.render(turnstileRef.current, {
+          sitekey: siteKey,
+          callback: (t) => setCaptchaToken(t),
+          'error-callback': () => setCaptchaToken(''),
+          'expired-callback': () => setCaptchaToken(''),
+        });
+      }
+    };
+    if (window.turnstile) { render(); return; }
+    const id = 'cf-turnstile-script';
+    if (!document.getElementById(id)) {
+      const s = document.createElement('script');
+      s.id = id;
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+      s.async = true;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+    const iv = setInterval(() => { if (window.turnstile) { clearInterval(iv); render(); } }, 300);
+    return () => clearInterval(iv);
+  }, [siteKey]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -140,9 +172,13 @@ export default function SignupPageClient() {
       setErrors(formErrors);
       return;
     }
+    if (siteKey && !captchaToken) {
+      setErrors({ submit: 'Please complete the verification challenge below.' });
+      return;
+    }
     setIsLoading(true);
     try {
-      const response = await auth.signup(formData);
+      const response = await auth.signup({ ...formData, captchaToken });
       setAuthToken(response.accessToken);
       setRefreshToken(response.refreshToken);
       storeSetUser(response.user);
@@ -533,6 +569,20 @@ export default function SignupPageClient() {
                 <InputField label="Password" name="password" placeholder="Min 6 characters" isPassword value={formData.password} onChange={handleChange} error={errors.password} disabled={isLoading} showPw={showPassword} onTogglePw={() => setShowPassword(!showPassword)} />
                 <InputField label="Confirm Password" name="confirmPassword" placeholder="Re-enter password" isPassword value={formData.confirmPassword} onChange={handleChange} error={errors.confirmPassword} disabled={isLoading} showPw={showConfirmPassword} onTogglePw={() => setShowConfirmPassword(!showConfirmPassword)} />
               </div>
+
+              {/* Honeypot — hidden from real users; bots fill it and get rejected */}
+              <input
+                type="text"
+                name="website"
+                value={formData.website}
+                onChange={handleChange}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+              />
+
+              {siteKey && <div ref={turnstileRef} className="mt-4 flex justify-center" />}
 
               <button
                 type="submit"
