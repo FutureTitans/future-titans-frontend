@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { label: 'Schools', href: '/for-schools' },
   { label: 'Success Stories', href: '/success-stories' },
   { label: 'Media', href: '/media' },
+  { label: 'Careers', href: '/careers' },
 ];
 
 const NAV_CSS = `
