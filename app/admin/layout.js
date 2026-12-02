@@ -131,36 +131,35 @@ export default function AdminLayout({ children }) {
   return (
     <div id="admin-shell" className="min-h-[calc(100dvh-4rem)]">
       <style dangerouslySetInnerHTML={{ __html: SHELL_CSS }} />
-      <div className="flex">
-        {/* Mobile overlay */}
-        {sidebarOpen && (
-          <div className="fixed inset-0 bg-[#04211D]/50 backdrop-blur-sm z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
-        )}
 
-        {/* Sidebar */}
-        <aside className={`side fixed top-16 left-0 h-[calc(100dvh-4rem)] w-64 z-50 transform transition-transform lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-          <div className="grid" />
-          {/* Mobile close */}
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden absolute top-5 right-4 z-10 p-1.5 rounded-lg" style={{ color: 'rgba(236,253,245,.7)' }}>
-            <X className="w-5 h-5" />
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 bg-[#04211D]/50 backdrop-blur-sm z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
+      )}
+
+      {/* Sidebar (fixed, pinned below the top bar) */}
+      <aside className={`side fixed top-16 bottom-0 left-0 w-64 z-50 transform transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="grid" />
+        {/* Mobile close */}
+        <button onClick={() => setSidebarOpen(false)} className="lg:hidden absolute top-5 right-4 z-10 p-1.5 rounded-lg" style={{ color: 'rgba(236,253,245,.7)' }}>
+          <X className="w-5 h-5" />
+        </button>
+        {SideContent}
+      </aside>
+
+      {/* Main — offset by exactly the sidebar width on desktop */}
+      <main className="lg:ml-64 min-h-[calc(100dvh-4rem)]">
+        {/* Mobile top bar */}
+        <div className="topbar lg:hidden sticky top-16 z-30 px-4 py-3 flex items-center gap-3">
+          <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-lg" style={{ color: '#ECFDF5' }}>
+            <Menu className="w-5 h-5" />
           </button>
-          {SideContent}
-        </aside>
-
-        {/* Main */}
-        <main className="flex-1 min-w-0 lg:ml-64">
-          {/* Mobile top bar */}
-          <div className="topbar lg:hidden sticky top-16 z-30 px-4 py-3 flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-lg" style={{ color: '#ECFDF5' }}>
-              <Menu className="w-5 h-5" />
-            </button>
-            <span className="brand-tag">Admin Console</span>
-          </div>
-          <div className="p-4 sm:p-6 lg:p-8">
-            {children}
-          </div>
-        </main>
-      </div>
+          <span className="brand-tag">Admin Console</span>
+        </div>
+        <div className="p-4 sm:p-6 lg:p-8">
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

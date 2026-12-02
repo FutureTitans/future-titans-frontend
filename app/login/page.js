@@ -27,9 +27,9 @@ const LOGIN_CSS = `
 #yp-login .link-muted{color:#556158;transition:color .2s ease}
 #yp-login .link-muted:hover{color:#063D35}
 #yp-login .card{background:#fff;border:1px solid rgba(6,61,53,.08);border-radius:28px;box-shadow:0 30px 70px rgba(6,61,53,.12);overflow:hidden}
-#yp-login .panel{position:relative;overflow:hidden;background:linear-gradient(165deg,#063D35,#087A61 58%,#04211D)}
-#yp-login .panel .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(243,217,139,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(243,217,139,.06) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(90% 80% at 40% 25%,#000,transparent 82%);mask-image:radial-gradient(90% 80% at 40% 25%,#000,transparent 82%)}
-#yp-login .panel .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;mix-blend-mode:luminosity}
+#yp-login .panel{position:relative;overflow:hidden;background:#04211D}
+#yp-login .panel .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#yp-login .panel .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(4,33,29,.9),rgba(4,33,29,.04) 50%,rgba(4,33,29,.38))}
 #yp-login .spin{width:20px;height:20px;border:2px solid rgba(4,33,29,.3);border-top-color:#04211D;border-radius:50%;animation:yplspin .7s linear infinite}
 @keyframes yplspin{to{transform:rotate(360deg)}}
 `;
@@ -110,7 +110,7 @@ export default function LoginPage() {
         {/* Brand panel */}
         <div className="panel hidden md:flex flex-col justify-between p-10 lg:p-12">
           <img src="/students_login.png" alt="" className="photo" aria-hidden="true" />
-          <div className="grid" />
+          <div className="scrim" />
           <div style={{ position: 'relative' }}>
             <p className="eyebrow" style={{ color: '#F3D98B' }}>Youngpreneurs</p>
           </div>
