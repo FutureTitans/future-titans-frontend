@@ -97,7 +97,6 @@ export default function Navbar() {
     ? displayName.trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('')
     : 'U';
   const isStudentUser = user && isStudent();
-  const adminBar = user && isAdmin();
 
   if (isStudentUser) {
     return (
@@ -298,9 +297,7 @@ export default function Navbar() {
   return (
     <>
       <nav
-        className={`sticky top-0 z-50 transition-all duration-300 ${adminBar
-            ? 'bg-[linear-gradient(90deg,#063D35_0%,#04211D_100%)] backdrop-blur-2xl border-b border-[#F3D98B]/15 shadow-[0_1px_24px_rgba(4,33,29,0.3)]'
-            : scrolled
+        className={`sticky top-0 z-50 transition-all duration-300 ${scrolled
             ? 'bg-black/95 backdrop-blur-2xl shadow-[0_1px_24px_rgba(0,0,0,0.25)] border-b border-white/[0.06]'
             : 'bg-black/85 backdrop-blur-xl border-b border-white/[0.04]'
           }`}
