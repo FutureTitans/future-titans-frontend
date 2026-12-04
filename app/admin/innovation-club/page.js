@@ -18,6 +18,13 @@ const v7Links = [
   { href: '/admin/innovation-club/moderation',  label: 'Moderation',  icon: ShieldAlert,description: 'Reports, questions, confessions' },
 ];
 
+// Innovation Club 5.0 (new 3-club build — adminpanelinnovationclub /v5 API)
+const ic5Links = [
+  { href: '/admin/innovation-club/ic5-reviews',   label: 'Review Queue',   icon: Target,     description: 'Score creative & open-task submissions' },
+  { href: '/admin/innovation-club/ic5-community',  label: 'Community',      icon: ShieldAlert,description: 'Moderate posts & mission shares' },
+  { href: '/admin/innovation-club/ic5-missions',   label: 'Missions',       icon: Grid,       description: '156 missions across 3 clubs' },
+];
+
 // Legacy sections (still routed to the monolith backend)
 const legacyLinks = [
   { href: '/admin/innovation-club/experts',    label: 'Experts',            icon: Users,          description: 'Expert profiles and sessions (legacy)' },
@@ -147,6 +154,37 @@ export default function InnovationClubDashboard() {
               ))}
             </ul>
           )}
+        </div>
+      </div>
+
+      {/* Innovation Club 5.0 */}
+      <div>
+        <div className="flex items-center gap-2 mb-4">
+          <h2 className="text-lg font-semibold text-gray-900">Innovation Club 5.0</h2>
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#B8952E] uppercase tracking-wide">New</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {ic5Links.map((link) => {
+            const Icon = link.icon;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-2xl shadow-sm border border-[#D4AF37]/25 bg-gradient-to-br from-[#121216] to-[#1b1b22] text-gray-100 p-5 hover:shadow-md hover:border-[#D4AF37]/50 transition group"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 flex items-center justify-center">
+                      <Icon className="w-5 h-5 text-[#D4AF37]" />
+                    </div>
+                    <h3 className="font-semibold text-white">{link.label}</h3>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-[#D4AF37] transition" />
+                </div>
+                <p className="text-sm text-gray-400">{link.description}</p>
+              </Link>
+            );
+          })}
         </div>
       </div>
 

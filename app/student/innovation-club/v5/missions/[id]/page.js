@@ -1,0 +1,197 @@
+'use client';
+
+// Mission detail + submission. Read brief → draft (private) → submit.
+// Objective missions complete instantly (+XP); open/creative go to review.
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { studentIC } from '@/lib/api';
+import { T } from '../../_shell/IC5Shell';
+import MissionGame from '../../_shell/MissionGame';
+
+const BADGE = {
+  available: { fg: T.gold, label: 'Available' },
+  in_progress: { fg: T.blue, label: 'In progress' },
+  under_review: { fg: T.purple, label: 'Under review' },
+  needs_revision: { fg: '#ff9a9a', label: 'Needs revision' },
+  complete: { fg: T.green, label: 'Complete' },
+  locked: { fg: T.muted2, label: 'Locked' },
+};
+
+function ShareBox({ submission, onShared }) {
+  const [open, setOpen] = useState(false);
+  const [caption, setCaption] = useState('');
+  const [state, setState] = useState(submission?.sharedToCommunity ? 'shared' : 'idle');
+  const [err, setErr] = useState(null);
+
+  if (state === 'shared') {
+    return <p style={{ color: T.purple, fontSize: 13.5, marginTop: 14, paddingTop: 14, borderTop: `1px solid ${T.green2}` }}>Shared to the community — pending moderator approval. Sharing never affects your score.</p>;
+  }
+  const submit = async () => {
+    try {
+      await studentIC.shareMissionToCommunity({ submissionId: submission._id, caption });
+      setState('shared'); onShared?.();
+    } catch (e) { setErr(e?.response?.data?.error || 'Could not share.'); }
+  };
+  return (
+    <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${T.green2}` }}>
+      {!open ? (
+        <button onClick={() => setOpen(true)} style={{ padding: '10px 18px', borderRadius: 11, background: T.panel2, border: `1px solid ${T.line2}`, color: T.ink, cursor: 'pointer', font: "600 13.5px 'Space Grotesk'" }}>Share to Community</button>
+      ) : (
+        <div>
+          <p style={{ color: T.muted, fontSize: 13, margin: '0 0 8px' }}>A safe result card is generated from your submission — no answer keys. Add a caption:</p>
+          <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Say something about your result…"
+            style={{ width: '100%', background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 10, color: T.ink, padding: '10px 12px', font: "400 13.5px 'Instrument Sans'" }} />
+          {err && <p style={{ color: '#ff9a9a', fontSize: 13, marginTop: 8 }}>{err}</p>}
+          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+            <button onClick={submit} style={{ padding: '9px 18px', borderRadius: 10, background: T.gold, border: 'none', color: '#071116', cursor: 'pointer', font: "700 13px 'Space Grotesk'" }}>Share</button>
+            <button onClick={() => setOpen(false)} style={{ padding: '9px 16px', borderRadius: 10, background: 'transparent', border: `1px solid ${T.line2}`, color: T.muted, cursor: 'pointer' }}>Cancel</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function MissionDetailPage() {
+  const { id } = useParams();
+  const router = useRouter();
+  const [m, setM] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [content, setContent] = useState('');
+  const [caption, setCaption] = useState('');
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = () =>
+    studentIC.getMission5(id).then((d) => {
+      setM(d);
+      setContent(d.mySubmission?.content || '');
+      setCaption(d.mySubmission?.caption || '');
+    }).catch(() => {}).finally(() => setLoading(false));
+
+  useEffect(() => { load(); }, [id]);
+
+  if (loading) return <p style={{ color: T.muted }}>Loading mission…</p>;
+  if (!m) return <p style={{ color: T.muted }}>Mission not found.</p>;
+
+  const st = BADGE[m.status] || BADGE.locked;
+  const editable = ['available', 'in_progress', 'needs_revision'].includes(m.status);
+  const done = m.status === 'complete';
+  const reviewing = m.status === 'under_review';
+
+  const save = async (submit) => {
+    setBusy(true); setMsg(null);
+    try {
+      const fn = submit ? studentIC.submitMission5 : studentIC.saveDraft5;
+      const res = await fn(id, { content, caption });
+      if (submit) {
+        setMsg({ ok: true, text: res.status === 'complete' ? `That's a power move — +${res.xpAwarded} XP!` : 'Submitted for review. XP lands once a reviewer approves it.' });
+      } else {
+        setMsg({ ok: true, text: 'Draft saved privately.' });
+      }
+      await load();
+    } catch (e) {
+      setMsg({ ok: false, text: e?.response?.data?.error || 'Something went wrong.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (m.status === 'locked') {
+    return (
+      <div style={{ textAlign: 'center', padding: '60px 0' }}>
+        <div style={{ fontSize: 34, marginBottom: 10 }}>🔒</div>
+        <h1 style={{ font: "700 24px 'Space Grotesk', sans-serif", color: T.ink }}>Something new is loading</h1>
+        <p style={{ color: T.muted, marginTop: 8 }}>Week {m.weekNumber} unlocks {m.unlockAt ? new Date(m.unlockAt).toLocaleDateString() : 'soon'}.</p>
+        <button onClick={() => router.back()} style={{ marginTop: 18, padding: '10px 20px', borderRadius: 11, background: T.panel2, border: `1px solid ${T.line2}`, color: T.ink, cursor: 'pointer' }}>Back</button>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ maxWidth: 760 }}>
+      <button onClick={() => router.back()} style={{ background: 'none', border: 'none', color: T.muted, cursor: 'pointer', font: "500 13px 'Instrument Sans'", marginBottom: 14 }}>← Back to missions</button>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        <span style={{ font: "600 11px 'Space Grotesk', sans-serif", letterSpacing: '.16em', textTransform: 'uppercase', color: T.gold }}>Week {m.weekNumber} · {m.format}</span>
+        <span style={{ padding: '3px 10px', borderRadius: 999, border: `1px solid ${st.fg}`, color: st.fg, font: "600 11px 'Space Grotesk', sans-serif" }}>{st.label}</span>
+      </div>
+      <h1 style={{ font: "700 clamp(24px,4vw,32px) 'Space Grotesk', sans-serif", color: T.ink, margin: '0 0 14px', letterSpacing: '-.02em' }}>{m.title}</h1>
+
+      {/* Brief */}
+      <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: T.radius, padding: 20, marginBottom: 18 }}>
+        <h3 style={{ font: "600 12px 'Space Grotesk', sans-serif", letterSpacing: '.1em', textTransform: 'uppercase', color: T.muted, margin: '0 0 8px' }}>Your challenge</h3>
+        <p style={{ color: T.text, fontSize: 15.5, lineHeight: 1.6, margin: 0 }}>{m.challenge}</p>
+        {m.shareableResult && (
+          <p style={{ color: T.muted, fontSize: 13, marginTop: 14, paddingTop: 14, borderTop: `1px solid ${T.line}` }}>
+            <b style={{ color: T.muted2 }}>Result:</b> {m.shareableResult} · worth up to {m.xpAward} XP
+          </p>
+        )}
+      </section>
+
+      {/* Objective-engine notice (Techverse interactive games arrive in a later phase) */}
+      {m.interactiveType !== 'submission' || m.interactiveConfig?.plannedEngine ? null : null}
+
+      {/* Work area */}
+      {done ? (
+        <section style={{ background: 'rgba(24,197,138,.08)', border: `1px solid ${T.green2}`, borderRadius: T.radius, padding: 20 }}>
+          <h3 style={{ font: "700 18px 'Space Grotesk', sans-serif", color: T.green, margin: '0 0 8px' }}>Mission complete ✓</h3>
+          <p style={{ color: T.text, fontSize: 14, margin: '0 0 6px', whiteSpace: 'pre-wrap' }}>{m.mySubmission?.content}</p>
+          <p style={{ color: T.muted, fontSize: 13 }}>Earned {m.mySubmission?.xpAwarded} XP.</p>
+          <ShareBox submission={m.mySubmission} onShared={load} />
+        </section>
+      ) : m.interactiveType === 'game' ? (
+        <MissionGame mission={m} onComplete={load} />
+      ) : (
+        <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: T.radius, padding: 20 }}>
+          <h3 style={{ font: "600 12px 'Space Grotesk', sans-serif", letterSpacing: '.1em', textTransform: 'uppercase', color: T.muted, margin: '0 0 10px' }}>
+            {reviewing ? 'Your submission (under review)' : 'Your work'}
+          </h3>
+          {m.needs_revision && <p style={{ color: '#ff9a9a', fontSize: 13 }}>Every idea can evolve — update your work and resubmit.</p>}
+          <textarea
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            disabled={!editable || busy}
+            placeholder="Describe or paste your work here…"
+            rows={6}
+            style={{
+              width: '100%', background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 12,
+              color: T.ink, padding: 12, font: "400 14px 'Instrument Sans', sans-serif", resize: 'vertical',
+              opacity: editable ? 1 : .7,
+            }}
+          />
+          <input
+            value={caption}
+            onChange={(e) => setCaption(e.target.value)}
+            disabled={!editable || busy}
+            placeholder="Optional caption / note"
+            style={{
+              width: '100%', marginTop: 10, background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 12,
+              color: T.ink, padding: '10px 12px', font: "400 13.5px 'Instrument Sans', sans-serif", opacity: editable ? 1 : .7,
+            }}
+          />
+          {m.submissionFormats?.length > 0 && (
+            <p style={{ color: T.muted2, fontSize: 12, marginTop: 8 }}>Accepted: {m.submissionFormats.join(', ')}</p>
+          )}
+
+          {msg && <p style={{ color: msg.ok ? T.green : '#ff9a9a', fontSize: 13.5, marginTop: 12 }}>{msg.text}</p>}
+
+          {editable && (
+            <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+              <button onClick={() => save(false)} disabled={busy} style={{
+                padding: '11px 20px', borderRadius: 12, background: T.panel2, border: `1px solid ${T.line2}`,
+                color: T.ink, cursor: 'pointer', font: "600 14px 'Space Grotesk', sans-serif",
+              }}>Save draft</button>
+              <button onClick={() => save(true)} disabled={busy || !content.trim()} style={{
+                padding: '11px 24px', borderRadius: 12, background: T.gold, border: 'none',
+                color: '#071116', cursor: 'pointer', font: "700 14px 'Space Grotesk', sans-serif",
+                opacity: busy || !content.trim() ? .5 : 1,
+              }}>{m.reviewRequired ? 'Submit for review' : 'Submit & complete'}</button>
+            </div>
+          )}
+          {reviewing && <p style={{ color: T.purple, fontSize: 13.5, marginTop: 14 }}>Your creation is under review. You can’t edit it until a reviewer responds.</p>}
+        </section>
+      )}
+    </div>
+  );
+}

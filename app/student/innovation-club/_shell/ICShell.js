@@ -91,6 +91,10 @@ export default function ICShell({ children }) {
     else router.push('/student/innovation-club/live');
   }, [liveEvent, router]);
 
+  // IC 5.0 subtree brings its own dark shell (IC5Shell) — render bare so the
+  // V7 chrome never double-wraps it.
+  if (pathname.startsWith('/student/innovation-club/v5')) return <>{children}</>;
+
   return (
     <>
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
