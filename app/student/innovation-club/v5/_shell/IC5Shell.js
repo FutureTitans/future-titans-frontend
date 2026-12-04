@@ -26,6 +26,7 @@ const NAV = [
   { key: 'missions', href: `${BASE}/missions`, label: 'Missions', icon: 'M12 2v4M12 18v4M2 12h4M18 12h4M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z' },
   { key: 'community', href: `${BASE}/community`, label: 'Community', icon: 'M7 8h10M7 12h6M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-6.5A8 8 0 1 1 21 12z' },
   { key: 'calendar', href: `${BASE}/calendar`, label: 'Calendar', icon: 'M4 6.5h16V20H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4' },
+  { key: 'live', href: `${BASE}/live`, label: 'Live', icon: 'M12 12m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.1 8.1a5 5 0 0 0 0 7.8M15.9 8.1a5 5 0 0 1 0 7.8' },
   { key: 'roadmap', href: `${BASE}/roadmap`, label: 'Roadmap', icon: 'M4 20l4-10 4 6 4-14 4 18' },
   { key: 'badges', href: `${BASE}/badges`, label: 'Badges', icon: 'M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 17l-5.5 2.5 1-6.3L3 8.9 9 8z' },
 ];
