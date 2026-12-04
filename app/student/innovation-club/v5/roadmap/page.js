@@ -40,7 +40,10 @@ export default function RoadmapPage() {
           <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
             {club.regions.map((r) => {
               const pct = Math.round((r.completed / r.total) * 100);
-              const active = club.currentWeek >= r.weeks[0] && club.currentWeek <= r.weeks[1];
+              // `r.weeks` is the expanded list of { week, title, status, missionId }.
+              const wStart = r.weeks[0]?.week;
+              const wEnd = r.weeks[r.weeks.length - 1]?.week;
+              const active = club.currentWeek >= wStart && club.currentWeek <= wEnd;
               return (
                 <div key={r.key} style={{
                   background: T.card, border: `1px solid ${active ? club.accent : T.line}`, borderRadius: 16, padding: 16,
@@ -49,7 +52,7 @@ export default function RoadmapPage() {
                   {active && <span style={{ position: 'absolute', top: 10, right: 12, font: "600 10px 'Space Grotesk'", color: club.accent, letterSpacing: '.1em' }}>YOU ARE HERE</span>}
                   <div style={{ fontSize: 22, marginBottom: 6 }}>{REGION_ICON[r.key]}</div>
                   <div style={{ font: "700 16px 'Space Grotesk'", color: T.ink }}>{r.name}</div>
-                  <div style={{ fontSize: 12, color: T.muted2, margin: '2px 0 10px' }}>Weeks {r.weeks[0]}–{r.weeks[1]} · {r.focus}</div>
+                  <div style={{ fontSize: 12, color: T.muted2, margin: '2px 0 10px' }}>Weeks {wStart}–{wEnd} · {r.focus}</div>
                   <div style={{ height: 6, borderRadius: 6, background: T.panel2, overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${pct}%`, background: club.accent, borderRadius: 6, transition: 'width .6s' }} />
                   </div>
@@ -60,7 +63,7 @@ export default function RoadmapPage() {
           </div>
 
           {/* Expandable week list for the active region */}
-          {club.regions.filter((r) => club.currentWeek >= r.weeks[0] && club.currentWeek <= r.weeks[1]).map((r) => (
+          {club.regions.filter((r) => club.currentWeek >= (r.weeks[0]?.week ?? 0) && club.currentWeek <= (r.weeks[r.weeks.length - 1]?.week ?? 0)).map((r) => (
             <div key={`wk-${r.key}`} style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {r.weeks.map((w) => {
                 const done = w.status === 'complete';

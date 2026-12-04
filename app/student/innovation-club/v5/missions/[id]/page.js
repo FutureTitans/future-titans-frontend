@@ -4,6 +4,7 @@
 // Objective missions complete instantly (+XP); open/creative go to review.
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { upload } from '@vercel/blob/client';
 import { studentIC } from '@/lib/api';
 import { T } from '../../_shell/IC5Shell';
 import MissionGame from '../../_shell/MissionGame';
@@ -59,6 +60,9 @@ export default function MissionDetailPage() {
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState('');
   const [caption, setCaption] = useState('');
+  const [fileUrl, setFileUrl] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [uploading, setUploading] = useState(false);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -67,7 +71,29 @@ export default function MissionDetailPage() {
       setM(d);
       setContent(d.mySubmission?.content || '');
       setCaption(d.mySubmission?.caption || '');
+      setFileUrl(d.mySubmission?.fileUrl || '');
+      setFileName(d.mySubmission?.fileUrl ? decodeURIComponent(d.mySubmission.fileUrl.split('/').pop()) : '');
     }).catch(() => {}).finally(() => setLoading(false));
+
+  const onPickFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 50 * 1024 * 1024) { setMsg({ ok: false, text: 'File is larger than 50MB.' }); return; }
+    setUploading(true); setMsg(null);
+    try {
+      const blob = await upload(`ic5/${Date.now()}-${file.name}`, file, {
+        access: 'public',
+        handleUploadUrl: '/api/upload',
+      });
+      setFileUrl(blob.url);
+      setFileName(file.name);
+    } catch {
+      setMsg({ ok: false, text: 'Upload failed. Please try again.' });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   useEffect(() => { load(); }, [id]);
 
@@ -83,7 +109,7 @@ export default function MissionDetailPage() {
     setBusy(true); setMsg(null);
     try {
       const fn = submit ? studentIC.submitMission5 : studentIC.saveDraft5;
-      const res = await fn(id, { content, caption });
+      const res = await fn(id, { content, caption, fileUrl });
       if (submit) {
         setMsg({ ok: true, text: res.status === 'complete' ? `That's a power move — +${res.xpAwarded} XP!` : 'Submitted for review. XP lands once a reviewer approves it.' });
       } else {
@@ -170,9 +196,26 @@ export default function MissionDetailPage() {
               color: T.ink, padding: '10px 12px', font: "400 13.5px 'Instrument Sans', sans-serif", opacity: editable ? 1 : .7,
             }}
           />
-          {m.submissionFormats?.length > 0 && (
-            <p style={{ color: T.muted2, fontSize: 12, marginTop: 8 }}>Accepted: {m.submissionFormats.join(', ')}</p>
+          {/* File upload (Creator Studio and any media mission) */}
+          {editable && (
+            <div style={{ marginTop: 12 }}>
+              {fileUrl ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(242,199,121,.10)', border: `1px solid ${T.gold}`, borderRadius: 12, padding: '10px 12px' }}>
+                  <span style={{ fontSize: 16 }}>📎</span>
+                  <a href={fileUrl} target="_blank" rel="noreferrer" style={{ flex: 1, color: T.ink, fontSize: 13, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fileName || 'Attached file'}</a>
+                  <button onClick={() => { setFileUrl(''); setFileName(''); }} style={{ background: 'none', border: 'none', color: T.muted, cursor: 'pointer', fontSize: 16 }}>✕</button>
+                </div>
+              ) : (
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 16px', borderRadius: 12, background: T.panel2, border: `1px solid ${T.line2}`, color: T.ink, cursor: uploading ? 'default' : 'pointer', font: "600 13.5px 'Space Grotesk'" }}>
+                  {uploading ? 'Uploading…' : '📎 Attach a file'}
+                  <input type="file" accept="image/*,video/*,audio/*,application/pdf" disabled={uploading} onChange={onPickFile} style={{ display: 'none' }} />
+                </label>
+              )}
+            </div>
           )}
+          <p style={{ color: T.muted2, fontSize: 12, marginTop: 8 }}>
+            {m.submissionFormats?.length > 0 ? `Accepted: ${m.submissionFormats.join(', ')}` : 'Images, video, audio or PDF · up to 50MB'}
+          </p>
 
           {msg && <p style={{ color: msg.ok ? T.green : '#ff9a9a', fontSize: 13.5, marginTop: 12 }}>{msg.text}</p>}
 
@@ -182,10 +225,10 @@ export default function MissionDetailPage() {
                 padding: '11px 20px', borderRadius: 12, background: T.panel2, border: `1px solid ${T.line2}`,
                 color: T.ink, cursor: 'pointer', font: "600 14px 'Space Grotesk', sans-serif",
               }}>Save draft</button>
-              <button onClick={() => save(true)} disabled={busy || !content.trim()} style={{
+              <button onClick={() => save(true)} disabled={busy || uploading || (!content.trim() && !fileUrl)} style={{
                 padding: '11px 24px', borderRadius: 12, background: T.gold, border: 'none',
                 color: '#071116', cursor: 'pointer', font: "700 14px 'Space Grotesk', sans-serif",
-                opacity: busy || !content.trim() ? .5 : 1,
+                opacity: busy || uploading || (!content.trim() && !fileUrl) ? .5 : 1,
               }}>{m.reviewRequired ? 'Submit for review' : 'Submit & complete'}</button>
             </div>
           )}
