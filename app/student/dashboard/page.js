@@ -13,6 +13,8 @@ import {
   Instagram, Facebook, Linkedin, X
 } from 'lucide-react';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
+import PlanComparison from '@/components/student/PlanComparison';
+import { hasInnovationClub } from '@/lib/tiers';
 
 const MODULE_IMAGES = [
   '/FounderMindset.png',
@@ -193,6 +195,7 @@ export default function StudentDashboard() {
   const [profile, setProfile] = useState(null);
   const [modulesList, setModulesList] = useState([]);
   const [paymentStatus, setPaymentStatus] = useState(null);
+  const [showPlans, setShowPlans] = useState(false);
   const [loading, setLoading] = useState(true);
   const [ssiData, setSsiData] = useState(null);
   const [wordBalance, setWordBalance] = useState(null);
@@ -253,52 +256,7 @@ export default function StudentDashboard() {
     }
   };
 
-  const handlePayment = async () => {
-    try {
-      if (typeof window === 'undefined' || typeof window.Razorpay === 'undefined') {
-        alert('Payment system is loading. Please wait.');
-        return;
-      }
-      const orderData = await payment.initiatePayment();
-      const options = {
-        key: orderData.keyId,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: 'Future Titans',
-        description: 'Innovation Challenge Access',
-        order_id: orderData.orderId,
-        handler: async (response) => {
-          const tryVerify = () => payment.verifyPayment(response);
-          try {
-            await tryVerify();
-            setPaymentStatus({ isPaid: true });
-            fetchDashboardData();
-          } catch (firstError) {
-            console.warn('Payment verify failed, retrying once...', firstError);
-            try {
-              alert('Payment captured, refreshing…');
-              await new Promise((r) => setTimeout(r, 1500));
-              await tryVerify();
-              setPaymentStatus({ isPaid: true });
-              fetchDashboardData();
-            } catch (retryError) {
-              console.error('Payment verification failed after retry:', retryError);
-              alert('Payment received. Please refresh in 30 seconds — we\'re confirming it with the bank.');
-            }
-          }
-        },
-        prefill: {
-          name: profile?.name || user?.name,
-          email: user?.email,
-        },
-        theme: { color: '#D4AF37' },
-      };
-      const rzp = new window.Razorpay(options);
-      rzp.open();
-    } catch (error) {
-      console.error('Payment initiation failed:', error);
-    }
-  };
+  // Checkout is handled by the PlanComparison modal (opened via setShowPlans).
 
   const zunnovaPosRef = useRef({ x: 50, y: 50 });
   const evadeCooldownRef = useRef(false);
@@ -453,6 +411,10 @@ export default function StudentDashboard() {
   if (loading) return <LoadingSpinner message="Loading your dashboard..." />;
 
   const isUserPaid = profile?.isPaid || user?.isPaid || paymentStatus?.isPaid;
+  // Which tier the user is on. paymentStatus is the reliable source (it falls back to
+  // 'legacy' for grandfathered paid users). The Innovation Club is Extended+ only.
+  const userTier = paymentStatus?.tier || profile?.tier || user?.tier || (isUserPaid ? 'legacy' : null);
+  const canAccessClub = hasInnovationClub(userTier);
   const firstName = profile?.name?.split(' ')[0] || user?.name?.split(' ')[0] || 'Titan';
 
   const sortedModules = [...modulesList].sort((a, b) => {
@@ -634,11 +596,11 @@ export default function StudentDashboard() {
                     <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 border-t-2 border-r-2 border-[#C9A84C] pointer-events-none" />
                     <span className="absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 border-b-2 border-l-2 border-[#C9A84C] pointer-events-none" />
                     <button
-                      onClick={handlePayment}
+                      onClick={() => setShowPlans(true)}
                       className="flex items-center gap-2 bg-[linear-gradient(135deg,#E5C872,#C9A84C)] text-[#0E2A1B] px-7 py-3.5 font-extrabold text-sm hover:brightness-105 transition-all shadow-[0_8px_24px_rgba(201,168,76,0.3)]"
                       style={{ clipPath: 'polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px)' }}
                     >
-                      <Play className="w-3.5 h-3.5 fill-current" /> Pay &#8377;1500 + 18% GST
+                      <Play className="w-3.5 h-3.5 fill-current" /> Choose your plan
                     </button>
                   </div>
                 </div>
@@ -651,7 +613,7 @@ export default function StudentDashboard() {
                 {[
                   { href: '/student/modules', step: '01', tag: `${totalModules} MODULES WAITING`, Icon: GraduationCap, title: 'Learn something new', desc: 'Three modules, from founder mindset to launch.', locked: false, filledIcon: false, marker: 'bars' },
                   { href: canSubmitIdea ? '/student/submission' : '/student/modules', step: '02', tag: 'Unlocks after compteing any a module.', Icon: Lightbulb, title: 'Submit Your Idea', desc: 'Ready to put your idea out there? Complete any one module to unlock your submission.', locked: !canSubmitIdea, filledIcon: false, marker: 'bars' },
-                  ...(isUserPaid ? [{ href: '/student/innovation-club', step: '03', tag: 'MENTORS & COMMUNITY', Icon: Rocket, title: 'Explore the Club', desc: 'Mentorship, incubation and the wider Youngpreneurs community.', locked: false, filledIcon: true, marker: 'diamonds' }] : []),
+                  ...(canAccessClub ? [{ href: '/student/innovation-club', step: '03', tag: 'MENTORS & COMMUNITY', Icon: Rocket, title: 'Explore the Club', desc: 'Mentorship, incubation and the wider Youngpreneurs community.', locked: false, filledIcon: true, marker: 'diamonds' }] : []),
                 ].map((c) => {
                   const Icon = c.Icon;
                   const lk = c.locked;
@@ -962,8 +924,8 @@ export default function StudentDashboard() {
               </div>
             </RailSection>
 
-            {/* ── 07 · INNOVATION ECOSYSTEM (paid only) ── */}
-            {isUserPaid && (
+            {/* ── 07 · INNOVATION ECOSYSTEM (Extended/Premium only) ── */}
+            {canAccessClub && (
             <RailSection n="07">
               <div className="mb-4">
                 <p className="text-[#B8952E] text-[11px] font-bold uppercase tracking-[0.2em] mb-2 flex items-center gap-1.5">
@@ -1029,7 +991,7 @@ export default function StudentDashboard() {
                     A 2-minute look at Zunnova building pitch decks, business plans and market research on command. Full members get unlimited word balance.
                   </p>
                   {!isUserPaid ? (
-                    <button onClick={handlePayment} className="px-6 py-3 bg-[#E5C872] text-[#0E2A1B] rounded-full font-bold text-sm hover:bg-[#D4AF37] transition-colors shadow-[0_8px_24px_rgba(229,200,114,0.25)]">
+                    <button onClick={() => setShowPlans(true)} className="px-6 py-3 bg-[#E5C872] text-[#0E2A1B] rounded-full font-bold text-sm hover:bg-[#D4AF37] transition-colors shadow-[0_8px_24px_rgba(229,200,114,0.25)]">
                       Unlock Zunnova AI &rarr;
                     </button>
                   ) : (
@@ -1254,7 +1216,7 @@ export default function StudentDashboard() {
                     <a href="https://www.instagram.com/youngpreneurs.ai?igsh=MWtlMW9weHU0NnUwOA==" target="_blank" rel="noopener noreferrer" className="flex-1 sm:flex-none text-center px-5 py-2.5 rounded-full border border-[#0E2A1B]/15 text-sm font-semibold text-[#0E2A1B] hover:bg-[#F3F1E9] transition-colors">
                       Follow us
                     </a>
-                    {isUserPaid && (
+                    {canAccessClub && (
                       <Link href="/student/innovation-club/v5" className="flex-1 sm:flex-none text-center px-6 py-2.5 rounded-full bg-[#0E2A1B] text-[#E5C872] text-sm font-semibold hover:bg-[#123420] transition-all">
                         See all posts
                       </Link>
@@ -1357,6 +1319,40 @@ export default function StudentDashboard() {
             {/* Background blobs for modal */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4AF37]/5 rounded-full blur-3xl pointer-events-none"></div>
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#F5D76E]/5 rounded-full blur-3xl pointer-events-none"></div>
+          </div>
+        </div>
+      )}
+
+      {/* Plan selector modal */}
+      {showPlans && (
+        <div
+          className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/70 backdrop-blur-sm p-4 sm:p-8"
+          onClick={() => setShowPlans(false)}
+        >
+          <div
+            className="relative w-full max-w-6xl bg-[#0A1E13] border border-[#1E5233]/50 rounded-3xl p-6 sm:p-8 my-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setShowPlans(false)}
+              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white flex items-center justify-center transition-colors z-20"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h2 className="text-2xl font-extrabold text-[#E5C872] tracking-tight">Choose your plan</h2>
+            <p className="text-white/55 text-sm mt-1 mb-6">
+              One annual membership per learner. Compare what each package includes.
+            </p>
+            <PlanComparison
+              user={user}
+              profile={profile}
+              onSuccess={(tier) => {
+                setShowPlans(false);
+                setPaymentStatus({ isPaid: true, tier });
+                fetchDashboardData();
+              }}
+            />
           </div>
         </div>
       )}
