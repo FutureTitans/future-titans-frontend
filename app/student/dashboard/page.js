@@ -613,7 +613,10 @@ export default function StudentDashboard() {
                 {[
                   { href: '/student/modules', step: '01', tag: `${totalModules} MODULES WAITING`, Icon: GraduationCap, title: 'Learn something new', desc: 'Three modules, from founder mindset to launch.', locked: false, filledIcon: false, marker: 'bars' },
                   { href: canSubmitIdea ? '/student/submission' : '/student/modules', step: '02', tag: 'Unlocks after compteing any a module.', Icon: Lightbulb, title: 'Submit Your Idea', desc: 'Ready to put your idea out there? Complete any one module to unlock your submission.', locked: !canSubmitIdea, filledIcon: false, marker: 'bars' },
-                  ...(canAccessClub ? [{ href: '/student/innovation-club', step: '03', tag: 'MENTORS & COMMUNITY', Icon: Rocket, title: 'Explore the Club', desc: 'Mentorship, incubation and the wider Youngpreneurs community.', locked: false, filledIcon: true, marker: 'diamonds' }] : []),
+                  ...(canAccessClub ? [
+                    { href: '/student/innovation-club', step: '03', tag: 'MENTORS & COMMUNITY', Icon: Rocket, title: 'Explore the Club', desc: 'Mentorship, incubation and the wider Youngpreneurs community.', locked: false, filledIcon: true, marker: 'diamonds' },
+                    { href: '/student/portfolio', step: '04', tag: 'YOUR DIGITAL PORTFOLIO', Icon: Award, title: 'Build your Portfolio', desc: 'Your missions, SSI and achievements — as one shareable page.', locked: false, filledIcon: true, marker: 'diamonds' },
+                  ] : []),
                 ].map((c) => {
                   const Icon = c.Icon;
                   const lk = c.locked;

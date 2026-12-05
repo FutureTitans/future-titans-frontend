@@ -78,6 +78,7 @@ export default function Navbar() {
   const authPages = ['/login', '/forgot-password', '/reset-password'];
   if (publicPages.includes(pathname) || authPages.includes(pathname) || pathname?.startsWith('/school-poc') || pathname?.startsWith('/association') || pathname?.startsWith('/careers')) return null;
   if (pathname?.startsWith('/student/innovation-club')) return null;
+  if (pathname?.startsWith('/p/')) return null; // public portfolio sites render standalone
   if (!mounted) return null;
 
   const handleLogout = () => {
