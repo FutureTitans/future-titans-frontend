@@ -30,7 +30,8 @@ export default function GlobalAIChat() {
     pathname.startsWith('/signup') ||
     pathname.startsWith('/admin') ||
     pathname.startsWith('/student/modules') ||
-    pathname.startsWith('/student/submission');
+    pathname.startsWith('/student/submission') ||
+    pathname.startsWith('/p/'); // public portfolio pages
 
   useEffect(() => {
     // If user is no longer a student (e.g., logged out), reset state

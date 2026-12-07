@@ -94,8 +94,11 @@ function Heading({ children, hidden, editor, right }) {
   );
 }
 
-export default function PortfolioPreview({ data, visibility = {}, editor = false }) {
+export default function PortfolioPreview({ data, visibility = {}, editor = false, fullBleed = false }) {
   if (!data) return null;
+  // In full-bleed (public page) mode the coloured bands span the whole width
+  // while their content is centred at a comfortable reading width.
+  const INNER = fullBleed ? 'mx-auto w-full max-w-[1160px]' : '';
   const { ssi = {}, achievements = [], journey, missionsSolved = [], portfolio = {} } = data;
   const profile = data.profile || {};
   const vis = { profile: true, journey: true, missions: true, ssi: true, achievements: true, growth: true, ...visibility };
@@ -134,12 +137,16 @@ export default function PortfolioPreview({ data, visibility = {}, editor = false
 
   return (
     <div
-      className="overflow-hidden rounded-2xl border bg-white text-left"
-      style={{ borderColor: C.line, boxShadow: '0 30px 80px -40px rgba(14,59,42,0.45)' }}
+      className={
+        fullBleed
+          ? 'w-full bg-white text-left'
+          : 'overflow-hidden rounded-2xl border bg-white text-left'
+      }
+      style={fullBleed ? undefined : { borderColor: C.line, boxShadow: '0 30px 80px -40px rgba(14,59,42,0.45)' }}
     >
       {/* ── Brand header ─────────────────────────────────────────── */}
       <div className="px-7 py-6 sm:px-10" style={{ background: C.header }}>
-        <div className="flex items-start justify-between gap-4">
+        <div className={`flex items-start justify-between gap-4 ${INNER}`}>
           <div>
             <div className="text-[22px] font-extrabold leading-none tracking-tight text-white">YoungPreneurs.ai</div>
             <div className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: C.goldBar }}>
@@ -163,7 +170,7 @@ export default function PortfolioPreview({ data, visibility = {}, editor = false
         className={`px-7 py-7 sm:px-10 ${hiddenMark('profile') ? 'opacity-40' : ''}`}
         style={{ background: C.heroBg }}
       >
-        <div className="flex items-start justify-between gap-6">
+        <div className={`flex items-start justify-between gap-6 ${INNER}`}>
           <div className="flex items-stretch gap-4">
             <div style={{ width: 5, borderRadius: 4, background: C.goldBar }} />
             <div>
@@ -212,6 +219,7 @@ export default function PortfolioPreview({ data, visibility = {}, editor = false
 
       {/* ── Body ─────────────────────────────────────────────────── */}
       <div className="px-7 py-8 sm:px-10">
+       <div className={INNER}>
         {/* Personal profile */}
         {show('profile') && (
           <section className={hiddenMark('profile') ? 'opacity-40' : ''}>
@@ -393,11 +401,12 @@ export default function PortfolioPreview({ data, visibility = {}, editor = false
             )}
           </section>
         )}
+       </div>
       </div>
 
       {/* ── Footer ───────────────────────────────────────────────── */}
       <div className="px-7 py-5 sm:px-10" style={{ borderTop: `2px solid ${C.goldBar}` }}>
-        <div className="flex items-end justify-between gap-4">
+        <div className={`flex items-end justify-between gap-4 ${INNER}`}>
           <div>
             <div className="text-[14px] font-bold" style={{ color: C.ink }}>
               YoungPreneurs Innovation Platform

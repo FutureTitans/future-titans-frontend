@@ -69,36 +69,37 @@ export default async function PublicPortfolioPage({ params }) {
   }
 
   return (
-    <main className="min-h-screen" style={{ background: CANVAS }}>
-      <div className="mx-auto max-w-[860px] px-4 py-8 sm:px-6 sm:py-12">
-        {/* The published capability portfolio document */}
-        <PortfolioPreview data={data} visibility={data.visibility} editor={false} />
+    <main className="min-h-screen bg-white">
+      {/* The published capability portfolio — full-width page */}
+      <PortfolioPreview data={data} visibility={data.visibility} editor={false} fullBleed />
 
-        {/* Build-your-own CTA */}
-        <div
-          className="mt-8 flex flex-col items-center justify-between gap-5 rounded-2xl border bg-white px-7 py-6 text-center sm:flex-row sm:text-left"
-          style={{ borderColor: '#E3E8E2' }}
-        >
-          <div>
-            <div className="text-[15px] font-bold" style={{ color: HEADER }}>
-              Build your own capability portfolio
-            </div>
-            <div className="mt-0.5 text-[13.5px]" style={{ color: '#5C6B63' }}>
-              Powered by the YoungPreneurs Innovation platform.
-            </div>
-          </div>
-          <Link
-            href="/signup"
-            className="inline-block shrink-0 rounded-full px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90"
-            style={{ background: HEADER }}
+      {/* Build-your-own CTA strip */}
+      <div style={{ background: CANVAS }}>
+        <div className="mx-auto w-full max-w-[1160px] px-5 py-10 sm:px-10">
+          <div
+            className="flex flex-col items-center justify-between gap-5 rounded-2xl border bg-white px-7 py-6 text-center sm:flex-row sm:text-left"
+            style={{ borderColor: '#E3E8E2' }}
           >
-            Start your journey
-          </Link>
+            <div>
+              <div className="text-[15px] font-bold" style={{ color: HEADER }}>
+                Build your own capability portfolio
+              </div>
+              <div className="mt-0.5 text-[13.5px]" style={{ color: '#5C6B63' }}>
+                Powered by the YoungPreneurs Innovation platform.
+              </div>
+            </div>
+            <Link
+              href="/signup"
+              className="inline-block shrink-0 rounded-full px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90"
+              style={{ background: HEADER }}
+            >
+              Start your journey
+            </Link>
+          </div>
+          <p className="mt-6 text-center text-[12px] tracking-wide" style={{ color: '#8A948C' }}>
+            {data.portfolio.portfolioId} · youngpreneurs.ai
+          </p>
         </div>
-
-        <p className="mt-6 text-center text-[12px] tracking-wide" style={{ color: '#8A948C' }}>
-          {data.portfolio.portfolioId} · youngpreneurs.ai
-        </p>
       </div>
     </main>
   );
