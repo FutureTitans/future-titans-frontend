@@ -148,8 +148,13 @@ export default function PortfolioPreview({ data, visibility = {}, editor = false
       <div className="px-7 py-6 sm:px-10" style={{ background: C.header }}>
         <div className={`flex items-start justify-between gap-4 ${INNER}`}>
           <div>
-            <div className="text-[22px] font-extrabold leading-none tracking-tight text-white">YoungPreneurs.ai</div>
-            <div className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: C.goldBar }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/yp/dashboard-logo-white.png"
+              alt="YoungPreneurs"
+              className="h-8 w-auto object-contain sm:h-9"
+            />
+            <div className="mt-2 text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: C.goldBar }}>
               Future Titans™
             </div>
           </div>
