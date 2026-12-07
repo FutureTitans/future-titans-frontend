@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
   }
   const name = data.profile.displayName || 'Young innovator';
   const description =
-    data.profile.tagline || data.profile.aspiration || `${name}'s innovation portfolio on YoungPreneurs.`;
+    data.profile.tagline || data.profile.aspiration || `${name}'s capability portfolio on YoungPreneurs.`;
   return {
     title: `${name} · YoungPreneurs Portfolio`,
     description,
@@ -36,26 +36,30 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const GOLD = '#E5C872';
+const HEADER = '#0E3B2A';
+const GOLD = '#C9A227';
+const CANVAS = '#EEF1EB';
 
 export default async function PublicPortfolioPage({ params }) {
   const data = await getPortfolio(params.handle);
 
   if (!data || !data.portfolio) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#060708] px-5 text-white">
+      <main className="flex min-h-screen items-center justify-center px-5" style={{ background: CANVAS }}>
         <div className="max-w-md text-center">
-          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/35">Error 404</p>
-          <h1 className="mt-4 text-2xl font-bold" style={{ fontFamily: 'var(--font-oxanium), sans-serif', color: GOLD }}>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em]" style={{ color: '#6B776F' }}>
+            Error 404
+          </p>
+          <h1 className="mt-4 text-2xl font-extrabold" style={{ color: HEADER }}>
             Portfolio not available
           </h1>
-          <p className="mt-3 text-sm text-white/50">
+          <p className="mt-3 text-sm" style={{ color: '#5C6B63' }}>
             This portfolio doesn&rsquo;t exist or hasn&rsquo;t been published.
           </p>
           <Link
             href="/"
-            className="mt-7 inline-block rounded-full px-6 py-3 text-sm font-bold text-[#0E2A1B] transition-opacity hover:opacity-90"
-            style={{ background: GOLD }}
+            className="mt-7 inline-block rounded-full px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90"
+            style={{ background: HEADER }}
           >
             Go to YoungPreneurs
           </Link>
@@ -65,54 +69,34 @@ export default async function PublicPortfolioPage({ params }) {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#060708] text-white">
-      {/* Page grid backdrop */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 opacity-[0.5]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse 70% 50% at 50% 0%, black, transparent 80%)',
-        }}
-      />
-
-      {/* Brand bar */}
-      <header className="relative border-b border-white/[0.07]">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5">
-          <Link
-            href="/"
-            className="text-sm font-bold tracking-tight"
-            style={{ fontFamily: 'var(--font-oxanium), sans-serif', color: GOLD }}
-          >
-            YoungPreneurs
-          </Link>
-          <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/35">
-            Titan Portfolio
-          </span>
-        </div>
-      </header>
-
-      <div className="relative mx-auto max-w-3xl px-5 py-10 sm:py-14">
+    <main className="min-h-screen" style={{ background: CANVAS }}>
+      <div className="mx-auto max-w-[860px] px-4 py-8 sm:px-6 sm:py-12">
+        {/* The published capability portfolio document */}
         <PortfolioPreview data={data} visibility={data.visibility} editor={false} />
 
-        {/* Footer CTA */}
-        <div className="mt-10 overflow-hidden rounded-[28px] border border-white/[0.07] bg-[#08090B] p-8 text-center">
-          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/35">Built with</p>
-          <p className="mt-3 text-lg text-white/80">
-            The YoungPreneurs Innovation platform.
-          </p>
+        {/* Build-your-own CTA */}
+        <div
+          className="mt-8 flex flex-col items-center justify-between gap-5 rounded-2xl border bg-white px-7 py-6 text-center sm:flex-row sm:text-left"
+          style={{ borderColor: '#E3E8E2' }}
+        >
+          <div>
+            <div className="text-[15px] font-bold" style={{ color: HEADER }}>
+              Build your own capability portfolio
+            </div>
+            <div className="mt-0.5 text-[13.5px]" style={{ color: '#5C6B63' }}>
+              Powered by the YoungPreneurs Innovation platform.
+            </div>
+          </div>
           <Link
             href="/signup"
-            className="mt-6 inline-block rounded-full px-7 py-3 text-sm font-bold text-[#0E2A1B] transition-opacity hover:opacity-90"
-            style={{ background: GOLD, boxShadow: '0 0 40px -10px rgba(229,200,114,0.5)' }}
+            className="inline-block shrink-0 rounded-full px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90"
+            style={{ background: HEADER }}
           >
-            Start your own journey
+            Start your journey
           </Link>
         </div>
 
-        <p className="mt-8 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-white/25">
+        <p className="mt-6 text-center text-[12px] tracking-wide" style={{ color: '#8A948C' }}>
           {data.portfolio.portfolioId} · youngpreneurs.ai
         </p>
       </div>
