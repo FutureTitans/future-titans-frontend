@@ -610,3 +610,12 @@
 #yp-dash .vision-bg::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,31,27,.88),rgba(7,31,27,.5) 60%,rgba(7,31,27,.72))}
 #yp-dash .vision-content{position:relative;z-index:2}
 #yp-dash .play-big{z-index:2}
+/* club tour video (moved Suman intro) */
+#yp-dash .tour-media{position:relative;overflow:hidden;min-height:280px;display:grid;place-items:center;background:linear-gradient(140deg,#123420,#0a1e13)}
+#yp-dash .tour-iframe{position:absolute;top:50%;left:50%;width:max(100%,177.78vh);height:max(100%,56.25vw);transform:translate(-50%,-50%);border:0;pointer-events:none;z-index:0}
+#yp-dash .tour-media::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(7,31,27,.3),rgba(7,31,27,.58))}
+#yp-dash .tour-media .tour-badge{z-index:2}
+#yp-dash .tour-media .play-mid{position:relative;z-index:2}
+/* latest-from-us social icons */
+#yp-dash .post-ico{width:56px;height:56px;color:rgba(255,255,255,.95);filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
+#yp-dash .pm2 .post-ico{color:var(--forest-2)}

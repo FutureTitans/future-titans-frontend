@@ -339,7 +339,7 @@ export function dashboardMarkup(d = {}) {
   <section class="section">
     <div class="vision reveal" data-spot>
       <div class="vision-bg" data-parallax-local="-0.08">
-        <iframe class="vision-iframe" src="https://www.youtube.com/embed/pMNwufBUUrg?autoplay=1&mute=1&loop=1&playlist=pMNwufBUUrg&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&disablekb=1" title="A Vision for the Future — Prof. Suman Chakraborty" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        <iframe class="vision-iframe" src="https://www.youtube.com/embed/J2CXXOB7eGs?autoplay=1&mute=1&loop=1&playlist=J2CXXOB7eGs&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&disablekb=1" title="A Vision for the Future — Prof. Suman Chakraborty" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
       </div>
       <div class="vision-content">
         <span class="kicker light">A vision for the future</span>
@@ -347,7 +347,7 @@ export function dashboardMarkup(d = {}) {
         <p class="vision-role">Director, IIT Kharagpur</p>
         <p>A video message sharing his insights on the Youngpreneurs and Future Titans initiative.</p>
       </div>
-      <a class="play-big magnetic" href="https://www.youtube.com/watch?v=pMNwufBUUrg" target="_blank" rel="noopener" aria-label="Watch with sound on YouTube">
+      <a class="play-big magnetic" href="https://www.youtube.com/watch?v=J2CXXOB7eGs" target="_blank" rel="noopener" aria-label="Watch with sound on YouTube">
         <span class="pulse"></span><span class="pulse p2"></span><svg><use href="#i-play"/></svg>
       </a>
     </div>
@@ -375,7 +375,7 @@ export function dashboardMarkup(d = {}) {
         <p>The Club is where the learning turns into a venture — mentor circles, live builds and a cohort that ships alongside you.</p>
       </div>
       <div class="club-tour glass-dark reveal" data-spot>
-        <div class="tour-media" data-modal="Innovation Club · The Tour"><span class="tour-badge">2 min tour</span><span class="play-mid"><svg><use href="#i-play"/></svg></span></div>
+        <div class="tour-media"><iframe class="tour-iframe" src="https://www.youtube.com/embed/pMNwufBUUrg?autoplay=1&mute=1&loop=1&playlist=pMNwufBUUrg&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&disablekb=1" title="From idea to venture — the innovation ecosystem" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe><span class="tour-badge">2 min tour</span><a class="play-mid" href="https://www.youtube.com/watch?v=pMNwufBUUrg" target="_blank" rel="noopener" aria-label="Watch with sound"><svg><use href="#i-play"/></svg></a></div>
         <div class="tour-text"><small>Innovation Club · The Tour</small><h3>See what a week in the Club looks like</h3><p>Mentor circles, build sessions and demo day — filmed inside the last cohort.</p></div>
       </div>
       <h3 class="club-sub reveal">What you get inside</h3>
@@ -472,9 +472,9 @@ export function dashboardMarkup(d = {}) {
       <a href="${R.club}" class="link-arrow">See all posts<svg><use href="#i-arrow"/></svg></a>
     </div>
     <div class="feed">
-      <a class="post glass tilt reveal" data-spot style="--d:1" href="https://www.instagram.com/youngpreneurs.ai?igsh=MWtlMW9weHU0NnUwOA==" target="_blank" rel="noopener"><div class="post-media pm1"><span class="platform">Instagram</span></div><b>Follow our builders on Instagram</b><small>@youngpreneurs.ai</small></a>
-      <a class="post glass tilt reveal" data-spot style="--d:2" href="https://www.facebook.com/share/16jUKyEemq/?mibextid=wwXIfr" target="_blank" rel="noopener"><div class="post-media pm2"><span class="platform">Facebook</span></div><b>Join the community on Facebook</b><small>Youngpreneurs</small></a>
-      <a class="post glass tilt reveal" data-spot style="--d:3" href="https://www.linkedin.com/company/youngpreneurs-ai/" target="_blank" rel="noopener"><div class="post-media pm3"><span class="platform">LinkedIn</span></div><b>Mentor AMAs &amp; updates on LinkedIn</b><small>youngpreneurs-ai</small></a>
+      <a class="post glass tilt reveal" data-spot style="--d:1" href="https://www.instagram.com/youngpreneurs.ai?igsh=MWtlMW9weHU0NnUwOA==" target="_blank" rel="noopener"><div class="post-media pm1"><span class="platform">Instagram</span><svg class="post-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.15" fill="currentColor" stroke="none"/></svg></div><b>Follow our builders on Instagram</b><small>@youngpreneurs.ai</small></a>
+      <a class="post glass tilt reveal" data-spot style="--d:2" href="https://www.facebook.com/share/16jUKyEemq/?mibextid=wwXIfr" target="_blank" rel="noopener"><div class="post-media pm2"><span class="platform">Facebook</span><svg class="post-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.3l.4-2.9h-2.7V9.3c0-.8.3-1.4 1.5-1.4H16.3V5.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v1.9H7.7V14h2.5v7z"/></svg></div><b>Join the community on Facebook</b><small>Youngpreneurs</small></a>
+      <a class="post glass tilt reveal" data-spot style="--d:3" href="https://www.linkedin.com/company/youngpreneurs-ai/" target="_blank" rel="noopener"><div class="post-media pm3"><span class="platform">LinkedIn</span><svg class="post-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.82-2.05 3.75-2.05C20.1 8.65 21 11 21 14.1V21h-4v-6.1c0-1.45-.03-3.3-2-3.3-2 0-2.3 1.57-2.3 3.2V21H9z"/></svg></div><b>Mentor AMAs &amp; updates on LinkedIn</b><small>youngpreneurs-ai</small></a>
     </div>
   </section>
 
