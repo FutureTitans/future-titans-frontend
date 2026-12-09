@@ -34,18 +34,25 @@ export default function StudentDashboard() {
     let alive = true;
     (async () => {
       const user = getUser();
-      const [mods, profile, ssi, wordBal, sub] = await Promise.all([
+      const [mods, profile, ssi, wordBal, sub, lb] = await Promise.all([
         modulesApi.getAll().catch(() => []),
         auth.getProfile().catch(() => null),
         aiChat.getSSI().catch(() => null),
         aiChat.getWordBalance().catch(() => null),
         submission.get().catch(() => null),
+        modulesApi.getLeaderboard(5).catch(() => null),
       ]);
       if (!alive) return;
 
       const list = Array.isArray(mods) ? mods : [];
       const modsTotal = list.length || 3;
-      const modsDone = list.filter((m) => (m.userProgress?.completionPercentage || 0) >= 100).length;
+      // Count completed modules from both sources — getAll()'s per-module userProgress and
+      // the profile's modulesProgress[] (the array the submission page itself gates on) —
+      // so the "Submit your idea" unlock here matches what /student/submission allows.
+      const progressList = Array.isArray(profile?.modulesProgress) ? profile.modulesProgress : [];
+      const doneFromList = list.filter((m) => (m.userProgress?.completionPercentage || 0) >= 100).length;
+      const doneFromProfile = progressList.filter((mp) => (mp.completionPercentage || 0) >= 100).length;
+      const modsDone = Math.min(modsTotal, Math.max(doneFromList, doneFromProfile));
       const modPct = modsTotal ? Math.round((modsDone / modsTotal) * 100) : 0;
 
       const ssiScore = Math.round(profile?.ssiScore || ssi?.overallScore || 0);
@@ -59,8 +66,51 @@ export default function StudentDashboard() {
       const name = (user?.name || 'Titan').trim().split(' ')[0] || 'Titan';
       const initial = (name[0] || 'T').toUpperCase();
 
-      // Derivable badges only (streak/game/club have no live source yet → not earned).
-      const badges = [modsDone >= 1, false, !!sub, false, false, modsDone >= 3 && !!sub];
+      // Time tracked — sum of per-module timeSpent (stored in seconds), shown in hours.
+      const totalSeconds = progressList.reduce((acc, mp) => acc + (mp.timeSpent || 0), 0);
+      const timeH = Math.round((totalSeconds / 3600) * 10) / 10;
+
+      // Learning streak (from the User.streak the profile endpoint advances).
+      const streak = profile?.streak?.count || 0;
+      const streakGoal = 3;
+      const streakGoalPct = Math.min(100, Math.round((Math.min(streak, streakGoal) / streakGoal) * 100));
+
+      // Recent activity — one row per module touched, newest first. auth-service returns a
+      // lean profile (moduleId not populated), so resolve titles from the modules list;
+      // the backend monolith populates moduleId.title, so handle both shapes.
+      const fmtDur = (sec) => {
+        const s = Math.max(0, Math.round(sec || 0));
+        if (s < 60) return `${s}s`;
+        const m = Math.round(s / 60);
+        if (m < 60) return `${m}m`;
+        return `${Math.floor(m / 60)}h ${m % 60}m`;
+      };
+      const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—');
+      const titleById = {};
+      list.forEach((m) => { if (m?._id) titleById[String(m._id)] = m.title; });
+      const activity = [...progressList]
+        .filter((mp) => mp.lastAccessedAt || mp.timeSpent || mp.completionPercentage)
+        .sort((a, b) => new Date(b.lastAccessedAt || 0) - new Date(a.lastAccessedAt || 0))
+        .slice(0, 5)
+        .map((mp) => {
+          const mid = mp.moduleId?._id || mp.moduleId;
+          const pct = Math.round(mp.completionPercentage || 0);
+          return {
+            lesson: mp.moduleId?.title || titleById[String(mid)] || 'Module',
+            time: fmtDur(mp.timeSpent),
+            done: pct >= 100,
+            progress: `${pct}%`,
+            date: fmtDate(mp.lastAccessedAt),
+          };
+        });
+
+      // Leaderboard — real top students by SSI, plus this student's rank.
+      const leaderboard = (Array.isArray(lb?.leaderboard) ? lb.leaderboard : []).slice(0, 5);
+      const userRank = lb?.currentUser?.rank || null;
+      const userSsi = lb?.currentUser?.ssiScore ?? ssiScore;
+
+      // Derivable badges only (game/club have no live source yet → not earned).
+      const badges = [modsDone >= 1, streak >= 3, !!sub, false, false, modsDone >= 3 && !!sub];
       const badgesEarned = badges.filter(Boolean).length;
 
       setHtml(dashboardMarkup({
@@ -68,7 +118,8 @@ export default function StudentDashboard() {
         modsDone, modsTotal, modPct,
         badgesEarned, badgesTotal: 6,
         words: remainingWords, wordsPct,
-        streak: 0, streakGoal: 3, streakGoalPct: 0,
+        streak, streakGoal, streakGoalPct,
+        timeH, activity, leaderboard, userRank, userSsi,
       }));
     })();
 

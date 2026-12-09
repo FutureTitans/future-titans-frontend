@@ -17,8 +17,22 @@ export function dashboardMarkup(d = {}) {
     name = 'Titan', initial = 'T', ssi = 0, ssiGauge = 0.04, xpPct = 0,
     modsDone = 0, modsTotal = 3, modPct = 0, badgesEarned = 0, badgesTotal = 6,
     words = 2000, wordsPct = 100, streak = 0, streakGoalPct = 0, streakGoal = 3,
+    timeH = 0, activity = [], leaderboard = [], userRank = null, userSsi = 0,
   } = d;
   const R = ROUTES;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Progress-driven states (so nothing contradicts the student's real data).
+  const canSubmit = modsDone >= 1;                 // idea submission unlocks after any module
+  const remaining = Math.max(0, modsTotal - modsDone);
+  const plural = (n) => (n === 1 ? '' : 's');
+  const heroSub = remaining > 0
+    ? `What's your next move? ${remaining} module${plural(remaining)} stand${remaining === 1 ? 's' : ''} between you and your first idea launch.`
+    : `You've finished every module — time to submit your idea and launch.`;
+  const q1Tag = remaining > 0 ? `${remaining} module${plural(remaining)} waiting` : 'All modules done';
+  const q1Label = modsDone > 0 ? 'Continue' : 'Start here';
+  // Journey: Start (n0) + one node per module (n1..n3) + Titan (n4, "final").
+  const nodeCls = (i) => (i <= modsDone ? ' active' : '');
+  const nodeSmall = (i) => (i <= modsDone ? 'Completed' : `Milestone ${i}`);
   return `
 <!-- ambient -->
 <div class="ambient" aria-hidden="true">
@@ -112,7 +126,7 @@ export function dashboardMarkup(d = {}) {
       <div class="hero-left">
         <div class="eyebrow reveal"><span class="live-dot"></span><span id="greet-time">Good day</span> · Season 1</div>
         <h1 class="reveal" style="--d:1">Hey, <span class="name-shine">${name}</span></h1>
-        <p class="hero-sub reveal" style="--d:2">What's your next move? Three modules stand between you and your first idea launch.</p>
+        <p class="hero-sub reveal" style="--d:2">${heroSub}</p>
 
         <div class="level-card reveal" style="--d:3">
           <div class="level-hex"><span>1</span></div>
@@ -160,7 +174,7 @@ export function dashboardMarkup(d = {}) {
     <div class="stat-strip">
       <div class="stat glass tilt reveal" data-spot style="--d:1">
         <div class="stat-ico"><svg><use href="#i-clock"/></svg></div>
-        <div><strong data-count="0" data-decimals="1" data-suffix="h">0h</strong><span>Time tracked</span></div>
+        <div><strong data-count="${timeH}" data-decimals="1" data-suffix="h">0h</strong><span>Time tracked</span></div>
         <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 26 L15 24 L30 25 L45 18 L60 20 L75 12 L90 14 L100 6"/></svg>
       </div>
       <div class="stat glass tilt reveal" data-spot style="--d:2">
@@ -198,14 +212,22 @@ export function dashboardMarkup(d = {}) {
     </div>
     <div class="quest-grid">
       <a href="${R.modules}" class="quest glass tilt reveal featured" data-spot style="--d:1">
-        <div class="quest-top"><span class="hex-num">01</span><span class="quest-tag">${modsTotal} modules waiting</span></div>
+        <div class="quest-top"><span class="hex-num">01</span><span class="quest-tag">${q1Tag}</span></div>
         <div class="quest-ico"><svg><use href="#i-book"/></svg></div>
         <h3>Learn something new</h3>
         <p>Three modules, from founder mindset to launch.</p>
         <div class="quest-foot"><span class="reward"><svg><use href="#i-bolt"/></svg>Earn SSI</span><span class="go"><svg><use href="#i-arrow"/></svg></span></div>
         <div class="quest-progress"><i style="--w:${modPct}%"></i></div>
-        <span class="recommended">Start here</span>
+        <span class="recommended">${q1Label}</span>
       </a>
+      ${canSubmit ? `
+      <a href="${R.submission}" class="quest glass tilt reveal" data-spot style="--d:2">
+        <div class="quest-top"><span class="hex-num">02</span><span class="quest-tag">Unlocked · ready to submit</span></div>
+        <div class="quest-ico"><svg><use href="#i-bulb"/></svg></div>
+        <h3>Submit your idea</h3>
+        <p>You've completed a module — put your idea out there and get it scored.</p>
+        <div class="quest-foot"><span class="reward"><svg><use href="#i-bolt"/></svg>Submit now</span><span class="go"><svg><use href="#i-arrow"/></svg></span></div>
+      </a>` : `
       <div class="quest glass tilt reveal locked" data-spot style="--d:2" data-toast="Complete any one module to unlock idea submission">
         <div class="quest-top"><span class="hex-num">02</span><span class="quest-tag">Unlocks after any module</span></div>
         <div class="quest-ico"><svg><use href="#i-bulb"/></svg></div>
@@ -213,7 +235,7 @@ export function dashboardMarkup(d = {}) {
         <p>Ready to put your idea out there? Complete any one module to unlock your submission.</p>
         <div class="quest-foot"><span class="reward"><svg><use href="#i-lock"/></svg>Locked</span><span class="go"><svg><use href="#i-lock"/></svg></span></div>
         <div class="lock-veil"><div><svg><use href="#i-lock"/></svg><span>Finish 1 module</span></div></div>
-      </div>
+      </div>`}
       <a href="${R.club}" class="quest glass tilt reveal" data-spot style="--d:3">
         <div class="quest-top"><span class="hex-num">03</span><span class="quest-tag">Mentors &amp; community</span></div>
         <div class="quest-ico"><svg><use href="#i-users"/></svg></div>
@@ -243,11 +265,11 @@ export function dashboardMarkup(d = {}) {
           <path class="jp-base" d="M20 150 C 180 150, 200 50, 330 60 S 520 160, 660 130 S 860 40, 980 60"/>
           <path class="jp-draw" d="M20 150 C 180 150, 200 50, 330 60 S 520 160, 660 130 S 860 40, 980 60"/>
         </svg>
-        <div class="node n0 active"><span class="node-dot"><svg><use href="#i-rocket"/></svg></span><b>Start</b><small>You are here</small></div>
-        <div class="node n1"><span class="node-dot">01</span><b>Module 01</b><small>Milestone 1</small></div>
-        <div class="node n2"><span class="node-dot">02</span><b>Module 02</b><small>Milestone 2</small></div>
-        <div class="node n3"><span class="node-dot">03</span><b>Module 03</b><small>Milestone 3</small></div>
-        <div class="node n4 final"><span class="node-dot"><svg><use href="#i-trophy"/></svg></span><b>Titan</b><small>Launch ready</small></div>
+        <div class="node n0 active"><span class="node-dot"><svg><use href="#i-rocket"/></svg></span><b>Start</b><small>${modsDone > 0 ? 'Begun' : 'You are here'}</small></div>
+        <div class="node n1${nodeCls(1)}"><span class="node-dot">01</span><b>Module 01</b><small>${nodeSmall(1)}</small></div>
+        <div class="node n2${nodeCls(2)}"><span class="node-dot">02</span><b>Module 02</b><small>${nodeSmall(2)}</small></div>
+        <div class="node n3${nodeCls(3)}"><span class="node-dot">03</span><b>Module 03</b><small>${nodeSmall(3)}</small></div>
+        <div class="node n4 final${modsDone >= modsTotal ? ' active' : ''}"><span class="node-dot"><svg><use href="#i-trophy"/></svg></span><b>Titan</b><small>${modsDone >= modsTotal ? 'Unlocked' : 'Launch ready'}</small></div>
       </div>
       <div class="journey-foot">
         <div class="jf-item"><span>Modules</span><b><span data-count="${modPct}">0</span>%</b></div>
@@ -300,13 +322,15 @@ export function dashboardMarkup(d = {}) {
         <a href="${R.modules}" class="link-arrow">View all<svg><use href="#i-arrow"/></svg></a>
       </div>
       <div class="table">
-        <div class="tr th"><span>Lesson</span><span>Time</span><span>Status</span><span>Points</span><span>Added on</span></div>
+        <div class="tr th"><span>Lesson</span><span>Time</span><span>Status</span><span>Progress</span><span>Last active</span></div>
+        ${activity.length ? activity.map((a) => `
+        <div class="tr"><span>${esc(a.lesson)}</span><span>${esc(a.time)}</span><span class="st ${a.done ? 'done' : 'prog'}">${a.done ? 'Completed' : 'In progress'}</span><span>${esc(a.progress)}</span><span>${esc(a.date)}</span></div>`).join('') : `
         <div class="empty">
           <div class="empty-art"><svg><use href="#bot"/></svg></div>
           <b>No activity yet</b>
           <p>Start a module to begin your journey — every lesson lands here with the points you earned.</p>
           <a href="${R.modules}" class="btn btn-gold btn-sm magnetic">Start Module 01<svg><use href="#i-arrow"/></svg></a>
-        </div>
+        </div>`}
       </div>
     </div>
   </section>
@@ -314,16 +338,18 @@ export function dashboardMarkup(d = {}) {
   <!-- VISION VIDEO -->
   <section class="section">
     <div class="vision reveal" data-spot>
-      <div class="vision-bg" data-parallax-local="-0.08"></div>
+      <div class="vision-bg" data-parallax-local="-0.08">
+        <iframe class="vision-iframe" src="https://www.youtube.com/embed/pMNwufBUUrg?autoplay=1&mute=1&loop=1&playlist=pMNwufBUUrg&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&disablekb=1" title="A Vision for the Future — Prof. Suman Chakraborty" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      </div>
       <div class="vision-content">
         <span class="kicker light">A vision for the future</span>
         <h2>Professor Suman Chakraborty</h2>
         <p class="vision-role">Director, IIT Kharagpur</p>
         <p>A video message sharing his insights on the Youngpreneurs and Future Titans initiative.</p>
       </div>
-      <button class="play-big magnetic" data-modal="A Vision for the Future — Prof. Suman Chakraborty" aria-label="Play video">
+      <a class="play-big magnetic" href="https://www.youtube.com/watch?v=pMNwufBUUrg" target="_blank" rel="noopener" aria-label="Watch with sound on YouTube">
         <span class="pulse"></span><span class="pulse p2"></span><svg><use href="#i-play"/></svg>
-      </button>
+      </a>
     </div>
   </section>
 
@@ -334,9 +360,9 @@ export function dashboardMarkup(d = {}) {
       <p>Hear how they got started — and get inspired to build something of your own.</p>
     </div>
     <div class="stories" id="stories">
-      <button class="story tilt reveal" style="--d:1" data-modal="Success Story 01 — Krishika"><div class="story-media s1"><span class="story-initial">K</span><span class="story-play"><svg><use href="#i-play"/></svg></span></div><div class="story-meta"><small>Success story 01</small><b>Krishika</b></div></button>
-      <button class="story tilt reveal" style="--d:2" data-modal="Success Story 02 — Naisha"><div class="story-media s2"><span class="story-initial">N</span><span class="story-play"><svg><use href="#i-play"/></svg></span></div><div class="story-meta"><small>Success story 02</small><b>Naisha</b></div></button>
-      <button class="story tilt reveal" style="--d:3" data-modal="Success Story 03 — Shivay"><div class="story-media s3"><span class="story-initial">S</span><span class="story-play"><svg><use href="#i-play"/></svg></span></div><div class="story-meta"><small>Success story 03</small><b>Shivay</b></div></button>
+      <button class="story tilt reveal" style="--d:1" data-story="/images/yp/naishaVoice.mp4"><div class="story-media s1"><video class="story-vid" src="/images/yp/naishaVoice.mp4" muted loop playsinline preload="metadata"></video><span class="story-play"><svg><use href="#i-play"/></svg></span></div><div class="story-meta"><small>Success story 01</small><b>Naisha Kapoor</b></div></button>
+      <button class="story tilt reveal" style="--d:2" data-story="/images/yp/ShivayVoice.mp4"><div class="story-media s2"><video class="story-vid" src="/images/yp/ShivayVoice.mp4" muted loop playsinline preload="metadata"></video><span class="story-play"><svg><use href="#i-play"/></svg></span></div><div class="story-meta"><small>Success story 02</small><b>Shivay Dhar</b></div></button>
+      <button class="story tilt reveal" style="--d:3" data-story="/images/yp/KrishikaVoice.mp4"><div class="story-media s3"><video class="story-vid" src="/images/yp/KrishikaVoice.mp4" muted loop playsinline preload="metadata"></video><span class="story-play"><svg><use href="#i-play"/></svg></span></div><div class="story-meta"><small>Success story 03</small><b>Krishika Shaw</b></div></button>
     </div>
   </section>
 
@@ -428,10 +454,12 @@ export function dashboardMarkup(d = {}) {
           <div class="best">Best today <b id="g-best">0</b></div>
         </div>
         <div class="leader glass reveal" style="--d:2">
-          <div class="leader-head"><b>Top catchers</b><span class="pill">Today</span></div>
-          <div id="leader-list" class="leader-list"><div class="leader-empty">No scores yet<br /><small>Play the game to see your scores here</small></div></div>
-          <div class="leader-you"><span>–</span><b>You</b><em id="g-you">0</em></div>
-          <small class="leader-note">Beat 120 pts to enter the top 5.</small>
+          <div class="leader-head"><b>Top Titans</b><span class="pill">By SSI</span></div>
+          <div id="leader-list" class="leader-list">${leaderboard.length ? leaderboard.map((l) => `
+            <div class="leader-row"><span>${l.rank}</span><b>${esc(l.name)}</b><em>${l.ssiScore} pts</em></div>`).join('') : `
+            <div class="leader-empty">No rankings yet<br /><small>Earn SSI to climb the leaderboard</small></div>`}</div>
+          <div class="leader-you"><span>${userRank || '–'}</span><b>You</b><em>${userSsi} pts</em></div>
+          <small class="leader-note">Complete modules and chat with Zunnova to raise your SSI.</small>
         </div>
       </div>
     </div>
@@ -444,9 +472,9 @@ export function dashboardMarkup(d = {}) {
       <a href="${R.club}" class="link-arrow">See all posts<svg><use href="#i-arrow"/></svg></a>
     </div>
     <div class="feed">
-      <a class="post glass tilt reveal" data-spot style="--d:1" href="https://www.instagram.com/youngpreneurs.ai" target="_blank" rel="noopener"><div class="post-media pm1"><span class="platform">Instagram</span></div><b>Cohort 4 demo day highlights</b><small>2h ago</small></a>
-      <a class="post glass tilt reveal" data-spot style="--d:2" href="https://www.facebook.com/share/16jUKyEemq/" target="_blank" rel="noopener"><div class="post-media pm2"><span class="platform">Facebook</span><strong>10k</strong></div><b>Zunnova AI just crossed 10k asks</b><small>1d ago</small></a>
-      <a class="post glass tilt reveal" data-spot style="--d:3" href="https://www.linkedin.com/company/youngpreneurs-ai/" target="_blank" rel="noopener"><div class="post-media pm3"><span class="platform">LinkedIn</span></div><b>IIT mentor AMA — recap and slides</b><small>3d ago</small></a>
+      <a class="post glass tilt reveal" data-spot style="--d:1" href="https://www.instagram.com/youngpreneurs.ai?igsh=MWtlMW9weHU0NnUwOA==" target="_blank" rel="noopener"><div class="post-media pm1"><span class="platform">Instagram</span></div><b>Follow our builders on Instagram</b><small>@youngpreneurs.ai</small></a>
+      <a class="post glass tilt reveal" data-spot style="--d:2" href="https://www.facebook.com/share/16jUKyEemq/?mibextid=wwXIfr" target="_blank" rel="noopener"><div class="post-media pm2"><span class="platform">Facebook</span></div><b>Join the community on Facebook</b><small>Youngpreneurs</small></a>
+      <a class="post glass tilt reveal" data-spot style="--d:3" href="https://www.linkedin.com/company/youngpreneurs-ai/" target="_blank" rel="noopener"><div class="post-media pm3"><span class="platform">LinkedIn</span></div><b>Mentor AMAs &amp; updates on LinkedIn</b><small>youngpreneurs-ai</small></a>
     </div>
   </section>
 

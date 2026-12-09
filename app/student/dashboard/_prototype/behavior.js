@@ -269,6 +269,16 @@ export function initDashboard(root) {
     cleanups.push(() => cio.disconnect());
   }
 
+  /* Ambassador story videos — play on hover, reset on leave */
+  if (!reduce) {
+    $$('.story[data-story]').forEach((card) => {
+      const vid = card.querySelector('video');
+      if (!vid) return;
+      on(card, 'pointerenter', () => { vid.play().catch(() => {}); });
+      on(card, 'pointerleave', () => { vid.pause(); try { vid.currentTime = 0; } catch { /* noop */ } });
+    });
+  }
+
   /* Catch Zunnova game */
   const arena = $('#arena'), target = $('#target');
   if (arena && target) {
@@ -277,11 +287,11 @@ export function initDashboard(root) {
     let best = +lsGet(dayKey) || 0;
     let running = false, caught = 0, pts = 0, endAt = 0, tickT, moveT;
     const DURATION = 20000;
+    // Game best feeds the game HUD and the SSI-orb "Game pts" split only. The leaderboard
+    // panel (#leader-list / .leader-you) now shows the real SSI ranking from the server.
     const renderBest = () => {
-      $('#g-best').textContent = best; $('#g-you').textContent = best;
+      const gb = $('#g-best'); if (gb) gb.textContent = best;
       const op = $('#orb-game-pts'); if (op) op.textContent = best;
-      const list = $('#leader-list');
-      if (best > 0 && list) list.innerHTML = `<div class="leader-row"><span>1</span><b>You</b><em>${best} pts</em></div>`;
     };
     renderBest();
     const move = () => {

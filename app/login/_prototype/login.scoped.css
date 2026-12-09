@@ -1,0 +1,346 @@
+/* Auto-scoped under #yp-login from youngpreneurs-login/login.html. Do not hand-edit; regenerate. */
+#yp-login{min-height:100vh;position:relative;}
+
+  /* ============ Tokens ============ */
+  #yp-login {
+    --hero: url('/login-hero.jpg'); /* drop your campus photo next to this file as hero.jpg */
+    --bg: #03110b;
+    --emerald: #0d3b27;
+    --emerald-2: #16613f;
+    --gold: #d6b25e;
+    --gold-2: #f4dc9b;
+    --gold-3: #a8812f;
+    --ink: #f6f1e4;
+    --muted: rgba(246, 241, 228, 0.6);
+    --faint: rgba(246, 241, 228, 0.38);
+    --line: rgba(255, 255, 255, 0.12);
+    --danger: #ff9b8a;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+
+  #yp-login * { box-sizing: border-box; margin: 0; padding: 0; }
+  #yp-login, #yp-login { min-height: 100%; }
+  #yp-login {
+    font-family: "Inter", system-ui, -apple-system, Segoe UI, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 800px at 12% 8%, #0c3322 0%, transparent 60%),
+      radial-gradient(900px 700px at 92% 95%, #22300f 0%, transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: clamp(14px, 3vw, 40px);
+    perspective: 1800px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #yp-login ::selection { background: rgba(214, 178, 94, 0.35); }
+
+  /* ============ Ambient layers ============ */
+  #yp-login #field { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  #yp-login .aurora { position: fixed; inset: -15%; z-index: 0; pointer-events: none; filter: blur(90px); transition: transform 1.2s var(--ease); }
+  #yp-login .orb { position: absolute; border-radius: 50%; mix-blend-mode: screen; opacity: 0.55; }
+  #yp-login .o1 { width: 42vw; height: 42vw; left: 4%; top: 6%; background: #1b7a4f; animation: drift1 22s ease-in-out infinite alternate; }
+  #yp-login .o2 { width: 34vw; height: 34vw; right: 6%; bottom: 4%; background: #b8892b; opacity: 0.35; animation: drift2 26s ease-in-out infinite alternate; }
+  #yp-login .o3 { width: 26vw; height: 26vw; left: 46%; top: 40%; background: #0f4f5c; opacity: 0.4; animation: drift3 30s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform: translate(12vw, 10vh) scale(1.15); } }
+  @keyframes drift2 { to { transform: translate(-14vw, -12vh) scale(0.9); } }
+  @keyframes drift3 { to { transform: translate(-10vw, 14vh) scale(1.2); } }
+  #yp-login .grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ============ Glass shell ============ */
+  #yp-login .shell {
+    position: relative; z-index: 2;
+    width: min(1180px, 100%);
+    min-height: min(740px, calc(100vh - 60px));
+    display: grid; grid-template-columns: 1.05fr 1fr;
+    border-radius: 34px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02) 55%, rgba(255,255,255,0.05));
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(30px) saturate(165%);
+    -webkit-backdrop-filter: blur(30px) saturate(165%);
+    box-shadow:
+      0 50px 120px -30px rgba(0,0,0,0.75),
+      0 0 0 1px rgba(0,0,0,0.2),
+      inset 0 1px 0 rgba(255,255,255,0.2),
+      inset 0 -1px 0 rgba(255,255,255,0.04);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    overflow: hidden;
+    opacity: 0;
+    animation: rise 1.4s var(--ease) 0.1s forwards;
+  }
+  @keyframes rise { from { opacity: 0; translate: 0 50px; scale: 0.96; } to { opacity: 1; translate: 0 0; scale: 1; } }
+  /* travelling gold edge */
+  #yp-login .shell::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; z-index: 6; pointer-events: none;
+    background: conic-gradient(from var(--angle), transparent 0 62%, rgba(244,220,155,0.95) 76%, transparent 88%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: spin 9s linear infinite;
+  }
+  @keyframes spin { to { --angle: 360deg; } }
+  /* cursor glare */
+  #yp-login .shell::after {
+    content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(600px circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,0.09), transparent 45%);
+    opacity: var(--glare, 0); transition: opacity 0.5s;
+  }
+
+  /* ============ Left showcase ============ */
+  #yp-login .showcase {
+    position: relative; margin: 14px; border-radius: 24px; overflow: hidden; isolation: isolate;
+    padding: clamp(28px, 3.4vw, 44px);
+    display: flex; flex-direction: column; gap: 22px;
+    background: radial-gradient(circle at 30% 20%, #1f7a4f 0%, #0b2f1f 50%, #04150e 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  #yp-login .showcase .top { display: flex; flex-direction: column; gap: 18px; }
+
+  /* framed student photo (sits under the headline) */
+  #yp-login .photo {
+    position: relative; flex: 1; min-height: 320px; border-radius: 22px; overflow: hidden; isolation: isolate;
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: 0 30px 60px -25px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.25);
+    opacity: 0; translate: 0 30px; animation: up 1.2s var(--ease) 0.9s forwards;
+  }
+  #yp-login .hero-img {
+    position: absolute; inset: -5%; z-index: -2;
+    background: var(--hero) center 58% / cover no-repeat;
+    animation: kenburns 24s ease-in-out infinite alternate;
+    translate: var(--hx, 0) var(--hy, 0);
+    transition: translate 1s var(--ease), filter 0.6s;
+  }
+  @keyframes kenburns { from { scale: 1; } to { scale: 1.08; } }
+  #yp-login .photo:hover .hero-img { filter: saturate(1.12) brightness(1.05); }
+  #yp-login .photo::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(3,17,11,0.05) 0%, transparent 45%, rgba(3,17,11,0.78) 100%);
+  }
+  #yp-login .photo::after { /* glass sheen sweep on hover */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.22) 50%, transparent 65%);
+    translate: -110% 0; transition: translate 1.2s var(--ease);
+  }
+  #yp-login .photo:hover::after { translate: 110% 0; }
+  #yp-login .photo .journey { position: absolute; left: 14px; right: 14px; bottom: 14px; }
+  /* decorative orbit rings – shown when no photo is present */
+  #yp-login .rings { position: absolute; z-index: -1; right: -18%; top: 50%; translate: 0 -55%; width: 620px; aspect-ratio: 1; pointer-events: none; transition: opacity 0.8s; }
+  #yp-login.has-hero .rings { opacity: 0.25; }
+  #yp-login .rings span { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(244,220,155,0.18); }
+  #yp-login .rings span:nth-child(2) { inset: 14%; border-style: dashed; border-color: rgba(244,220,155,0.22); animation: rot 60s linear infinite; }
+  #yp-login .rings span:nth-child(3) { inset: 30%; border-color: rgba(244,220,155,0.28); animation: rot 40s linear infinite reverse; }
+  #yp-login .rings span:nth-child(4) { inset: 44%; background: radial-gradient(circle, rgba(214,178,94,0.35), transparent 70%); border: 0; filter: blur(10px); animation: pulse 5s ease-in-out infinite; }
+  #yp-login .rings span:nth-child(3)::before, #yp-login .rings span:nth-child(2)::before {
+    content: ""; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--gold-2); box-shadow: 0 0 18px 4px rgba(244,220,155,0.7);
+  }
+  @keyframes rot { to { rotate: 360deg; } }
+  @keyframes pulse { 50% { scale: 1.25; opacity: 0.6; } }
+
+  #yp-login .chip {
+    display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+    padding: 9px 16px 9px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    font-size: 12.5px; font-weight: 500; letter-spacing: 0.04em; color: rgba(246,241,228,0.85);
+  }
+  #yp-login .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #5ee39a; box-shadow: 0 0 0 0 rgba(94,227,154,0.6); animation: ping 2.2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(94,227,154,0); } 100% { box-shadow: 0 0 0 0 rgba(94,227,154,0); } }
+
+  #yp-login .headline { font-family: "Fraunces", Georgia, serif; font-weight: 500; font-size: clamp(30px, 3.1vw, 46px); line-height: 1.06; letter-spacing: -0.02em; max-width: 17ch; }
+  #yp-login .headline em { font-style: italic; font-weight: 400; color: var(--gold-2); }
+  #yp-login .headline em .w { padding-right: 0.06em; background: linear-gradient(100deg, var(--gold-2), var(--gold) 55%, #fff3cf); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #yp-login .headline .w { display: inline-block; opacity: 0; translate: 0 0.5em; filter: blur(8px); animation: word 1s var(--ease) forwards; animation-delay: calc(0.5s + var(--i) * 0.07s); }
+  @keyframes word { to { opacity: 1; translate: 0 0; filter: blur(0); } }
+
+  #yp-login .lede { margin-top: 18px; max-width: 40ch; color: rgba(246,241,228,0.72); font-size: 15px; line-height: 1.65; }
+
+  /* journey stepper */
+  #yp-login .journey {
+    position: relative; padding: 18px 20px; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03));
+    border: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  #yp-login .steps { position: relative; display: flex; justify-content: space-between; }
+  #yp-login .steps::before { content: ""; position: absolute; left: 14px; right: 14px; top: 13px; height: 1px; background: rgba(255,255,255,0.18); }
+  #yp-login .steps .beam { position: absolute; left: 14px; top: 12px; height: 3px; width: 70px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--gold-2), transparent); filter: drop-shadow(0 0 6px var(--gold)); animation: beam 4.8s var(--ease) infinite; }
+  @keyframes beam { 0% { left: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: calc(100% - 70px); opacity: 0; } }
+  #yp-login .step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; cursor: default; }
+  #yp-login .step i { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; background: rgba(3,17,11,0.7); border: 1px solid rgba(255,255,255,0.22); font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink); transition: all 0.4s var(--spring); }
+  #yp-login .step.on i { background: linear-gradient(135deg, var(--gold-2), var(--gold-3)); color: #1b1405; border-color: transparent; box-shadow: 0 0 0 5px rgba(214,178,94,0.15), 0 0 22px rgba(214,178,94,0.6); scale: 1.12; }
+  #yp-login .step.on { color: var(--gold-2); }
+  #yp-login .step:hover i { scale: 1.18; }
+
+  #yp-login .quote { position: relative; margin-top: 16px; min-height: 46px; font-family: "Fraunces", serif; font-style: italic; font-size: 16px; line-height: 1.45; color: rgba(246,241,228,0.88); }
+  #yp-login .quote p { position: absolute; inset: 0; opacity: 0; translate: 0 10px; filter: blur(6px); transition: all 0.9s var(--ease); }
+  #yp-login .quote p.on { opacity: 1; translate: 0 0; filter: blur(0); }
+
+  /* ============ Right panel ============ */
+  #yp-login .panel { position: relative; padding: clamp(28px, 4vw, 56px) clamp(24px, 4.4vw, 64px); display: flex; flex-direction: column; justify-content: center; }
+  #yp-login .reveal { opacity: 0; translate: 0 18px; animation: up 1s var(--ease) forwards; animation-delay: calc(0.35s + var(--d, 0) * 0.08s); }
+  @keyframes up { to { opacity: 1; translate: 0 0; } }
+
+  #yp-login .back { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; color: var(--muted); font-size: 14px; text-decoration: none; transition: color 0.3s; }
+  #yp-login .back svg { transition: translate 0.4s var(--spring); }
+  #yp-login .back:hover { color: var(--ink); }
+  #yp-login .back:hover svg { translate: -4px 0; }
+
+  #yp-login .brand { margin-top: 30px; display: inline-flex; flex-direction: column; align-self: flex-start; }
+  #yp-login .brand .word {
+    font-weight: 800; font-size: clamp(24px, 2.4vw, 31px); letter-spacing: 0.035em; line-height: 1;
+    background: linear-gradient(100deg, #fff6dc 0%, var(--gold-2) 30%, var(--gold) 55%, #fff6dc 70%, var(--gold) 100%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: sheen 7s ease-in-out infinite;
+  }
+  @keyframes sheen { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+  #yp-login .brand .rule { height: 1.5px; margin: 7px 0 6px; background: linear-gradient(90deg, transparent, var(--gold), transparent); transform-origin: left; scale: 0 1; animation: draw 1.4s var(--ease) 0.9s forwards; }
+  @keyframes draw { to { scale: 1 1; } }
+  #yp-login .brand .tag { font-size: 11.5px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--faint); text-align: center; }
+
+  #yp-login h1 { margin-top: 30px; font-family: "Fraunces", serif; font-weight: 500; font-size: clamp(36px, 3.4vw, 48px); letter-spacing: -0.025em; line-height: 1.05; }
+  #yp-login h1 em { font-style: italic; font-weight: 400; color: var(--gold-2); }
+  #yp-login .sub { margin-top: 10px; color: var(--muted); font-size: 15.5px; }
+
+  #yp-login .sso { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #yp-login .sbtn {
+    position: relative; overflow: hidden; height: 52px; border-radius: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: var(--ink);
+    font: 500 14px "Inter", sans-serif;
+    transition: background 0.3s, border-color 0.3s, translate 0.4s var(--spring), box-shadow 0.3s;
+  }
+  #yp-login .sbtn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.24); translate: 0 -2px; box-shadow: 0 12px 28px -12px rgba(0,0,0,0.6); }
+  #yp-login .sbtn:active { translate: 0 0; }
+
+  #yp-login .divider { display: flex; align-items: center; gap: 14px; margin: 26px 0 22px; color: var(--faint); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+  #yp-login .divider::before, #yp-login .divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent); }
+
+  /* fields */
+  #yp-login form { display: flex; flex-direction: column; }
+  #yp-login .field {
+    position: relative; height: 62px; border-radius: 16px; overflow: hidden;
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.11);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    transition: border-color 0.35s, background 0.35s, box-shadow 0.35s;
+  }
+  #yp-login .field::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.35s; background: radial-gradient(200px circle at var(--x, 50%) var(--y, 50%), rgba(214,178,94,0.16), transparent 70%); }
+  #yp-login .field:hover::before, #yp-login .field:focus-within::before { opacity: 1; }
+  #yp-login .field:hover { border-color: rgba(255,255,255,0.2); }
+  #yp-login .field:focus-within { border-color: rgba(214,178,94,0.65); background: rgba(255,255,255,0.07); box-shadow: 0 0 0 4px rgba(214,178,94,0.12), 0 14px 34px -14px rgba(214,178,94,0.45); }
+  #yp-login .field .ico { position: absolute; left: 18px; top: 50%; translate: 0 -50%; color: var(--faint); transition: color 0.35s, scale 0.4s var(--spring); display: grid; }
+  #yp-login .field:focus-within .ico { color: var(--gold-2); scale: 1.1; }
+  #yp-login .field input { position: absolute; inset: 0; width: 100%; background: transparent; border: 0; outline: 0; color: var(--ink); font: 500 16px "Inter", sans-serif; padding: 22px 56px 0 52px; caret-color: var(--gold-2); }
+  #yp-login .field input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
+  #yp-login .field label { position: absolute; left: 52px; top: 50%; translate: 0 -50%; color: var(--muted); font-size: 15px; pointer-events: none; transition: all 0.35s var(--ease); }
+  #yp-login .field input:focus + label,
+  #yp-login .field input:not(:placeholder-shown) + label { top: 19px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-2); }
+  #yp-login .field input:-webkit-autofill + label { top: 19px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-2); }
+
+  #yp-login .status { position: absolute; right: 18px; top: 50%; translate: 0 -50%; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(94,227,154,0.16); color: #5ee39a; scale: 0; transition: scale 0.45s var(--spring); }
+  #yp-login .status path { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset 0.5s var(--ease) 0.15s; }
+  #yp-login .field.valid .status { scale: 1; }
+  #yp-login .field.valid .status path { stroke-dashoffset: 0; }
+
+  #yp-login .eye { position: absolute; right: 10px; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 12px; border: 0; background: transparent; color: var(--faint); cursor: pointer; display: grid; place-items: center; transition: color 0.3s, background 0.3s; }
+  #yp-login .eye:hover { color: var(--ink); background: rgba(255,255,255,0.07); }
+  #yp-login .eye .slash { stroke-dasharray: 26; stroke-dashoffset: 26; transition: stroke-dashoffset 0.45s var(--ease); }
+  #yp-login .eye .lid { transition: transform 0.35s var(--ease); transform-origin: center; }
+  #yp-login .eye.shown .slash { stroke-dashoffset: 0; }
+
+  #yp-login .field.invalid { border-color: rgba(255,155,138,0.7); box-shadow: 0 0 0 4px rgba(255,155,138,0.1); }
+  #yp-login .field.invalid .ico { color: var(--danger); }
+  #yp-login .shake { animation: shake 0.55s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes shake { 15%, 85% { translate: -2px 0; } 30%, 70% { translate: 5px 0; } 45% { translate: -7px 0; } 55% { translate: 7px 0; } }
+
+  #yp-login .hint { height: 22px; padding: 5px 4px 0; font-size: 12.5px; color: var(--danger); opacity: 0; translate: 0 -4px; transition: all 0.3s var(--ease); display: flex; align-items: center; gap: 6px; }
+  #yp-login .hint.on { opacity: 1; translate: 0 0; }
+  #yp-login .hint.warn { color: var(--gold-2); }
+
+  #yp-login .row { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 26px; font-size: 14px; }
+  #yp-login .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; color: var(--muted); user-select: none; }
+  #yp-login .switch input { position: absolute; opacity: 0; pointer-events: none; }
+  #yp-login .track { position: relative; width: 40px; height: 23px; border-radius: 999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16); transition: background 0.35s, border-color 0.35s; }
+  #yp-login .knob { position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #e9e4d6; box-shadow: 0 2px 6px rgba(0,0,0,0.4); transition: translate 0.45s var(--spring), background 0.3s; }
+  #yp-login .switch input:checked + .track { background: linear-gradient(135deg, var(--gold), var(--gold-3)); border-color: transparent; }
+  #yp-login .switch input:checked + .track .knob { translate: 17px 0; background: #fffaf0; }
+  #yp-login .switch input:focus-visible + .track { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+  #yp-login .switch:hover { color: var(--ink); }
+
+  #yp-login .link { position: relative; color: var(--muted); text-decoration: none; transition: color 0.3s; }
+  #yp-login .link::after, #yp-login .gold-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; scale: 0 1; transform-origin: right; transition: scale 0.45s var(--ease); }
+  #yp-login .link:hover, #yp-login .gold-link:hover { color: var(--gold-2); }
+  #yp-login .link:hover::after, #yp-login .gold-link:hover::after { scale: 1 1; transform-origin: left; }
+
+  /* CTA */
+  #yp-login .cta {
+    position: relative; overflow: hidden; height: 60px; width: 100%; border: 0; border-radius: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    color: #1d1505; font: 600 16px "Inter", sans-serif; letter-spacing: 0.02em;
+    background: linear-gradient(135deg, #f8e7b0 0%, var(--gold) 42%, var(--gold-3) 100%);
+    box-shadow: 0 20px 44px -14px rgba(214,178,94,0.6), inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -2px 0 rgba(0,0,0,0.14);
+    transition: box-shadow 0.4s, background 0.6s, filter 0.3s, translate 0.5s var(--spring);
+  }
+  #yp-login .cta:hover { box-shadow: 0 26px 56px -14px rgba(214,178,94,0.8), inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -2px 0 rgba(0,0,0,0.14); filter: saturate(1.1) brightness(1.04); }
+  #yp-login .cta:active { filter: brightness(0.96); }
+  #yp-login .cta::before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.6) 50%, transparent 70%); translate: -120% 0; animation: sweep 5s var(--ease) 2s infinite; }
+  #yp-login .cta:hover::before { animation-duration: 1.6s; animation-delay: 0s; }
+  @keyframes sweep { 0% { translate: -120% 0; } 30%, 100% { translate: 120% 0; } }
+  #yp-login .cta-label, #yp-login .cta-arrow { position: relative; transition: opacity 0.3s, translate 0.4s var(--spring); }
+  #yp-login .cta:hover .cta-arrow { translate: 5px 0; }
+  #yp-login .spinner { position: absolute; width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid rgba(29,21,5,0.25); border-top-color: #1d1505; opacity: 0; scale: 0.5; transition: all 0.35s var(--ease); animation: rot 0.8s linear infinite; }
+  #yp-login .check { position: absolute; opacity: 0; scale: 0.5; transition: all 0.45s var(--spring); }
+  #yp-login .check path { stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset 0.6s var(--ease) 0.15s; }
+  #yp-login .cta.loading { pointer-events: none; }
+  #yp-login .cta.loading .cta-label, #yp-login .cta.loading .cta-arrow, #yp-login .cta.success .cta-label, #yp-login .cta.success .cta-arrow { opacity: 0; translate: 0 -10px; }
+  #yp-login .cta.loading .spinner { opacity: 1; scale: 1; }
+  #yp-login .cta.success { pointer-events: none; background: linear-gradient(135deg, #2fae6f, var(--emerald-2) 60%, var(--emerald)); color: #eafff3; box-shadow: 0 20px 50px -14px rgba(47,174,111,0.65), inset 0 1px 0 rgba(255,255,255,0.35); }
+  #yp-login .cta.success .check { opacity: 1; scale: 1; }
+  #yp-login .cta.success .check path { stroke-dashoffset: 0; }
+  #yp-login .ripple { position: absolute; border-radius: 50%; pointer-events: none; background: rgba(255,255,255,0.45); translate: -50% -50%; animation: ripple 0.7s var(--ease) forwards; }
+  @keyframes ripple { from { width: 0; height: 0; opacity: 0.6; } to { width: 520px; height: 520px; opacity: 0; } }
+
+  #yp-login .foot { margin-top: 26px; text-align: center; font-size: 14.5px; color: var(--muted); }
+  #yp-login .gold-link { position: relative; color: var(--gold); font-weight: 600; text-decoration: none; transition: color 0.3s; }
+
+  #yp-login .secure { margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12px; color: var(--faint); letter-spacing: 0.03em; }
+
+  #yp-login :focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; border-radius: 6px; }
+  #yp-login .field input:focus-visible { outline: none; }
+
+  /* toast */
+  #yp-login .toast {
+    position: fixed; left: 50%; bottom: 32px; z-index: 20; translate: -50% 30px; opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 16px;
+    background: rgba(12,40,27,0.6); border: 1px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: 0 20px 50px -15px rgba(0,0,0,0.7); font-size: 14px; transition: all 0.6s var(--ease);
+  }
+  #yp-login .toast.on { translate: -50% 0; opacity: 1; }
+  #yp-login .toast b { color: var(--gold-2); font-weight: 600; }
+
+  /* ============ Responsive ============ */
+  @media (max-width: 940px) {
+    #yp-login .shell { grid-template-columns: 1fr; min-height: auto; }
+    #yp-login .showcase { min-height: 300px; }
+    #yp-login .headline { font-size: clamp(30px, 7vw, 42px); }
+    #yp-login .lede, #yp-login .quote { display: none; }
+    #yp-login .rings { width: 420px; right: -30%; }
+  }
+  @media (max-width: 480px) {
+    #yp-login { padding: 10px; }
+    #yp-login .showcase { margin: 10px; min-height: 240px; padding: 24px; }
+    #yp-login .journey { display: none; }
+    #yp-login .sso { grid-template-columns: 1fr; }
+    #yp-login .panel { padding: 22px 20px 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #yp-login *, #yp-login *::before, #yp-login *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
