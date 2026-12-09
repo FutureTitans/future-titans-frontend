@@ -2,28 +2,20 @@
 
 // Interactive mission games (Techverse). Server grades via /play — these just
 // collect the student's answer and render feedback. Engines: sequence, choice, categorize.
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { studentIC } from '@/lib/api';
 import { T as BASE_T } from './IC5Shell';
-import { TVKitStyles, TVSvg, TVText, TVBox, TVLine, TVMetrics, TVRange, TVSelect, TVButton, TVActions, TVTwo } from './TVKit';
 
-// Game-surface palette, retuned to the Techverse 6.4 prototype's blue-forward "lab" look
-// (tv-* design system): blue-tinted panels, teal/blue accents, gold kept as a highlight.
-// Overriding here flows through every game component without touching the rest of the shell.
+// Techverse 6.4 "liquid glass" interior: shadow just the surface tokens the engine
+// components paint with (panels + border) so all 27 engines pick up the prototype's
+// teal glass without per-engine edits. Text/accent tokens (ink/gold/green/muted…)
+// are inherited untouched. panel/panel2 are only ever used as `background`, line2
+// only as a border/edge colour — verified — so a gradient / translucent value is safe.
 const T = {
   ...BASE_T,
-  card: '#0a151e', // .tv-lab
-  panel: '#142735', // .tv-metric / .tv-feedback (raised card)
-  panel2: '#112633', // .tv-option / .tv-input
-  line: '#253b48',
-  line2: '#2e4a59', // .tv-metric border
-  ink: '#edf6fc',
-  text: '#e2eef5',
-  muted: '#bdd3df', // .tv-feedback text
-  muted2: '#8fb3c4',
-  green: '#55d7ab', // --tv-green
-  blue: '#71caff', // --tv-blue
-  gold: '#e8c27b', // --tv-gold
+  panel: 'linear-gradient(145deg,#c0e4e516,#a8dbdf07)',
+  panel2: 'linear-gradient(145deg,#cbe9ea22,#a8dbdf0e)',
+  line2: 'rgba(186,221,229,.22)',
 };
 
 function SequenceGame({ cfg, onAnswer }) {
@@ -139,381 +131,6 @@ function QuizGame({ cfg, onAnswer }) {
           </div>
         </div>
       ))}
-    </div>
-  );
-}
-
-// Shared chrome for the reflex arcades: canvas + win/score readout.
-function ArcadeShell({ title, children }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {title && <p style={{ color: T.muted2, font: "600 11px 'Space Grotesk'", letterSpacing: '.1em', textTransform: 'uppercase', margin: 0 }}>{title}</p>}
-      {children}
-    </div>
-  );
-}
-
-// Gravity Breaker (wk2) — exact replica of the prototype's TV_ENG[2] arcade lab:
-// metric row + grid SVG with START/LANDING-ZONE platforms, dashed predicted-trajectory arc,
-// two-column Movement speed / Jump power / Gravity sliders. Grading stays server-side
-// (reports {won, score:3} once all three levels are cleared in real play).
-function GravityGame({ onAnswer }) {
-  const PARAMS = [{ gap: 150, width: 140 }, { gap: 185, width: 110 }, { gap: 212, width: 100 }];
-  const [speed, setSpeed] = useState(5);
-  const [jump, setJump] = useState(9);
-  const [gravity, setGravity] = useState(7);
-  const [level, setLevel] = useState(0);
-  const [anim, setAnim] = useState(null); // 0..1 while a jump plays
-  const [msg, setMsg] = useState(null);
-  const raf = useRef(null);
-  const p = PARAMS[level];
-  const range = 2 * speed * jump / gravity * 10;
-  const peak = jump * jump / (2 * gravity) * 3;
-  const land = 70 + range;
-  const pass = land >= 70 + p.gap && land <= 70 + p.gap + p.width;
-  const path = Array.from({ length: 41 }, (_, i) => { const t = i / 40; return `${i ? 'L' : 'M'} ${70 + range * t} ${178 - 4 * peak * t * (1 - t)}`; }).join(' ');
-  const px = anim != null ? 70 + range * anim - 8 : 62;
-  const py = anim != null ? 178 - 4 * peak * anim * (1 - anim) - 20 : 158;
-
-  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
-
-  const doJump = () => {
-    if (anim != null) return;
-    setMsg(null);
-    let t = 0;
-    const step = () => {
-      t += 0.025;
-      if (t >= 1) {
-        setAnim(1); raf.current = null;
-        if (range >= p.gap && range <= p.gap + p.width) {
-          const next = level + 1;
-          if (next >= 3) { setMsg({ ok: true, t: 'Landing successful — every level cleared.' }); onAnswer({ won: true, score: 3 }); }
-          else { setMsg({ ok: true, t: 'Landing successful — level cleared. Next challenge unlocked.' }); setTimeout(() => { setLevel(next); setAnim(null); }, 900); }
-        } else {
-          setMsg({ ok: false, t: range < p.gap ? 'The jump fell short. Increase speed or jump power, or reduce gravity.' : 'The landing overshot. Reduce the jump reach.' });
-          setTimeout(() => setAnim(null), 900);
-        }
-        return;
-      }
-      setAnim(t); raf.current = requestAnimationFrame(step);
-    };
-    raf.current = requestAnimationFrame(step);
-  };
-  const practice = () => { setGravity(Math.round(1920 / (p.gap + p.width / 2))); setSpeed(8); setJump(12); setMsg({ ok: true, t: 'Practice settings loaded. Run a jump and inspect the landing.' }); };
-
-  return (
-    <div>
-      <TVMetrics items={[['Level', `${level + 1}/3`], ['Jump reach', `${Math.round(range)} units`], ['Landing', pass ? 'In target' : 'Adjust settings']]} />
-      <TVSvg w={480} h={240} label="Gravity Breaker">
-        <rect x="0" y="180" width="90" height="40" fill="#2a5c5e" />
-        <rect x={70 + p.gap} y="180" width={p.width} height="40" fill="#287d68" />
-        <rect x={70 + p.gap} y="176" width={p.width} height="5" fill="#76dfb8" />
-        <path d={path} stroke="#ebce87" fill="none" strokeWidth="2" strokeDasharray="4 5" />
-        <rect x={px} y={py} width="16" height="20" rx="3" fill="#edc37a" />
-        <TVText x={70 + p.gap + p.width / 2} y={165} color="#a5ead5">LANDING ZONE</TVText>
-        <TVText x={32} y={232}>START</TVText>
-        <TVText x={70 + p.gap / 2} y={205}>{`GAP ${p.gap}`}</TVText>
-      </TVSvg>
-      <TVTwo>
-        <div>
-          <TVRange label="Movement speed" value={speed} min={2} max={12} onChange={setSpeed} />
-          <TVRange label="Jump power" value={jump} min={5} max={15} onChange={setJump} />
-        </div>
-        <div>
-          <TVRange label="Gravity" value={gravity} min={4} max={12} onChange={setGravity} />
-          <p className="tv-muted" style={{ marginTop: 8 }}>Adjust one variable, then launch. Dashed line shows predicted trajectory. No time pressure.</p>
-        </div>
-      </TVTwo>
-      <TVActions>
-        <TVButton primary onClick={doJump} disabled={anim != null && anim < 1}>Jump / test landing</TVButton>
-        <TVButton onClick={practice}>Practice settings</TVButton>
-      </TVActions>
-      {msg && <p style={{ marginTop: 10, fontSize: 12.5, fontWeight: 600, color: msg.ok ? '#78e1b7' : '#ff9a9a' }}>{msg.t}</p>}
-    </div>
-  );
-}
-
-// Pong 2.0 (wk7): tune ball speed, then rally. Mouse moves the left paddle. 5 returns to win.
-function PongGame({ cfg, onAnswer }) {
-  const target = cfg.target || 5;
-  const W = 340, H = 180, pad = 46, pw = 8;
-  const canvasRef = useRef(null);
-  const st = useRef(null);
-  const raf = useRef(null);
-  const speedRef = useRef(50);
-  const wonRef = useRef(false);
-  const [returns, setReturns] = useState(0);
-  const [ballSpeed, setBallSpeed] = useState(50);
-  const [msg, setMsg] = useState('Move the green paddle with your mouse. Rally 5 returns.');
-  useEffect(() => {
-    st.current = { bx: W / 2, by: H / 2, vx: -1, vy: 0.55, py: H / 2, ay: H / 2, returns: 0 };
-    const loop = () => {
-      const s = st.current; const spd = 1 + speedRef.current * 0.045;
-      s.bx += s.vx * spd; s.by += s.vy * spd;
-      if (s.by < 6) { s.by = 6; s.vy *= -1; } if (s.by > H - 6) { s.by = H - 6; s.vy *= -1; }
-      if (s.ay < s.by) s.ay = Math.min(s.ay + 2.6, s.by); else s.ay = Math.max(s.ay - 2.6, s.by);
-      s.ay = Math.max(pad / 2, Math.min(H - pad / 2, s.ay));
-      if (s.bx < 16 && s.vx < 0) {
-        if (Math.abs(s.by - s.py) < pad / 2) { s.vx *= -1; s.bx = 16; s.returns += 1; setReturns(s.returns); if (s.returns >= target && !wonRef.current) { wonRef.current = true; setMsg('Great rally — five returns!'); onAnswer({ won: true, score: s.returns }); } }
-        else { s.bx = W / 2; s.by = H / 2; s.vx = -1; s.vy = (Math.random() - 0.5) * 1.1; setMsg('Missed! Line the paddle up and keep rallying.'); }
-      }
-      if (s.bx > W - 16 && s.vx > 0) { if (Math.abs(s.by - s.ay) < pad / 2) { s.vx *= -1; s.bx = W - 16; } else { s.bx = W / 2; s.by = H / 2; s.vx = 1; s.vy = (Math.random() - 0.5) * 1.1; } }
-      const ctx = canvasRef.current && canvasRef.current.getContext('2d');
-      if (ctx) {
-        ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0C202A'; ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = '#6bd68f'; ctx.fillRect(8, s.py - pad / 2, pw, pad);
-        ctx.fillStyle = '#78aaff'; ctx.fillRect(W - 8 - pw, s.ay - pad / 2, pw, pad);
-        ctx.fillStyle = '#f2c779'; ctx.beginPath(); ctx.arc(s.bx, s.by, 5, 0, 7); ctx.fill();
-      }
-      raf.current = requestAnimationFrame(loop);
-    };
-    raf.current = requestAnimationFrame(loop);
-    return () => { if (raf.current) cancelAnimationFrame(raf.current); };
-  }, []); // eslint-disable-line
-  const onMove = (e) => { const r = canvasRef.current.getBoundingClientRect(); const y = (e.clientY - r.top) * (H / r.height); if (st.current) st.current.py = Math.max(pad / 2, Math.min(H - pad / 2, y)); };
-  return (
-    <ArcadeShell title={`Returns ${returns} of ${target}`}>
-      <canvas ref={canvasRef} width={W} height={H} onMouseMove={onMove} style={{ width: '100%', maxWidth: W, borderRadius: 12, border: `1px solid ${T.line2}`, background: '#0C202A', cursor: 'none', touchAction: 'none' }} />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ width: 70, fontSize: 12.5, color: T.muted }}>Ball speed</span>
-        <input type="range" min={20} max={90} value={ballSpeed} onChange={(e) => { const v = Number(e.target.value); setBallSpeed(v); speedRef.current = v; }} style={{ flex: 1, accentColor: T.gold }} />
-      </div>
-      <span style={{ fontSize: 12.5, color: T.muted }}>{msg}</span>
-    </ArcadeShell>
-  );
-}
-
-// Infinite Runner (wk16): jump the obstacles, survive to the target distance. Speed caps.
-function RunnerGame({ cfg, onAnswer }) {
-  const target = cfg.target || 500;
-  const W = 360, H = 160, ground = 120, charX = 42;
-  const canvasRef = useRef(null);
-  const st = useRef(null);
-  const raf = useRef(null);
-  const wonRef = useRef(false);
-  const [score, setScore] = useState(0);
-  const [status, setStatus] = useState('idle'); // idle | playing | over | won
-  const jump = () => { const s = st.current; if (s && s.alive && s.y >= ground) s.vy = -7.6; };
-  const start = () => {
-    wonRef.current = false;
-    st.current = { y: ground, vy: 0, obstacles: [], score: 0, spawn: 40, speed: 3, alive: true };
-    setStatus('playing'); setScore(0);
-    const loop = () => {
-      const s = st.current; if (!s || !s.alive) return;
-      s.vy += 0.42; s.y += s.vy; if (s.y > ground) { s.y = ground; s.vy = 0; }
-      s.score += 1;
-      if (s.score % 150 === 0) s.speed = Math.min(6.2, s.speed + 0.5);
-      s.spawn -= 1; if (s.spawn <= 0) { s.obstacles.push({ x: W + 10, w: 12 + Math.random() * 10, h: 16 + Math.random() * 14 }); s.spawn = Math.round(68 - (s.speed - 3) * 7); }
-      s.obstacles.forEach((o) => { o.x -= s.speed; }); s.obstacles = s.obstacles.filter((o) => o.x > -30);
-      for (const o of s.obstacles) { if (o.x < charX + 11 && o.x + o.w > charX - 11 && s.y > ground - o.h) { s.alive = false; setStatus('over'); setScore(s.score); return; } }
-      if (s.score >= target && !wonRef.current) { wonRef.current = true; s.alive = false; setStatus('won'); setScore(s.score); onAnswer({ won: true, score: s.score }); return; }
-      if (s.score % 6 === 0) setScore(s.score);
-      const ctx = canvasRef.current && canvasRef.current.getContext('2d');
-      if (ctx) {
-        ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0C202A'; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#1b3326'; ctx.fillRect(0, ground + 12, W, H - ground);
-        ctx.fillStyle = '#6bd68f'; ctx.fillRect(charX - 11, s.y - 22, 22, 22);
-        ctx.fillStyle = '#ff8a8a'; s.obstacles.forEach((o) => ctx.fillRect(o.x, ground - o.h + 12, o.w, o.h));
-      }
-      raf.current = requestAnimationFrame(loop);
-    };
-    raf.current = requestAnimationFrame(loop);
-  };
-  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
-  return (
-    <ArcadeShell title={`Distance ${score} of ${target}`}>
-      <canvas ref={canvasRef} width={W} height={H} onClick={() => (status === 'playing' ? jump() : start())} style={{ width: '100%', maxWidth: W, borderRadius: 12, border: `1px solid ${T.line2}`, background: '#0C202A', cursor: 'pointer' }} />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <button onClick={() => (status === 'playing' ? jump() : start())} style={{ padding: '9px 18px', borderRadius: 9, cursor: 'pointer', background: '#163648', border: '1px solid #35617a', color: '#dff4ff', font: "700 13px 'Space Grotesk'" }}>
-          {status === 'playing' ? 'Jump' : status === 'idle' ? 'Start' : 'Restart'}
-        </button>
-        <span style={{ fontSize: 12.5, color: status === 'won' ? T.green : status === 'over' ? '#ff8a8a' : T.muted }}>
-          {status === 'won' ? 'You reached the target — run complete!' : status === 'over' ? 'Hit an obstacle — click to run again.' : status === 'idle' ? 'Click the canvas or Start, then click / tap to jump.' : 'Tap to jump — speed rises at milestones.'}
-        </span>
-      </div>
-    </ArcadeShell>
-  );
-}
-
-// Reflex arcade dispatcher (wk2/7/16): a real playable canvas game, client-scored.
-function ArcadeGame({ cfg, onAnswer }) {
-  if (cfg.game === 'pong') return <PongGame cfg={cfg} onAnswer={onAnswer} />;
-  if (cfg.game === 'runner') return <RunnerGame cfg={cfg} onAnswer={onAnswer} />;
-  return <GravityGame cfg={cfg} onAnswer={onAnswer} />;
-}
-
-// Recommendation ranking: tune weights (sum 100); live top-5 feed vs goals.
-function RankingGame({ cfg, onAnswer }) {
-  const [w, setW] = useState({ relevance: 100, recency: 0, diversity: 0 });
-  useEffect(() => { onAnswer(w); }, [w]); // eslint-disable-line react-hooks/exhaustive-deps
-  const counts = {};
-  cfg.items.forEach((it) => { counts[it.topic] = (counts[it.topic] || 0) + 1; });
-  const sum = w.relevance + w.recency + w.diversity;
-  const score = (it) => w.relevance * (it.relevance / 100) + w.recency * (it.recent ? 1 : 0) + w.diversity * (1 / counts[it.topic]);
-  const top = [...cfg.items].sort((x, y) => score(y) - score(x) || y.relevance - x.relevance || (x.id < y.id ? -1 : 1)).slice(0, 5);
-  const topics = new Set(top.map((it) => it.topic)).size;
-  const avgRel = Math.round(top.reduce((s, it) => s + it.relevance, 0) / top.length);
-  const recent = top.filter((it) => it.recent).length;
-  const g = cfg.goals || { minTopics: 3, minAvgRel: 60, minRecent: 1 };
-  const chip = (ok, label) => <span style={{ fontSize: 12, color: ok ? T.green : '#ff8a8a' }}>{ok ? '✓' : '○'} {label}</span>;
-  const wrow = (label, key) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <span style={{ width: 78, fontSize: 12.5, color: T.muted }}>{label}</span>
-      <input type="range" min={0} max={100} step={5} value={w[key]} onChange={(e) => setW((s) => ({ ...s, [key]: Number(e.target.value) }))} style={{ flex: 1, accentColor: T.gold }} />
-      <span style={{ width: 34, textAlign: 'right', font: "700 13px 'JetBrains Mono'", color: T.ink }}>{w[key]}</span>
-    </div>
-  );
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 12, padding: '13px 14px', display: 'flex', flexDirection: 'column', gap: 9 }}>
-        {wrow('Relevance', 'relevance')}
-        {wrow('Recency', 'recency')}
-        {wrow('Diversity', 'diversity')}
-        <div style={{ font: "700 12px 'JetBrains Mono'", color: sum === 100 ? T.green : '#ff8a8a' }}>weights sum {sum} / 100</div>
-      </div>
-      <div>
-        <p style={{ color: T.muted2, font: "600 11px 'Space Grotesk'", letterSpacing: '.1em', textTransform: 'uppercase', margin: '0 0 8px' }}>Top 5 feed</p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-          {top.map((it, i) => (
-            <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 9, padding: '7px 11px' }}>
-              <span style={{ fontSize: 13, color: T.ink }}><span style={{ color: T.gold, fontFamily: "'JetBrains Mono',monospace", marginRight: 6 }}>{i + 1}</span>{it.title}</span>
-              <span style={{ font: "600 11.5px 'JetBrains Mono'", color: T.muted2 }}>{it.topic} · rel {it.relevance}{it.recent ? ' · new' : ''}</span>
-            </div>
-          ))}
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 10 }}>
-          {chip(topics >= g.minTopics, `${topics} topics`)}
-          {chip(avgRel >= g.minAvgRel, `avg relevance ${avgRel}`)}
-          {chip(recent >= g.minRecent, `${recent} recent`)}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Automation factory: set a size threshold to route parcels; jam + restart toggles.
-function FactoryGame({ cfg, onAnswer }) {
-  const maxSize = Math.max(...cfg.parcels.map((p) => p.size));
-  const [state, setState] = useState({ threshold: Math.ceil(maxSize / 2), jamPriority: false, safeRestart: false });
-  useEffect(() => { onAnswer(state); }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pill = (active, label, onClick) => (
-    <button onClick={onClick} style={{
-      padding: '7px 12px', borderRadius: 8, cursor: 'pointer', font: "600 12.5px 'Space Grotesk'",
-      background: active ? 'rgba(242,199,121,.16)' : T.panel2, border: `1px solid ${active ? T.gold : T.line2}`, color: active ? T.gold : T.muted,
-    }}>{active ? `✓ ${label}` : label}</button>
-  );
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ fontSize: 12.5, color: T.muted, whiteSpace: 'nowrap' }}>size ≤ threshold → Lane A, else Lane B</span>
-        <input type="range" min={1} max={maxSize} step={1} value={state.threshold} onChange={(e) => setState((s) => ({ ...s, threshold: Number(e.target.value) }))} style={{ flex: 1, accentColor: T.gold }} />
-        <span style={{ width: 40, textAlign: 'right', font: "700 13px 'JetBrains Mono'", color: T.ink }}>{state.threshold}</span>
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-        {cfg.parcels.map((p) => {
-          const lane = p.size <= state.threshold ? 'A' : 'B';
-          return (
-            <span key={p.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 9px', borderRadius: 8, background: T.panel2, border: `1px solid ${T.line2}`, font: "600 12px 'JetBrains Mono'", color: T.muted }}>
-              {p.id}·{p.size}kg <span style={{ color: lane === 'A' ? T.green : T.blue }}>→ {lane}</span>
-            </span>
-          );
-        })}
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {pill(state.jamPriority, 'jam stops belt first', () => setState((s) => ({ ...s, jamPriority: !s.jamPriority })))}
-        {pill(state.safeRestart, 'resume only after clear & reset', () => setState((s) => ({ ...s, safeRestart: !s.safeRestart })))}
-      </div>
-    </div>
-  );
-}
-
-// App Foundry: a working task app; it reports the operations it performed.
-function AppGame({ cfg, onAnswer }) {
-  const [tasks, setTasks] = useState([]);
-  const [input, setInput] = useState('');
-  const [stats, setStats] = useState({ created: 0, completed: 0, deleted: 0 });
-  useEffect(() => { onAnswer({ ...stats, progressOk: true }); }, [stats]); // eslint-disable-line react-hooks/exhaustive-deps
-  const add = () => {
-    if (!input.trim()) return;
-    setTasks((t) => [...t, { id: Date.now() + Math.random(), text: input.trim(), done: false }]);
-    setStats((s) => ({ ...s, created: s.created + 1 }));
-    setInput('');
-  };
-  const toggle = (id) => {
-    setTasks((t) => t.map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
-    const task = tasks.find((x) => x.id === id);
-    if (task && !task.done) setStats((s) => ({ ...s, completed: s.completed + 1 }));
-  };
-  const del = (id) => { setTasks((t) => t.filter((x) => x.id !== id)); setStats((s) => ({ ...s, deleted: s.deleted + 1 })); };
-  const total = tasks.length;
-  const done = tasks.filter((t) => t.done).length;
-  const progress = total ? Math.round((done / total) * 100) : 0; // empty handled: 0, no NaN
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 420 }}>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <input value={input} placeholder="New task…" onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} style={{ flex: 1, background: T.panel2, border: `1px solid ${T.line2}`, color: T.ink, borderRadius: 8, padding: '8px 10px', font: "500 14px 'Instrument Sans'" }} />
-        <button onClick={add} style={{ padding: '8px 14px', borderRadius: 8, cursor: 'pointer', background: '#163648', border: '1px solid #35617a', color: '#dff4ff', font: "600 13px 'Space Grotesk'" }}>Add</button>
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ flex: 1, height: 7, borderRadius: 5, background: T.panel2, overflow: 'hidden' }}>
-          <div style={{ width: `${progress}%`, height: '100%', background: T.green }} />
-        </div>
-        <span style={{ font: "700 12px 'JetBrains Mono'", color: T.muted }}>{progress}%</span>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {tasks.length === 0 && <p style={{ color: T.muted2, fontSize: 13, margin: 0 }}>No tasks yet — add one above.</p>}
-        {tasks.map((t) => (
-          <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 9, padding: '8px 11px' }}>
-            <button onClick={() => toggle(t.id)} style={{ width: 18, height: 18, borderRadius: 4, cursor: 'pointer', background: t.done ? T.green : T.panel2, border: `1px solid ${t.done ? T.green : T.line2}`, color: '#06220f', fontSize: 12 }}>{t.done ? '✓' : ''}</button>
-            <span style={{ flex: 1, fontSize: 14, color: T.ink, textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? 0.6 : 1 }}>{t.text}</span>
-            <button onClick={() => del(t.id)} style={{ ...arrowBtn, color: '#ff8a8a' }}>✕</button>
-          </div>
-        ))}
-      </div>
-      <p style={{ margin: 0, font: "600 11.5px 'JetBrains Mono'", color: T.muted2 }}>created {stats.created} · completed {stats.completed} · deleted {stats.deleted}</p>
-    </div>
-  );
-}
-
-// Robot League scripted drill: assign roles + enable rules; live drill outcome.
-function RobotGame({ cfg, onAnswer }) {
-  const [state, setState] = useState({ role1: '', role2: '', passRule: false, boundaryRule: false });
-  useEffect(() => { onAnswer(state); }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
-  const roleSep = state.role1 && state.role2 && state.role1 !== state.role2;
-  const goal = roleSep && state.passRule && state.boundaryRule;
-  const roleBtn = (robot, role) => {
-    const key = robot === 1 ? 'role1' : 'role2';
-    const on = state[key] === role;
-    return (
-      <button onClick={() => setState((s) => ({ ...s, [key]: role }))} style={{
-        padding: '6px 12px', borderRadius: 8, cursor: 'pointer', font: "600 12px 'Space Grotesk'",
-        background: on ? 'rgba(242,199,121,.16)' : T.panel2, border: `1px solid ${on ? T.gold : T.line2}`, color: on ? T.gold : T.muted,
-      }}>{role}</button>
-    );
-  };
-  const pill = (active, label, onClick) => (
-    <button onClick={onClick} style={{
-      padding: '7px 12px', borderRadius: 8, cursor: 'pointer', font: "600 12.5px 'Space Grotesk'",
-      background: active ? 'rgba(242,199,121,.16)' : T.panel2, border: `1px solid ${active ? T.gold : T.line2}`, color: active ? T.gold : T.muted,
-    }}>{active ? `✓ ${label}` : label}</button>
-  );
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
-        <div><p style={{ color: T.muted2, fontSize: 12, margin: '0 0 6px' }}>Robot 1 role</p><div style={{ display: 'flex', gap: 6 }}>{roleBtn(1, 'Attacker')}{roleBtn(1, 'Support')}</div></div>
-        <div><p style={{ color: T.muted2, fontSize: 12, margin: '0 0 6px' }}>Robot 2 role</p><div style={{ display: 'flex', gap: 6 }}>{roleBtn(2, 'Attacker')}{roleBtn(2, 'Support')}</div></div>
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {pill(state.passRule, 'pass to open teammate', () => setState((s) => ({ ...s, passRule: !s.passRule })))}
-        {pill(state.boundaryRule, 'stay in bounds', () => setState((s) => ({ ...s, boundaryRule: !s.boundaryRule })))}
-      </div>
-      <div style={{ background: T.panel, border: `1px solid ${goal ? T.green : T.line2}`, borderRadius: 10, padding: '11px 13px', fontSize: 13, color: goal ? T.green : T.muted }}>
-        {goal ? 'Drill: the attacker advances, passes to the open support robot, who scores. Goal!'
-          : !roleSep ? 'Both robots would chase the ball — give them different roles.'
-          : !state.passRule ? 'No pass rule: the attacker holds the ball and the drill stalls.'
-          : 'Add boundary logic so the robots stay in the arena during the drill.'}
-      </div>
     </div>
   );
 }
@@ -1905,11 +1522,6 @@ export default function MissionGame({ mission, onComplete }) {
     : cfg.engine === 'escape' ? EscapeGame
     : cfg.engine === 'label' ? LabelGame
     : cfg.engine === 'optimize' ? OptimizeGame
-    : cfg.engine === 'arcade' ? ArcadeGame
-    : cfg.engine === 'ranking' ? RankingGame
-    : cfg.engine === 'factory' ? FactoryGame
-    : cfg.engine === 'app' ? AppGame
-    : cfg.engine === 'robot' ? RobotGame
     : cfg.engine === 'triage' ? TriageGame
     : cfg.engine === 'categorize' ? CategorizeGame
     : cfg.engine === 'quiz' ? QuizGame
@@ -1917,40 +1529,24 @@ export default function MissionGame({ mission, onComplete }) {
   const solved = result?.correct;
 
   return (
-    <div className="tvkit">
-      <TVKitStyles />
-      {/* .tv-lab — the Techverse 6.4 "local lab" chrome: head bar + padded body. */}
-      <div style={{ border: '1px solid #2c4656', background: '#0a151e', borderRadius: 14, overflow: 'hidden' }}>
-        <div style={{ padding: '10px 14px', borderBottom: '1px solid #2c4656', background: '#132734', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <b style={{ font: "700 13px 'Space Grotesk'", color: T.ink }}>{mission.format || 'Local Lab'}</b>
-          <span style={{ display: 'inline-flex', alignItems: 'center', color: '#90a8b8', font: "600 11px 'JetBrains Mono'", letterSpacing: '.08em' }}>
-            <span style={{ height: 8, width: 8, borderRadius: '50%', background: '#69d6af', marginRight: 7, display: 'inline-block' }} />
-            LOCAL LAB
-          </span>
-        </div>
-        <div style={{ padding: 16, minHeight: 315 }}>
-          <p style={{ color: '#edf6fc', font: "700 15px/1.5 'Space Grotesk'", margin: '0 0 15px' }}>{cfg.prompt}</p>
-          {!solved && <Engine cfg={cfg} onAnswer={setAnswer} />}
-        </div>
-      </div>
+    <section className="tvx tv-lab">
+      <h3 className="tv-sec-label">Interactive challenge</h3>
+      <p className="tv-lab-prompt">{cfg.prompt}</p>
 
-      {/* .tv-feedback */}
+      {!solved && <Engine cfg={cfg} onAnswer={setAnswer} />}
+
       {result && (
-        <div style={{ borderRadius: 10, border: `1px solid ${result.correct ? '#2e6b55' : '#5f3340'}`, background: '#142735', padding: '11px 13px', margin: '12px 0', fontSize: 13, lineHeight: 1.55, fontWeight: 600, color: result.correct ? T.green : '#ff9a9a' }}>
+        <p className={`tv-feedback ${result.correct ? 'good' : 'bad'}`}>
           {result.correct ? `✓ Solved! +${result.xpAwarded} XP${result.newBadges?.length ? ` · Badge: ${result.newBadges.join(', ')}` : ''}` : (result.feedback || 'Not quite — try again.')}
           {result.total ? ` (${result.passed}/${result.total})` : ''}
-        </div>
+        </p>
       )}
 
-      {/* .tv-actions */}
       {!solved && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
-          <button onClick={play} disabled={busy || answer == null} style={{
-            padding: '11px 22px', borderRadius: 9, background: '#163648', border: '1px solid #35617a',
-            color: '#dff4ff', cursor: 'pointer', font: "750 14px 'Space Grotesk'", minHeight: 40, opacity: busy || answer == null ? .5 : 1,
-          }}>{busy ? 'Checking…' : result ? 'Try again' : 'Check my answer'}</button>
-        </div>
+        <button className="tv-action primary" onClick={play} disabled={busy || answer == null}>
+          {busy ? 'Checking…' : result ? 'Try again' : 'Check my answer'}
+        </button>
       )}
-    </div>
+    </section>
   );
 }
