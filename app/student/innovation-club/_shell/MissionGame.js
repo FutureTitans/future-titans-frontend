@@ -1665,6 +1665,370 @@ function GravityGame({ cfg, onAnswer }) {
   );
 }
 
+// Pong 2.0 (wk7, "Game remix"): the starter is unfair. The student balances it — equal
+// paddle speeds, a playable ball speed, point-reset ON — then rallies 5 returns. Reports
+// { paddlesEqual, ballOk, resetOk, rally } to /play.
+function PongGame({ cfg, onAnswer }) {
+  const W = 620, H = 360, PW = 12, PH = 70, R = 8;
+  const [speeds, setSpeeds] = useState({ left: 5, right: 5, ball: 5 });
+  const [resetOn, setResetOn] = useState(true);
+  const [rally, setRally] = useState(0);
+  const [msg, setMsg] = useState('Balance the game, then rally 5 returns.');
+  const cv = useRef(null), st = useRef(null), cfgRef = useRef({ speeds, resetOn }), keys = useRef({ up: false, down: false });
+  useEffect(() => { cfgRef.current = { speeds, resetOn }; }, [speeds, resetOn]);
+  const serve = (dir) => ({ x: W / 2, y: H / 2, vx: dir * cfgRef.current.speeds.ball, vy: (Math.random() * 2 - 1) * 3 });
+  useEffect(() => {
+    st.current = { ly: H / 2 - PH / 2, ry: H / 2 - PH / 2, ball: serve(1), run: 0 };
+    const kd = (e) => { const k = e.key.toLowerCase(); if (['arrowup', 'w'].includes(k)) { keys.current.up = true; e.preventDefault(); } if (['arrowdown', 's'].includes(k)) { keys.current.down = true; e.preventDefault(); } };
+    const ku = (e) => { const k = e.key.toLowerCase(); if (['arrowup', 'w'].includes(k)) keys.current.up = false; if (['arrowdown', 's'].includes(k)) keys.current.down = false; };
+    window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+    let raf, done = false;
+    const loop = () => {
+      const s = st.current, c = cfgRef.current;
+      s.ly += (keys.current.down ? 1 : 0) * c.speeds.left - (keys.current.up ? 1 : 0) * c.speeds.left;
+      s.ly = Math.max(0, Math.min(H - PH, s.ly));
+      // AI tracks ball at its own speed
+      const target = s.ball.y - PH / 2;
+      s.ry += Math.sign(target - s.ry) * Math.min(c.speeds.right, Math.abs(target - s.ry));
+      s.ry = Math.max(0, Math.min(H - PH, s.ry));
+      const b = s.ball; b.x += b.vx; b.y += b.vy;
+      if (b.y < R || b.y > H - R) b.vy *= -1;
+      // left paddle hit → rally++
+      if (b.x < PW + R && b.y > s.ly && b.y < s.ly + PH && b.vx < 0) { b.vx = Math.abs(c.speeds.ball); b.vy += (b.y - (s.ly + PH / 2)) * 0.08; s.run += 1; setRally((r) => { const nr = Math.max(r, s.run); if (nr >= 5 && !done) { done = true; onAnswer({ paddlesEqual: c.speeds.left === c.speeds.right, ballOk: c.speeds.ball >= 3 && c.speeds.ball <= 7, resetOk: c.resetOn, rally: nr }); setMsg('5-rally done! Hit “Check my answer”.'); } return nr; }); }
+      if (b.x > W - PW - R && b.y > s.ry && b.y < s.ry + PH && b.vx > 0) b.vx = -Math.abs(c.speeds.ball);
+      if (b.x < 0 || b.x > W) { s.run = 0; s.ball = c.resetOn ? serve(b.x < 0 ? 1 : -1) : { ...b, x: W / 2, y: H / 2 }; }
+      const g = cv.current && cv.current.getContext('2d');
+      if (g) { g.fillStyle = '#07141a'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(186,221,229,.2)'; g.setLineDash([6, 8]); g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke(); g.setLineDash([]); g.fillStyle = '#f2c779'; g.fillRect(4, s.ly, PW, PH); g.fillStyle = '#18c58a'; g.fillRect(W - PW - 4, s.ry, PW, PH); g.fillStyle = '#e8f6f8'; g.beginPath(); g.arc(b.x, b.y, R, 0, 7); g.fill(); }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const sld = (key, label, min, max) => (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 1 130px' }}>
+      <span style={{ font: "600 11px 'Space Grotesk'", letterSpacing: '.05em', textTransform: 'uppercase', color: T.muted2 }}>{label}: <b style={{ color: T.gold }}>{speeds[key]}</b></span>
+      <input type="range" min={min} max={max} value={speeds[key]} onChange={(e) => setSpeeds((s) => ({ ...s, [key]: Number(e.target.value) }))} style={{ accentColor: '#f2c779' }} />
+    </label>
+  );
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <span style={{ font: "700 13px 'Space Grotesk'", color: T.ink }}>Rally: <b style={{ color: rally >= 5 ? '#18c58a' : T.gold }}>{rally} / 5</b></span>
+        <span style={{ fontSize: 12, color: speeds.left === speeds.right ? '#18c58a' : '#ff9a9a' }}>{speeds.left === speeds.right ? '✓ paddles balanced' : '✗ paddles unequal'}</span>
+      </div>
+      <canvas ref={cv} width={W} height={H} style={{ width: '100%', maxWidth: W, aspectRatio: `${W}/${H}`, borderRadius: 12, border: `1px solid ${T.line2}`, touchAction: 'none' }} />
+      <p style={{ margin: 0, fontSize: 13, color: T.muted }}>{msg}</p>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button onPointerDown={() => { keys.current.up = true; }} onPointerUp={() => { keys.current.up = false; }} onPointerLeave={() => { keys.current.up = false; }} style={arrowBtn}>▲</button>
+        <button onPointerDown={() => { keys.current.down = true; }} onPointerUp={() => { keys.current.down = false; }} onPointerLeave={() => { keys.current.down = false; }} style={arrowBtn}>▼</button>
+      </div>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 12, padding: '12px 14px' }}>
+        {sld('left', 'Your paddle', 3, 9)}{sld('right', 'Opponent paddle', 3, 9)}{sld('ball', 'Ball speed', 3, 9)}
+        <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, color: T.ink }}><input type="checkbox" checked={resetOn} onChange={(e) => setResetOn(e.target.checked)} style={{ accentColor: '#f2c779' }} />Reset ball after each point</label>
+      </div>
+      <p style={{ margin: 0, fontSize: 12, color: T.muted2 }}>↑ ↓ / W S to move. Make it fair (equal paddles, ball 3–7, reset on), then rally 5 returns.</p>
+    </div>
+  );
+}
+
+// Infinite Runner (wk16, "Visual coding game"): student sets the obstacle spawn interval
+// and a capped difficulty ramp, then survives the run. Reports { survived, spawnOk, capOk }.
+function RunnerGame({ cfg, onAnswer }) {
+  const W = 620, H = 300, GND = 250, PS = 26, TARGET = 8;
+  const [spawn, setSpawn] = useState(90), [cap, setCap] = useState(7);
+  const [score, setScore] = useState(0), [best, setBest] = useState(0), [msg, setMsg] = useState('Set a fair spawn interval and difficulty cap, then survive 8 obstacles.');
+  const cv = useRef(null), st = useRef(null), ref = useRef({ spawn, cap }), jump = useRef(false);
+  useEffect(() => { ref.current = { spawn, cap }; }, [spawn, cap]);
+  useEffect(() => {
+    st.current = { px: 80, py: GND - PS, vy: 0, obs: [], t: 0, speed: 4, passed: 0, dead: false };
+    const kd = (e) => { if ([' ', 'arrowup', 'w'].includes(e.key.toLowerCase())) { jump.current = true; e.preventDefault(); } };
+    window.addEventListener('keydown', kd);
+    let raf, done = false;
+    const loop = () => {
+      const s = st.current, c = ref.current;
+      if (!s.dead) {
+        if (jump.current && s.py >= GND - PS) s.vy = -11; jump.current = false;
+        s.vy += 0.6; s.py = Math.min(GND - PS, s.py + s.vy);
+        s.t += 1; s.speed = Math.min(c.cap, 4 + s.passed * 0.25);
+        if (s.t % c.spawn === 0) s.obs.push({ x: W, w: 16 + Math.random() * 10, h: 22 + Math.random() * 18 });
+        s.obs.forEach((o) => { o.x -= s.speed; });
+        s.obs = s.obs.filter((o) => { if (o.x + o.w < 0) { s.passed += 1; setScore((v) => Math.max(v, s.passed)); return false; } return true; });
+        for (const o of s.obs) { if (80 + PS > o.x && 80 < o.x + o.w && s.py + PS > GND - o.h) { s.dead = true; setBest((b) => Math.max(b, s.passed)); setMsg(`Hit an obstacle at ${s.passed}. Adjust and run again.`); setTimeout(() => { st.current = { px: 80, py: GND - PS, vy: 0, obs: [], t: 0, speed: 4, passed: 0, dead: false }; setScore(0); }, 900); break; } }
+        if (s.passed >= TARGET && !done) { done = true; onAnswer({ survived: s.passed, spawnOk: c.spawn >= 55 && c.spawn <= 120, capOk: c.cap <= 8 }); setMsg('Survived! Hit “Check my answer”.'); }
+      }
+      const g = cv.current && cv.current.getContext('2d');
+      if (g) { g.fillStyle = '#07141a'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(186,221,229,.3)'; g.beginPath(); g.moveTo(0, GND); g.lineTo(W, GND); g.stroke(); g.fillStyle = '#f2c779'; g.fillRect(s.px, s.py, PS, PS); g.fillStyle = '#18c58a'; s.obs.forEach((o) => g.fillRect(o.x, GND - o.h, o.w, o.h)); g.fillStyle = T.gold; g.font = "700 14px monospace"; g.fillText(`${s.passed}/${TARGET}`, W - 60, 24); }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ font: "700 13px 'Space Grotesk'", color: T.ink }}>Cleared: <b style={{ color: score >= TARGET ? '#18c58a' : T.gold }}>{score} / {TARGET}</b> · best {best}</div>
+      <canvas ref={cv} width={W} height={H} onPointerDown={() => { jump.current = true; }} style={{ width: '100%', maxWidth: W, aspectRatio: `${W}/${H}`, borderRadius: 12, border: `1px solid ${T.line2}`, touchAction: 'none', cursor: 'pointer' }} />
+      <p style={{ margin: 0, fontSize: 13, color: T.muted }}>{msg}</p>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 12, padding: '12px 14px' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 1 160px' }}><span style={{ font: "600 11px 'Space Grotesk'", textTransform: 'uppercase', color: T.muted2 }}>Spawn interval: <b style={{ color: T.gold }}>{spawn}f</b></span><input type="range" min={40} max={140} value={spawn} onChange={(e) => setSpawn(Number(e.target.value))} style={{ accentColor: '#f2c779' }} /></label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 1 160px' }}><span style={{ font: "600 11px 'Space Grotesk'", textTransform: 'uppercase', color: T.muted2 }}>Speed cap: <b style={{ color: T.gold }}>{cap}</b></span><input type="range" min={5} max={12} value={cap} onChange={(e) => setCap(Number(e.target.value))} style={{ accentColor: '#f2c779' }} /></label>
+      </div>
+      <p style={{ margin: 0, fontSize: 12, color: T.muted2 }}>Tap / Space to jump. Too-small a spawn interval is unfair; keep the cap sensible so it stays playable.</p>
+    </div>
+  );
+}
+
+// Recommendation Engine (wk17, "Ranking simulator"): tune relevance / recency / diversity
+// weights so every profile's top-5 feed is varied, relevant and fresh. Reports
+// { profilesPassed } once all three profiles meet the goals.
+const RANK_ITEMS = [
+  { id: 'a', t: 'news', rel: 92, rec: 95 }, { id: 'b', t: 'news', rel: 88, rec: 40 },
+  { id: 'c', t: 'news', rel: 80, rec: 20 }, { id: 'd', t: 'music', rel: 85, rec: 90 },
+  { id: 'e', t: 'music', rel: 70, rec: 55 }, { id: 'f', t: 'music', rel: 62, rec: 15 },
+  { id: 'g', t: 'sport', rel: 90, rec: 88 }, { id: 'h', t: 'sport', rel: 66, rec: 45 },
+  { id: 'i', t: 'sport', rel: 58, rec: 10 }, { id: 'j', t: 'science', rel: 84, rec: 92 },
+  { id: 'k', t: 'science', rel: 72, rec: 50 }, { id: 'l', t: 'science', rel: 64, rec: 25 },
+];
+const RANK_PROFILES = [
+  { name: 'Aria', aff: { news: 1.1, music: 1, sport: 0.8, science: 1 } },
+  { name: 'Ben', aff: { news: 0.9, music: 0.9, sport: 1.2, science: 1 } },
+  { name: 'Cleo', aff: { news: 1, music: 1, sport: 0.9, science: 1.2 } },
+];
+function rankFeed(items, prof, w) {
+  const pool = items.map((it) => ({ it, rel: it.rel * (prof.aff[it.t] ?? 1), rec: it.rec }));
+  const picked = [], tc = {};
+  while (picked.length < 5 && pool.length) {
+    let bi = 0, bs = -1e9;
+    pool.forEach((e, i) => { const pen = (tc[e.it.t] || 0) * w.div * 55; const sc = w.rel * e.rel + w.rec * e.rec - pen; if (sc > bs) { bs = sc; bi = i; } });
+    const e = pool.splice(bi, 1)[0]; picked.push(e); tc[e.it.t] = (tc[e.it.t] || 0) + 1;
+  }
+  return picked;
+}
+const rankMetrics = (picked) => ({
+  topics: new Set(picked.map((e) => e.it.t)).size,
+  avgRel: Math.round(picked.reduce((s, e) => s + e.it.rel, 0) / (picked.length || 1)),
+  recent: picked.filter((e) => e.it.rec >= 70).length,
+});
+function RankGame({ cfg, onAnswer }) {
+  const items = cfg.items || RANK_ITEMS, profiles = cfg.profiles || RANK_PROFILES;
+  const [w, setW] = useState({ rel: 60, rec: 25, div: 15 });
+  const sum = w.rel + w.rec + w.div;
+  const norm = { rel: w.rel / sum, rec: w.rec / sum, div: w.div / sum };
+  const results = profiles.map((p) => { const feed = rankFeed(items, p, norm); const m = rankMetrics(feed); return { p, feed, m, pass: m.topics >= 3 && m.avgRel >= 60 && m.recent >= 1 }; });
+  const passed = results.filter((r) => r.pass).length;
+  useEffect(() => { if (passed === profiles.length) onAnswer({ profilesPassed: passed, weights: w }); else onAnswer(null); }, [passed]); // eslint-disable-line
+  const sld = (k, label) => (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 1 150px' }}>
+      <span style={{ font: "600 11px 'Space Grotesk'", textTransform: 'uppercase', color: T.muted2 }}>{label}: <b style={{ color: T.gold }}>{Math.round(norm[k] * 100)}%</b></span>
+      <input type="range" min={0} max={100} value={w[k]} onChange={(e) => setW((s) => ({ ...s, [k]: Number(e.target.value) }))} style={{ accentColor: '#f2c779' }} />
+    </label>
+  );
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 12, padding: '12px 14px' }}>
+        {sld('rel', 'Relevance')}{sld('rec', 'Recency')}{sld('div', 'Diversity')}
+      </div>
+      <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))' }}>
+        {results.map((r) => (
+          <div key={r.p.name} style={{ background: T.panel2, border: `1px solid ${r.pass ? '#18c58a' : T.line2}`, borderRadius: 12, padding: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><b style={{ color: T.ink, font: "700 14px 'Space Grotesk'" }}>{r.p.name}</b><span style={{ color: r.pass ? '#18c58a' : '#ff9a9a', fontSize: 12 }}>{r.pass ? '✓' : '✗'}</span></div>
+            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', margin: '8px 0' }}>{r.feed.map((e, i) => <span key={i} style={{ fontSize: 10, padding: '2px 6px', borderRadius: 6, background: T.panel, color: T.muted, border: `1px solid ${T.line2}` }}>{e.it.t}</span>)}</div>
+            <div style={{ fontSize: 11.5, color: T.muted2 }}>topics {r.m.topics}/≥3 · rel {r.m.avgRel}/≥60 · recent {r.m.recent}/≥1</div>
+          </div>
+        ))}
+      </div>
+      <p style={{ margin: 0, fontSize: 13, color: passed === profiles.length ? '#18c58a' : T.muted }}>{passed === profiles.length ? 'All profiles balanced! Hit “Check my answer”.' : `${passed}/${profiles.length} profiles meet the goals — raise diversity for more topics, keep relevance high.`}</p>
+    </div>
+  );
+}
+
+// App Foundry (wk32, "Visual app builder"): a working task planner. The student exercises
+// the logic — add 3, complete 2, delete 1, then reload to confirm saved state. Reports
+// { add, complete, del, persist }.
+function AppBuildGame({ cfg, onAnswer }) {
+  const [tasks, setTasks] = useState([]);
+  const [text, setText] = useState('');
+  const [tally, setTally] = useState({ add: 0, complete: 0, del: 0, persist: false });
+  const [saved, setSaved] = useState(null);
+  useEffect(() => {
+    const t = { ...tally };
+    const ok = t.add >= 3 && t.complete >= 2 && t.del >= 1 && t.persist;
+    onAnswer(ok ? { add: t.add >= 3, complete: t.complete >= 2, del: t.del >= 1, persist: t.persist } : null);
+  }, [tally]); // eslint-disable-line
+  const add = () => { if (!text.trim()) return; setTasks((a) => [...a, { id: Date.now(), text: text.trim(), done: false }]); setTally((t) => ({ ...t, add: t.add + 1 })); setText(''); };
+  const toggle = (id) => setTasks((a) => a.map((x) => { if (x.id === id && !x.done) setTally((t) => ({ ...t, complete: t.complete + 1 })); return x.id === id ? { ...x, done: !x.done } : x; }));
+  const del = (id) => { setTasks((a) => a.filter((x) => x.id !== id)); setTally((t) => ({ ...t, del: t.del + 1 })); };
+  const done = tasks.filter((x) => x.done).length, pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+  const saveReload = () => { setSaved(tasks); setTally((t) => ({ ...t, persist: true })); };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 14, padding: 14 }}>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="New task…" style={{ flex: 1, background: T.panel2, border: `1px solid ${T.line2}`, borderRadius: 10, color: T.ink, padding: '9px 12px' }} />
+        <button onClick={add} style={{ ...arrowBtn, width: 'auto', padding: '0 16px', background: 'rgba(242,199,121,.14)', borderColor: T.gold, color: T.gold }}>Add</button>
+      </div>
+      <div style={{ height: 8, borderRadius: 6, background: T.panel2, overflow: 'hidden' }}><div style={{ height: '100%', width: `${pct}%`, background: '#18c58a', transition: 'width .3s' }} /></div>
+      <div style={{ fontSize: 12, color: T.muted2 }}>{done}/{tasks.length} done · {pct}%</div>
+      {tasks.length === 0 ? <p style={{ color: T.muted2, fontSize: 13, textAlign: 'center', margin: '8px 0' }}>No tasks yet — add three to begin.</p> : tasks.map((x) => (
+        <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: T.panel2, border: `1px solid ${T.line2}`, borderRadius: 10, padding: '8px 10px' }}>
+          <input type="checkbox" checked={x.done} onChange={() => toggle(x.id)} style={{ accentColor: '#18c58a' }} />
+          <span style={{ flex: 1, fontSize: 14, color: x.done ? T.muted2 : T.ink, textDecoration: x.done ? 'line-through' : 'none' }}>{x.text}</span>
+          <button onClick={() => del(x.id)} style={{ ...arrowBtn, width: 'auto', padding: '0 10px', fontSize: 12 }}>Delete</button>
+        </div>
+      ))}
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <button onClick={saveReload} style={{ ...arrowBtn, width: 'auto', padding: '0 14px', fontSize: 12.5, height: 34 }}>Save &amp; reload</button>
+        {tally.persist && <span style={{ fontSize: 12, color: '#18c58a' }}>✓ reloaded from saved state ({saved?.length ?? 0} tasks)</span>}
+      </div>
+      <p style={{ margin: 0, fontSize: 12, color: T.muted2 }}>Goal: add 3 tasks, complete 2, delete 1, then Save &amp; reload to confirm it persists.</p>
+    </div>
+  );
+}
+
+// Automation Factory (wk33, "Systems builder"): wire the size scanner to the routing gate
+// (small→A, large→B), then run the batch and handle a jam safely (Stop → Clear → Resume
+// without losing a parcel). Reports { routed, jamStopped, resumedSafe }.
+const FACTORY_PARCELS = ['S', 'L', 'S', 'L', 'L', 'S', 'S', 'L'];
+function FactoryGame({ cfg, onAnswer }) {
+  const parcels = cfg.parcels || FACTORY_PARCELS;
+  const [routeSmall, setRouteSmall] = useState('A');
+  const [routeLarge, setRouteLarge] = useState('B');
+  const [idx, setIdx] = useState(-1);
+  const [phase, setPhase] = useState('idle'); // idle|running|jam|stopped|cleared|done
+  const [lanes, setLanes] = useState({ A: 0, B: 0 });
+  const [routedOk, setRoutedOk] = useState(0);
+  const [stats, setStats] = useState({ jamStopped: false, resumedSafe: false });
+  const timer = useRef(null);
+  const JAM_AT = 4;
+  const expected = (sz) => (sz === 'S' ? 'A' : 'B');
+  const stop = () => { clearInterval(timer.current); };
+  useEffect(() => () => stop(), []);
+  useEffect(() => {
+    if (phase === 'done') {
+      const ok = routedOk === parcels.length && stats.jamStopped && stats.resumedSafe;
+      onAnswer(ok ? { routed: routedOk, jamStopped: true, resumedSafe: true } : null);
+    } else onAnswer(null);
+  }, [phase, routedOk, stats]); // eslint-disable-line
+  const step = () => {
+    setIdx((i) => {
+      const next = i + 1;
+      if (next >= parcels.length) { stop(); setPhase('done'); return i; }
+      if (next === JAM_AT) { stop(); setPhase('jam'); return next; }
+      const sz = parcels[next]; const lane = sz === 'S' ? routeSmall : routeLarge;
+      setLanes((l) => ({ ...l, [lane]: l[lane] + 1 }));
+      if (lane === expected(sz)) setRoutedOk((r) => r + 1);
+      return next;
+    });
+  };
+  const run = () => { setIdx(-1); setLanes({ A: 0, B: 0 }); setRoutedOk(0); setStats({ jamStopped: false, resumedSafe: false }); setPhase('running'); timer.current = setInterval(step, 650); };
+  const resume = () => { setPhase('running'); timer.current = setInterval(step, 650); };
+  const onStop = () => { setStats((s) => ({ ...s, jamStopped: true })); setPhase('stopped'); };
+  const onClear = () => { setStats((s) => ({ ...s, resumedSafe: true })); setPhase('cleared'); };
+  const sel = (v, set, lbl) => (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 3 }}><span style={{ font: "600 11px 'Space Grotesk'", textTransform: 'uppercase', color: T.muted2 }}>{lbl}</span>
+      <select value={v} onChange={(e) => set(e.target.value)} disabled={phase !== 'idle' && phase !== 'done'} style={{ background: T.panel2, border: `1px solid ${T.line2}`, borderRadius: 8, color: T.ink, padding: '6px 10px' }}><option value="A">Lane A</option><option value="B">Lane B</option></select></label>
+  );
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 12, padding: '12px 14px' }}>
+        {sel(routeSmall, setRouteSmall, 'Small parcel →')}{sel(routeLarge, setRouteLarge, 'Large parcel →')}
+      </div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {parcels.map((sz, i) => (
+          <span key={i} style={{ width: 34, height: 34, borderRadius: 8, display: 'grid', placeItems: 'center', font: '700 13px monospace',
+            background: i === idx ? (phase === 'jam' ? '#ff9a9a' : T.gold) : T.panel2, color: i === idx ? '#071116' : (i < idx ? T.muted2 : T.ink),
+            border: `1px solid ${sz === 'S' ? T.line2 : T.gold2}`, opacity: i < idx ? 0.5 : 1 }}>{sz}</span>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 14 }}>
+        <div style={{ flex: 1, background: T.panel2, border: `1px solid ${T.line2}`, borderRadius: 10, padding: 10, textAlign: 'center' }}><b style={{ color: T.gold }}>Lane A</b><div style={{ font: "700 20px monospace", color: T.ink }}>{lanes.A}</div></div>
+        <div style={{ flex: 1, background: T.panel2, border: `1px solid ${T.line2}`, borderRadius: 10, padding: 10, textAlign: 'center' }}><b style={{ color: '#18c58a' }}>Lane B</b><div style={{ font: "700 20px monospace", color: T.ink }}>{lanes.B}</div></div>
+      </div>
+      {phase === 'jam' && <p style={{ margin: 0, color: '#ff9a9a', fontWeight: 700 }}>⚠ JAM detected — press Stop, clear it, then resume.</p>}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {(phase === 'idle' || phase === 'done') && <button onClick={run} style={{ ...arrowBtn, width: 'auto', padding: '0 16px', background: 'rgba(242,199,121,.14)', borderColor: T.gold, color: T.gold }}>Run batch</button>}
+        {phase === 'jam' && <button onClick={onStop} style={{ ...arrowBtn, width: 'auto', padding: '0 16px', borderColor: '#ff9a9a', color: '#ff9a9a' }}>Stop line</button>}
+        {phase === 'stopped' && <button onClick={onClear} style={{ ...arrowBtn, width: 'auto', padding: '0 16px' }}>Clear jam</button>}
+        {phase === 'cleared' && <button onClick={resume} style={{ ...arrowBtn, width: 'auto', padding: '0 16px', background: 'rgba(24,197,138,.14)', borderColor: '#18c58a', color: '#18c58a' }}>Resume safely</button>}
+      </div>
+      <p style={{ margin: 0, fontSize: 13, color: phase === 'done' && routedOk === parcels.length && stats.resumedSafe ? '#18c58a' : T.muted }}>
+        {phase === 'done' ? (routedOk === parcels.length && stats.resumedSafe ? 'All parcels routed and jam cleared safely! Hit “Check my answer”.' : `Routed ${routedOk}/${parcels.length} correctly — check the gate rule and jam handling, then run again.`) : `Routed correctly: ${routedOk}/${parcels.length}`}
+      </p>
+    </div>
+  );
+}
+
+// Robot League (wk48, "Programmable strategy game"): assign distinct roles, enable passing
+// and boundary logic, then run a 2v2 drill. Reports { moveOk, roleOk, passOk, goalOk }.
+function RobotsGame({ cfg, onAnswer }) {
+  const W = 600, H = 300;
+  const [r1, setR1] = useState('attacker'), [r2, setR2] = useState('support');
+  const [pass, setPass] = useState(true), [bound, setBound] = useState(true);
+  const [phase, setPhase] = useState('idle'); const [log, setLog] = useState([]);
+  const cv = useRef(null), anim = useRef(null);
+  const roleOk = r1 !== r2;
+  useEffect(() => () => cancelAnimationFrame(anim.current), []);
+  const run = () => {
+    setPhase('running'); setLog([]);
+    const valid = roleOk && bound;
+    const a = { x: 120, y: 150 }, b = { x: 120, y: 210 }, ball = { x: 140, y: 150 }, goal = { x: W - 20, y: 150 };
+    const opp = [{ x: 420, y: 120 }, { x: 440, y: 200 }];
+    let t = 0, passed = false, scored = false; const flags = { moveOk: false, roleOk, passOk: false, goalOk: false };
+    const draw = () => {
+      const g = cv.current && cv.current.getContext('2d'); if (!g) return;
+      g.fillStyle = '#07141a'; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(186,221,229,.25)'; g.strokeRect(10, 10, W - 20, H - 20);
+      g.fillStyle = 'rgba(24,197,138,.25)'; g.fillRect(W - 16, 110, 10, 80);
+      opp.forEach((o) => { g.fillStyle = '#5a7d88'; g.beginPath(); g.arc(o.x, o.y, 12, 0, 7); g.fill(); });
+      g.fillStyle = '#f2c779'; [a, b].forEach((r) => { g.beginPath(); g.arc(r.x, r.y, 13, 0, 7); g.fill(); });
+      g.fillStyle = '#e8f6f8'; g.beginPath(); g.arc(ball.x, ball.y, 6, 0, 7); g.fill();
+    };
+    const tick = () => {
+      t += 1;
+      if (valid) {
+        // attacker carries ball right; when pressured near opponents, pass to support, who finishes.
+        const carrier = (!passed || !pass) ? a : b;
+        if (!passed) { a.x += 2.4; ball.x = a.x + 10; ball.y = a.y; b.x += 1.8; b.y = 210 - Math.min(60, t * 0.5); if (pass && a.x > 360 && !passed) { passed = true; flags.passOk = true; setLog((l) => [...l, '↗ Pass from attacker to support']); } }
+        else { b.x += 3; ball.x = b.x + 10; ball.y = b.y; if (ball.x >= goal.x - 14 && !scored) { scored = true; flags.goalOk = true; setLog((l) => [...l, '⚽ Goal scored!']); } }
+        flags.moveOk = true;
+        if (a.x < W - 20 && b.x < W - 20) { /* in bounds */ } else if (bound) { a.x = Math.min(a.x, W - 24); b.x = Math.min(b.x, W - 24); }
+      } else {
+        // invalid config: robots wander, no coordination
+        a.x += Math.sin(t / 10) * 2; b.x += Math.cos(t / 12) * 2; flags.moveOk = true;
+      }
+      draw();
+      if (t < 150 && !(scored)) anim.current = requestAnimationFrame(tick);
+      else {
+        setPhase('done');
+        const ok = flags.moveOk && flags.roleOk && flags.passOk;
+        onAnswer(ok ? { moveOk: flags.moveOk, roleOk: flags.roleOk, passOk: flags.passOk, goalOk: flags.goalOk } : null);
+        if (!valid) setLog((l) => [...l, roleOk ? 'Enable boundary logic to keep robots in play.' : 'Give the two robots different roles.']);
+      }
+    };
+    draw(); anim.current = requestAnimationFrame(tick);
+  };
+  const roleSel = (v, set, lbl) => (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 3 }}><span style={{ font: "600 11px 'Space Grotesk'", textTransform: 'uppercase', color: T.muted2 }}>{lbl}</span>
+      <select value={v} onChange={(e) => set(e.target.value)} disabled={phase === 'running'} style={{ background: T.panel2, border: `1px solid ${T.line2}`, borderRadius: 8, color: T.ink, padding: '6px 10px' }}><option value="attacker">Attacker</option><option value="support">Support</option></select></label>
+  );
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-end', background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 12, padding: '12px 14px' }}>
+        {roleSel(r1, setR1, 'Robot 1 role')}{roleSel(r2, setR2, 'Robot 2 role')}
+        <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, color: T.ink }}><input type="checkbox" checked={pass} onChange={(e) => setPass(e.target.checked)} style={{ accentColor: '#f2c779' }} />Pass when pressured</label>
+        <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, color: T.ink }}><input type="checkbox" checked={bound} onChange={(e) => setBound(e.target.checked)} style={{ accentColor: '#f2c779' }} />Boundary logic</label>
+      </div>
+      {!roleOk && <p style={{ margin: 0, color: '#ff9a9a', fontSize: 12 }}>The two robots need different roles.</p>}
+      <canvas ref={cv} width={W} height={H} style={{ width: '100%', maxWidth: W, aspectRatio: `${W}/${H}`, borderRadius: 12, border: `1px solid ${T.line2}` }} />
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button onClick={run} disabled={phase === 'running'} style={{ ...arrowBtn, width: 'auto', padding: '0 16px', background: 'rgba(242,199,121,.14)', borderColor: T.gold, color: T.gold }}>{phase === 'idle' ? 'Run drill' : 'Run again'}</button>
+      </div>
+      {log.length > 0 && <div style={{ fontSize: 12.5, color: T.muted, display: 'flex', flexDirection: 'column', gap: 2 }}>{log.map((l, i) => <span key={i}>{l}</span>)}</div>}
+      <p style={{ margin: 0, fontSize: 12, color: T.muted2 }}>Assign distinct roles, keep passing + boundary on, then run the drill. A completed pass finishes the task; a goal is a bonus.</p>
+    </div>
+  );
+}
+
 export default function MissionGame({ mission, onComplete }) {
   const cfg = mission.interactiveConfig || {};
   const [answer, setAnswer] = useState(null);
@@ -1685,6 +2049,12 @@ export default function MissionGame({ mission, onComplete }) {
   const Engine =
     cfg.engine === 'sequence' ? SequenceGame
     : cfg.engine === 'gravity' ? GravityGame
+    : cfg.engine === 'pong' ? PongGame
+    : cfg.engine === 'runner' ? RunnerGame
+    : cfg.engine === 'rank' ? RankGame
+    : cfg.engine === 'appbuild' ? AppBuildGame
+    : cfg.engine === 'factory' ? FactoryGame
+    : cfg.engine === 'robots' ? RobotsGame
     : cfg.engine === 'assemble' ? AssembleGame
     : cfg.engine === 'logic' ? LogicGame
     : cfg.engine === 'network' ? NetworkGame
