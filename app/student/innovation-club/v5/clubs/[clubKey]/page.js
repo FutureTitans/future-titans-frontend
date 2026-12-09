@@ -7,6 +7,16 @@ import { useParams, useRouter } from 'next/navigation';
 import { studentIC } from '@/lib/api';
 import { T } from '../../_shell/IC5Shell';
 
+// SURGE week-grouping letter (library shows letters only, per 6.4) and difficulty.
+const STAGE_LETTER = {
+  'spot-shift': 'S',
+  'unbundle-understand': 'U',
+  'reframe-run': 'R',
+  'generate-go': 'G',
+  'evaluate-empower': 'E',
+};
+const DIFF_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Advanced' };
+
 const STATUS_STYLE = {
   available: { bg: 'rgba(242,199,121,.14)', fg: T.gold, label: 'Available' },
   in_progress: { bg: 'rgba(66,168,255,.14)', fg: T.blue, label: 'In progress' },
@@ -128,13 +138,22 @@ export default function ClubTrackPage() {
               borderRadius: 14, padding: '12px 13px', minHeight: 92, display: 'flex', flexDirection: 'column', gap: 4,
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ font: "600 11px 'JetBrains Mono', monospace", color: T.muted2 }}>WK {String(m.weekNumber).padStart(2, '0')}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {STAGE_LETTER[m.surgeStage] && (
+                    <span title="SURGE stage" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 18, height: 18, borderRadius: 5, background: 'rgba(66,168,255,.14)', border: `1px solid ${T.blue}`, color: T.blue, font: "700 10px 'JetBrains Mono', monospace" }}>{STAGE_LETTER[m.surgeStage]}</span>
+                  )}
+                  <span style={{ font: "600 11px 'JetBrains Mono', monospace", color: T.muted2 }}>WK {String(m.weekNumber).padStart(2, '0')}</span>
+                </span>
                 <span style={{ padding: '2px 8px', borderRadius: 999, background: st.bg, color: st.fg, font: "600 10px 'Space Grotesk', sans-serif" }}>{st.label}</span>
               </div>
               <span style={{ font: "600 13.5px/1.25 'Space Grotesk', sans-serif", color: locked ? T.muted : T.ink }}>
                 {locked ? 'Locked mission' : m.title}
               </span>
-              {!locked && <span style={{ fontSize: 11.5, color: T.muted2 }}>{m.format}</span>}
+              {!locked && (
+                <span style={{ fontSize: 11.5, color: T.muted2 }}>
+                  {m.format}{m.difficulty ? ` · ${DIFF_LABEL[m.difficulty] || m.difficulty}` : ''}
+                </span>
+              )}
               {locked && m.unlockAt && <span style={{ fontSize: 11, color: T.muted2 }}>Unlocks in {countdown(m.unlockAt)}</span>}
             </button>
           );

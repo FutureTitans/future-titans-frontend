@@ -18,6 +18,33 @@ const BADGE = {
   locked: { fg: T.muted2, label: 'Locked' },
 };
 
+// Full-form SURGE stage names (canonical). The API sends the key.
+const STAGE_NAMES = {
+  'spot-shift': 'Spot & Shift',
+  'unbundle-understand': 'Unbundle & Understand',
+  'reframe-run': 'Reframe & Run',
+  'generate-go': 'Generate & Go',
+  'evaluate-empower': 'Evaluate & Empower',
+};
+const DIFF_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Advanced' };
+
+// Small glass chip for stage / difficulty / duration / skills.
+function Chip({ tone, children }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '4px 11px', borderRadius: 999, border: `1px solid ${tone}`, color: tone, background: 'rgba(255,255,255,.02)', font: "600 11.5px 'Space Grotesk', sans-serif", letterSpacing: '.01em' }}>{children}</span>
+  );
+}
+
+// A labelled block of the Techverse 6.4 brief (materials / instructions / variants).
+function BriefBlock({ label, children }) {
+  return (
+    <div style={{ marginTop: 16 }}>
+      <h4 style={{ font: "600 11px 'Space Grotesk', sans-serif", letterSpacing: '.12em', textTransform: 'uppercase', color: T.muted2, margin: '0 0 6px' }}>{label}</h4>
+      <p style={{ color: T.text, fontSize: 14, lineHeight: 1.6, margin: 0 }}>{children}</p>
+    </div>
+  );
+}
+
 function ShareBox({ submission, onShared }) {
   const [open, setOpen] = useState(false);
   const [caption, setCaption] = useState('');
@@ -142,7 +169,17 @@ export default function MissionDetailPage() {
         <span style={{ font: "600 11px 'Space Grotesk', sans-serif", letterSpacing: '.16em', textTransform: 'uppercase', color: T.gold }}>Week {m.weekNumber} · {m.format}</span>
         <span style={{ padding: '3px 10px', borderRadius: 999, border: `1px solid ${st.fg}`, color: st.fg, font: "600 11px 'Space Grotesk', sans-serif" }}>{st.label}</span>
       </div>
-      <h1 style={{ font: "700 clamp(24px,4vw,32px) 'Space Grotesk', sans-serif", color: T.ink, margin: '0 0 14px', letterSpacing: '-.02em' }}>{m.title}</h1>
+      <h1 style={{ font: "700 clamp(24px,4vw,32px) 'Space Grotesk', sans-serif", color: T.ink, margin: '0 0 12px', letterSpacing: '-.02em' }}>{m.title}</h1>
+
+      {/* Stage / difficulty / duration / skills chips */}
+      {(m.missionStage || m.difficulty || m.durationLabel || m.skills?.length > 0) && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '0 0 18px' }}>
+          {m.missionStage && STAGE_NAMES[m.missionStage] && <Chip tone={T.blue}>{STAGE_NAMES[m.missionStage]}</Chip>}
+          {m.difficulty && <Chip tone={T.gold}>{DIFF_LABEL[m.difficulty] || m.difficulty}</Chip>}
+          {m.durationLabel && <Chip tone={T.muted2}>{m.durationLabel}</Chip>}
+          {(m.skills || []).map((s) => <Chip key={s} tone={T.green}>{s}</Chip>)}
+        </div>
+      )}
 
       {/* Brief */}
       <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: T.radius, padding: 20, marginBottom: 18 }}>
@@ -155,8 +192,22 @@ export default function MissionDetailPage() {
         )}
       </section>
 
-      {/* Objective-engine notice (Techverse interactive games arrive in a later phase) */}
-      {m.interactiveType !== 'submission' || m.interactiveConfig?.plannedEngine ? null : null}
+      {/* Techverse 6.4 mission brief: materials, instructions, hint, ways to play.
+          The scoring criteria / answer key are intentionally NOT sent to the client. */}
+      {(m.brief?.materials || m.brief?.instructions || m.brief?.hint || m.brief?.variants) && (
+        <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: T.radius, padding: 20, marginBottom: 18 }}>
+          <h3 style={{ font: "600 12px 'Space Grotesk', sans-serif", letterSpacing: '.1em', textTransform: 'uppercase', color: T.muted, margin: 0 }}>Mission brief</h3>
+          {m.brief?.materials && <BriefBlock label="What you'll use">{m.brief.materials}</BriefBlock>}
+          {m.brief?.instructions && <BriefBlock label="How it works">{m.brief.instructions}</BriefBlock>}
+          {m.brief?.variants && <BriefBlock label="Ways to play">{m.brief.variants}</BriefBlock>}
+          {m.brief?.hint && (
+            <div style={{ marginTop: 16, display: 'flex', gap: 10, alignItems: 'flex-start', background: 'rgba(242,199,121,.08)', border: `1px solid ${T.gold}`, borderRadius: 12, padding: '12px 14px' }}>
+              <span style={{ fontSize: 15 }}>💡</span>
+              <p style={{ color: T.text, fontSize: 13.5, lineHeight: 1.55, margin: 0 }}>{m.brief.hint.replace(/^hint:\s*/i, '')}</p>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Work area */}
       {done ? (
@@ -173,6 +224,11 @@ export default function MissionDetailPage() {
           <h3 style={{ font: "600 12px 'Space Grotesk', sans-serif", letterSpacing: '.1em', textTransform: 'uppercase', color: T.muted, margin: '0 0 10px' }}>
             {reviewing ? 'Your submission (under review)' : 'Your work'}
           </h3>
+          {editable && m.reviewRequired && (
+            <p style={{ color: T.muted, fontSize: 13, lineHeight: 1.5, margin: '0 0 10px' }}>
+              This is a written challenge — a reviewer reads it for quality (up to 5 bonus XP on top of 5 for completing it). Follow the brief above for length and structure.
+            </p>
+          )}
           {m.needs_revision && <p style={{ color: '#ff9a9a', fontSize: 13 }}>Every idea can evolve — update your work and resubmit.</p>}
           <textarea
             value={content}
