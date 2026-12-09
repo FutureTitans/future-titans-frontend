@@ -4,7 +4,27 @@
 // collect the student's answer and render feedback. Engines: sequence, choice, categorize.
 import { useState, useEffect, useRef } from 'react';
 import { studentIC } from '@/lib/api';
-import { T } from './IC5Shell';
+import { T as BASE_T } from './IC5Shell';
+import { TVKitStyles, TVSvg, TVText, TVBox, TVLine, TVMetrics, TVRange, TVSelect, TVButton, TVActions, TVTwo } from './TVKit';
+
+// Game-surface palette, retuned to the Techverse 6.4 prototype's blue-forward "lab" look
+// (tv-* design system): blue-tinted panels, teal/blue accents, gold kept as a highlight.
+// Overriding here flows through every game component without touching the rest of the shell.
+const T = {
+  ...BASE_T,
+  card: '#0a151e', // .tv-lab
+  panel: '#142735', // .tv-metric / .tv-feedback (raised card)
+  panel2: '#112633', // .tv-option / .tv-input
+  line: '#253b48',
+  line2: '#2e4a59', // .tv-metric border
+  ink: '#edf6fc',
+  text: '#e2eef5',
+  muted: '#bdd3df', // .tv-feedback text
+  muted2: '#8fb3c4',
+  green: '#55d7ab', // --tv-green
+  blue: '#71caff', // --tv-blue
+  gold: '#e8c27b', // --tv-gold
+};
 
 function SequenceGame({ cfg, onAnswer }) {
   const [order, setOrder] = useState(cfg.items.map((i) => i.id));
@@ -133,71 +153,83 @@ function ArcadeShell({ title, children }) {
   );
 }
 
-// Gravity Breaker (wk2): tune jump/gravity/speed, then jump the gap to the exit. 3 levels.
-function GravityGame({ cfg, onAnswer }) {
-  const levels = cfg.levels || [{ gap: 150, exitW: 60 }, { gap: 205, exitW: 48 }, { gap: 258, exitW: 38 }];
-  const W = 320, H = 170, ground = 132, launchX = 48, charR = 9;
-  const canvasRef = useRef(null);
-  const animRef = useRef(null);
+// Gravity Breaker (wk2) — exact replica of the prototype's TV_ENG[2] arcade lab:
+// metric row + grid SVG with START/LANDING-ZONE platforms, dashed predicted-trajectory arc,
+// two-column Movement speed / Jump power / Gravity sliders. Grading stays server-side
+// (reports {won, score:3} once all three levels are cleared in real play).
+function GravityGame({ onAnswer }) {
+  const PARAMS = [{ gap: 150, width: 140 }, { gap: 185, width: 110 }, { gap: 212, width: 100 }];
+  const [speed, setSpeed] = useState(5);
+  const [jump, setJump] = useState(9);
+  const [gravity, setGravity] = useState(7);
   const [level, setLevel] = useState(0);
-  const [cleared, setCleared] = useState(0);
-  const [jump, setJump] = useState(80);
-  const [gravity, setGravity] = useState(55);
-  const [speed, setSpeed] = useState(55);
-  const [msg, setMsg] = useState('Tune the physics, then jump for the exit platform.');
-  const draw = (cx, cy, exitX, exitW) => {
-    const ctx = canvasRef.current && canvasRef.current.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#0f1f16'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#1b3326'; ctx.fillRect(0, ground, launchX + 28, H - ground);
-    ctx.fillStyle = '#2e5a3b'; ctx.fillRect(exitX, ground, exitW, H - ground);
-    ctx.fillStyle = '#f2c779'; ctx.fillRect(exitX + exitW / 2 - 1, ground - 20, 2, 20); ctx.fillRect(exitX + exitW / 2, ground - 20, 11, 7);
-    ctx.fillStyle = '#6bd68f'; ctx.beginPath(); ctx.arc(cx, cy, charR, 0, 7); ctx.fill();
-  };
-  useEffect(() => { if (!animRef.current) { const lv = levels[level]; draw(launchX, ground - charR, launchX + lv.gap, lv.exitW); } }, [level, jump, gravity, speed]); // eslint-disable-line
-  useEffect(() => () => { if (animRef.current) cancelAnimationFrame(animRef.current); }, []);
+  const [anim, setAnim] = useState(null); // 0..1 while a jump plays
+  const [msg, setMsg] = useState(null);
+  const raf = useRef(null);
+  const p = PARAMS[level];
+  const range = 2 * speed * jump / gravity * 10;
+  const peak = jump * jump / (2 * gravity) * 3;
+  const land = 70 + range;
+  const pass = land >= 70 + p.gap && land <= 70 + p.gap + p.width;
+  const path = Array.from({ length: 41 }, (_, i) => { const t = i / 40; return `${i ? 'L' : 'M'} ${70 + range * t} ${178 - 4 * peak * t * (1 - t)}`; }).join(' ');
+  const px = anim != null ? 70 + range * anim - 8 : 62;
+  const py = anim != null ? 178 - 4 * peak * anim * (1 - anim) - 20 : 158;
+
+  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
+
   const doJump = () => {
-    if (animRef.current) return;
-    const lv = levels[level]; const exitX = launchX + lv.gap;
-    const vx = speed * 0.06; let vy = -(jump * 0.11); const g = gravity * 0.006;
-    let x = launchX, y = ground - charR;
+    if (anim != null) return;
+    setMsg(null);
+    let t = 0;
     const step = () => {
-      x += vx; vy += g; y += vy;
-      if (y >= ground - charR && vy > 0) {
-        y = ground - charR; animRef.current = null; draw(x, y, exitX, lv.exitW);
-        if (x >= exitX && x <= exitX + lv.exitW) {
-          const nc = cleared + 1; setCleared(nc);
-          if (nc >= levels.length) { setMsg('All three levels cleared!'); onAnswer({ won: true, score: nc }); }
-          else { setMsg(`Level ${level + 1} cleared — next gap is wider.`); setTimeout(() => setLevel(level + 1), 800); }
-        } else { setMsg(x < exitX ? 'Short — try more jump or less gravity.' : 'Overshot — ease off speed or jump.'); }
+      t += 0.025;
+      if (t >= 1) {
+        setAnim(1); raf.current = null;
+        if (range >= p.gap && range <= p.gap + p.width) {
+          const next = level + 1;
+          if (next >= 3) { setMsg({ ok: true, t: 'Landing successful — every level cleared.' }); onAnswer({ won: true, score: 3 }); }
+          else { setMsg({ ok: true, t: 'Landing successful — level cleared. Next challenge unlocked.' }); setTimeout(() => { setLevel(next); setAnim(null); }, 900); }
+        } else {
+          setMsg({ ok: false, t: range < p.gap ? 'The jump fell short. Increase speed or jump power, or reduce gravity.' : 'The landing overshot. Reduce the jump reach.' });
+          setTimeout(() => setAnim(null), 900);
+        }
         return;
       }
-      if (x > W + 20 || y > H + 50) { animRef.current = null; setMsg('Missed the platform — adjust and retry.'); draw(launchX, ground - charR, exitX, lv.exitW); return; }
-      draw(x, y, exitX, lv.exitW); animRef.current = requestAnimationFrame(step);
+      setAnim(t); raf.current = requestAnimationFrame(step);
     };
-    animRef.current = requestAnimationFrame(step);
+    raf.current = requestAnimationFrame(step);
   };
-  const slider = (label, val, set, min, max) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <span style={{ width: 62, fontSize: 12.5, color: T.muted }}>{label}</span>
-      <input type="range" min={min} max={max} value={val} onChange={(e) => set(Number(e.target.value))} style={{ flex: 1, accentColor: T.gold }} />
-      <span style={{ width: 30, textAlign: 'right', font: "700 12.5px 'JetBrains Mono'", color: T.ink }}>{val}</span>
-    </div>
-  );
+  const practice = () => { setGravity(Math.round(1920 / (p.gap + p.width / 2))); setSpeed(8); setJump(12); setMsg({ ok: true, t: 'Practice settings loaded. Run a jump and inspect the landing.' }); };
+
   return (
-    <ArcadeShell title={`Level ${Math.min(level + 1, levels.length)} of ${levels.length} · cleared ${cleared}`}>
-      <canvas ref={canvasRef} width={W} height={H} style={{ width: '100%', maxWidth: W, borderRadius: 12, border: `1px solid ${T.line2}`, background: '#0f1f16' }} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {slider('Jump', jump, setJump, 30, 130)}
-        {slider('Gravity', gravity, setGravity, 20, 110)}
-        {slider('Speed', speed, setSpeed, 25, 110)}
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <button onClick={doJump} style={{ padding: '9px 18px', borderRadius: 9, cursor: 'pointer', background: 'rgba(242,199,121,.16)', border: `1px solid ${T.gold}`, color: T.gold, font: "700 13px 'Space Grotesk'" }}>Jump</button>
-        <span style={{ fontSize: 12.5, color: T.muted }}>{msg}</span>
-      </div>
-    </ArcadeShell>
+    <div>
+      <TVMetrics items={[['Level', `${level + 1}/3`], ['Jump reach', `${Math.round(range)} units`], ['Landing', pass ? 'In target' : 'Adjust settings']]} />
+      <TVSvg w={480} h={240} label="Gravity Breaker">
+        <rect x="0" y="180" width="90" height="40" fill="#2a5c5e" />
+        <rect x={70 + p.gap} y="180" width={p.width} height="40" fill="#287d68" />
+        <rect x={70 + p.gap} y="176" width={p.width} height="5" fill="#76dfb8" />
+        <path d={path} stroke="#ebce87" fill="none" strokeWidth="2" strokeDasharray="4 5" />
+        <rect x={px} y={py} width="16" height="20" rx="3" fill="#edc37a" />
+        <TVText x={70 + p.gap + p.width / 2} y={165} color="#a5ead5">LANDING ZONE</TVText>
+        <TVText x={32} y={232}>START</TVText>
+        <TVText x={70 + p.gap / 2} y={205}>{`GAP ${p.gap}`}</TVText>
+      </TVSvg>
+      <TVTwo>
+        <div>
+          <TVRange label="Movement speed" value={speed} min={2} max={12} onChange={setSpeed} />
+          <TVRange label="Jump power" value={jump} min={5} max={15} onChange={setJump} />
+        </div>
+        <div>
+          <TVRange label="Gravity" value={gravity} min={4} max={12} onChange={setGravity} />
+          <p className="tv-muted" style={{ marginTop: 8 }}>Adjust one variable, then launch. Dashed line shows predicted trajectory. No time pressure.</p>
+        </div>
+      </TVTwo>
+      <TVActions>
+        <TVButton primary onClick={doJump} disabled={anim != null && anim < 1}>Jump / test landing</TVButton>
+        <TVButton onClick={practice}>Practice settings</TVButton>
+      </TVActions>
+      {msg && <p style={{ marginTop: 10, fontSize: 12.5, fontWeight: 600, color: msg.ok ? '#78e1b7' : '#ff9a9a' }}>{msg.t}</p>}
+    </div>
   );
 }
 
@@ -228,7 +260,7 @@ function PongGame({ cfg, onAnswer }) {
       if (s.bx > W - 16 && s.vx > 0) { if (Math.abs(s.by - s.ay) < pad / 2) { s.vx *= -1; s.bx = W - 16; } else { s.bx = W / 2; s.by = H / 2; s.vx = 1; s.vy = (Math.random() - 0.5) * 1.1; } }
       const ctx = canvasRef.current && canvasRef.current.getContext('2d');
       if (ctx) {
-        ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0f1f16'; ctx.fillRect(0, 0, W, H);
+        ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0C202A'; ctx.fillRect(0, 0, W, H);
         ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = '#6bd68f'; ctx.fillRect(8, s.py - pad / 2, pw, pad);
         ctx.fillStyle = '#78aaff'; ctx.fillRect(W - 8 - pw, s.ay - pad / 2, pw, pad);
@@ -242,7 +274,7 @@ function PongGame({ cfg, onAnswer }) {
   const onMove = (e) => { const r = canvasRef.current.getBoundingClientRect(); const y = (e.clientY - r.top) * (H / r.height); if (st.current) st.current.py = Math.max(pad / 2, Math.min(H - pad / 2, y)); };
   return (
     <ArcadeShell title={`Returns ${returns} of ${target}`}>
-      <canvas ref={canvasRef} width={W} height={H} onMouseMove={onMove} style={{ width: '100%', maxWidth: W, borderRadius: 12, border: `1px solid ${T.line2}`, background: '#0f1f16', cursor: 'none', touchAction: 'none' }} />
+      <canvas ref={canvasRef} width={W} height={H} onMouseMove={onMove} style={{ width: '100%', maxWidth: W, borderRadius: 12, border: `1px solid ${T.line2}`, background: '#0C202A', cursor: 'none', touchAction: 'none' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span style={{ width: 70, fontSize: 12.5, color: T.muted }}>Ball speed</span>
         <input type="range" min={20} max={90} value={ballSpeed} onChange={(e) => { const v = Number(e.target.value); setBallSpeed(v); speedRef.current = v; }} style={{ flex: 1, accentColor: T.gold }} />
@@ -279,7 +311,7 @@ function RunnerGame({ cfg, onAnswer }) {
       if (s.score % 6 === 0) setScore(s.score);
       const ctx = canvasRef.current && canvasRef.current.getContext('2d');
       if (ctx) {
-        ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0f1f16'; ctx.fillRect(0, 0, W, H);
+        ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0C202A'; ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = '#1b3326'; ctx.fillRect(0, ground + 12, W, H - ground);
         ctx.fillStyle = '#6bd68f'; ctx.fillRect(charX - 11, s.y - 22, 22, 22);
         ctx.fillStyle = '#ff8a8a'; s.obstacles.forEach((o) => ctx.fillRect(o.x, ground - o.h + 12, o.w, o.h));
@@ -291,9 +323,9 @@ function RunnerGame({ cfg, onAnswer }) {
   useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
   return (
     <ArcadeShell title={`Distance ${score} of ${target}`}>
-      <canvas ref={canvasRef} width={W} height={H} onClick={() => (status === 'playing' ? jump() : start())} style={{ width: '100%', maxWidth: W, borderRadius: 12, border: `1px solid ${T.line2}`, background: '#0f1f16', cursor: 'pointer' }} />
+      <canvas ref={canvasRef} width={W} height={H} onClick={() => (status === 'playing' ? jump() : start())} style={{ width: '100%', maxWidth: W, borderRadius: 12, border: `1px solid ${T.line2}`, background: '#0C202A', cursor: 'pointer' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <button onClick={() => (status === 'playing' ? jump() : start())} style={{ padding: '9px 18px', borderRadius: 9, cursor: 'pointer', background: 'rgba(242,199,121,.16)', border: `1px solid ${T.gold}`, color: T.gold, font: "700 13px 'Space Grotesk'" }}>
+        <button onClick={() => (status === 'playing' ? jump() : start())} style={{ padding: '9px 18px', borderRadius: 9, cursor: 'pointer', background: '#163648', border: '1px solid #35617a', color: '#dff4ff', font: "700 13px 'Space Grotesk'" }}>
           {status === 'playing' ? 'Jump' : status === 'idle' ? 'Start' : 'Restart'}
         </button>
         <span style={{ fontSize: 12.5, color: status === 'won' ? T.green : status === 'over' ? '#ff8a8a' : T.muted }}>
@@ -421,7 +453,7 @@ function AppGame({ cfg, onAnswer }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 420 }}>
       <div style={{ display: 'flex', gap: 8 }}>
         <input value={input} placeholder="New task…" onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} style={{ flex: 1, background: T.panel2, border: `1px solid ${T.line2}`, color: T.ink, borderRadius: 8, padding: '8px 10px', font: "500 14px 'Instrument Sans'" }} />
-        <button onClick={add} style={{ padding: '8px 14px', borderRadius: 8, cursor: 'pointer', background: 'rgba(242,199,121,.16)', border: `1px solid ${T.gold}`, color: T.gold, font: "600 13px 'Space Grotesk'" }}>Add</button>
+        <button onClick={add} style={{ padding: '8px 14px', borderRadius: 8, cursor: 'pointer', background: '#163648', border: '1px solid #35617a', color: '#dff4ff', font: "600 13px 'Space Grotesk'" }}>Add</button>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ flex: 1, height: 7, borderRadius: 5, background: T.panel2, overflow: 'hidden' }}>
@@ -1885,25 +1917,40 @@ export default function MissionGame({ mission, onComplete }) {
   const solved = result?.correct;
 
   return (
-    <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: T.radius, padding: 20 }}>
-      <h3 style={{ font: "600 12px 'Space Grotesk'", letterSpacing: '.1em', textTransform: 'uppercase', color: T.muted, margin: '0 0 6px' }}>Interactive Challenge</h3>
-      <p style={{ color: T.text, fontSize: 15, margin: '0 0 16px', lineHeight: 1.5 }}>{cfg.prompt}</p>
+    <div className="tvkit">
+      <TVKitStyles />
+      {/* .tv-lab — the Techverse 6.4 "local lab" chrome: head bar + padded body. */}
+      <div style={{ border: '1px solid #2c4656', background: '#0a151e', borderRadius: 14, overflow: 'hidden' }}>
+        <div style={{ padding: '10px 14px', borderBottom: '1px solid #2c4656', background: '#132734', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <b style={{ font: "700 13px 'Space Grotesk'", color: T.ink }}>{mission.format || 'Local Lab'}</b>
+          <span style={{ display: 'inline-flex', alignItems: 'center', color: '#90a8b8', font: "600 11px 'JetBrains Mono'", letterSpacing: '.08em' }}>
+            <span style={{ height: 8, width: 8, borderRadius: '50%', background: '#69d6af', marginRight: 7, display: 'inline-block' }} />
+            LOCAL LAB
+          </span>
+        </div>
+        <div style={{ padding: 16, minHeight: 315 }}>
+          <p style={{ color: '#edf6fc', font: "700 15px/1.5 'Space Grotesk'", margin: '0 0 15px' }}>{cfg.prompt}</p>
+          {!solved && <Engine cfg={cfg} onAnswer={setAnswer} />}
+        </div>
+      </div>
 
-      {!solved && <Engine cfg={cfg} onAnswer={setAnswer} />}
-
+      {/* .tv-feedback */}
       {result && (
-        <p style={{ color: result.correct ? T.green : '#ff9a9a', fontSize: 14, marginTop: 14, fontWeight: 600 }}>
+        <div style={{ borderRadius: 10, border: `1px solid ${result.correct ? '#2e6b55' : '#5f3340'}`, background: '#142735', padding: '11px 13px', margin: '12px 0', fontSize: 13, lineHeight: 1.55, fontWeight: 600, color: result.correct ? T.green : '#ff9a9a' }}>
           {result.correct ? `✓ Solved! +${result.xpAwarded} XP${result.newBadges?.length ? ` · Badge: ${result.newBadges.join(', ')}` : ''}` : (result.feedback || 'Not quite — try again.')}
           {result.total ? ` (${result.passed}/${result.total})` : ''}
-        </p>
+        </div>
       )}
 
+      {/* .tv-actions */}
       {!solved && (
-        <button onClick={play} disabled={busy || answer == null} style={{
-          marginTop: 16, padding: '11px 24px', borderRadius: 12, background: T.gold, border: 'none',
-          color: '#071116', cursor: 'pointer', font: "700 14px 'Space Grotesk'", opacity: busy || answer == null ? .5 : 1,
-        }}>{busy ? 'Checking…' : result ? 'Try again' : 'Check my answer'}</button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
+          <button onClick={play} disabled={busy || answer == null} style={{
+            padding: '11px 22px', borderRadius: 9, background: '#163648', border: '1px solid #35617a',
+            color: '#dff4ff', cursor: 'pointer', font: "750 14px 'Space Grotesk'", minHeight: 40, opacity: busy || answer == null ? .5 : 1,
+          }}>{busy ? 'Checking…' : result ? 'Try again' : 'Check my answer'}</button>
+        </div>
       )}
-    </section>
+    </div>
   );
 }

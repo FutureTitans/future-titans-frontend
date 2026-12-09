@@ -35,6 +35,16 @@ function Chip({ tone, children }) {
   );
 }
 
+// A glass metric tile for the mission hero — matches the prototype's .tv-hero-metric.
+function HeroMetric({ label, value }) {
+  return (
+    <div style={{ background: 'rgba(255,255,255,.065)', border: '1px solid rgba(255,255,255,.09)', backdropFilter: 'blur(16px)', borderRadius: 18, padding: '14px 14px 13px', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.04)' }}>
+      <small style={{ display: 'block', color: '#9db7c5', fontSize: 11, marginBottom: 4, fontFamily: "'Space Grotesk', sans-serif" }}>{label}</small>
+      <b style={{ display: 'block', fontSize: 'clamp(17px,2.4vw,24px)', letterSpacing: '-.04em', color: '#f9fcff', fontFamily: "'Space Grotesk', sans-serif" }}>{value}</b>
+    </div>
+  );
+}
+
 // A labelled block of the Techverse 6.4 brief (materials / instructions / variants).
 function BriefBlock({ label, children }) {
   return (
