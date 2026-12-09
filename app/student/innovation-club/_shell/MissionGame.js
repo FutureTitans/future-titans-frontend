@@ -2,9 +2,20 @@
 
 // Interactive mission games (Techverse). Server grades via /play — these just
 // collect the student's answer and render feedback. Engines: sequence, choice, categorize.
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Component } from 'react';
 import { studentIC } from '@/lib/api';
 import { T as BASE_T } from './IC5Shell';
+
+// Guards a single engine's render: a mission flagged interactiveType:'game' may
+// carry an incomplete interactiveConfig (missing engine key or data arrays). Any
+// such engine throw is caught here and shown as a message, instead of white-
+// screening the whole mission page.
+class EngineBoundary extends Component {
+  constructor(props) { super(props); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { /* contained — engine config was malformed */ }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
 
 // Techverse 6.4 "liquid glass" interior: shadow just the surface tokens the engine
 // components paint with (panels + border) so all 27 engines pick up the prototype's
@@ -19,7 +30,8 @@ const T = {
 };
 
 function SequenceGame({ cfg, onAnswer }) {
-  const [order, setOrder] = useState(cfg.items.map((i) => i.id));
+  const items = cfg.items || [];
+  const [order, setOrder] = useState(items.map((i) => i.id));
   const move = (idx, dir) => {
     const j = idx + dir;
     if (j < 0 || j >= order.length) return;
@@ -28,7 +40,7 @@ function SequenceGame({ cfg, onAnswer }) {
     setOrder(next);
     onAnswer(next);
   };
-  const label = (id) => cfg.items.find((i) => i.id === id)?.text;
+  const label = (id) => items.find((i) => i.id === id)?.text;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {order.map((id, i) => (
@@ -55,7 +67,7 @@ function ChoiceGame({ cfg, onAnswer }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {cfg.multi && <p style={{ color: T.muted2, fontSize: 12, margin: 0 }}>Select all that apply.</p>}
-      {cfg.options.map((opt, i) => (
+      {(cfg.options || []).map((opt, i) => (
         <button key={i} onClick={() => pick(i)} style={{
           textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer',
           background: on(i) ? 'rgba(242,199,121,.14)' : T.panel, border: `1px solid ${on(i) ? T.gold : T.line2}`,
@@ -1525,15 +1537,26 @@ export default function MissionGame({ mission, onComplete }) {
     : cfg.engine === 'triage' ? TriageGame
     : cfg.engine === 'categorize' ? CategorizeGame
     : cfg.engine === 'quiz' ? QuizGame
-    : ChoiceGame;
+    : cfg.engine === 'choice' ? ChoiceGame
+    : null;
   const solved = result?.correct;
+
+  const fallback = (
+    <p className="tv-feedback bad" style={{ margin: 0 }}>
+      This interactive challenge isn&apos;t available right now. Please refresh — if it keeps happening, let us know and we&apos;ll sort it out.
+    </p>
+  );
 
   return (
     <section className="tvx tv-lab">
       <h3 className="tv-sec-label">Interactive challenge</h3>
-      <p className="tv-lab-prompt">{cfg.prompt}</p>
+      {cfg.prompt && <p className="tv-lab-prompt">{cfg.prompt}</p>}
 
-      {!solved && <Engine cfg={cfg} onAnswer={setAnswer} />}
+      {!solved && (Engine ? (
+        <EngineBoundary fallback={fallback}>
+          <Engine cfg={cfg} onAnswer={setAnswer} />
+        </EngineBoundary>
+      ) : fallback)}
 
       {result && (
         <p className={`tv-feedback ${result.correct ? 'good' : 'bad'}`}>
@@ -1542,7 +1565,7 @@ export default function MissionGame({ mission, onComplete }) {
         </p>
       )}
 
-      {!solved && (
+      {!solved && Engine && (
         <button className="tv-action primary" onClick={play} disabled={busy || answer == null}>
           {busy ? 'Checking…' : result ? 'Try again' : 'Check my answer'}
         </button>
