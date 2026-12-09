@@ -2,7 +2,7 @@
 
 // Interactive mission games (Techverse). Server grades via /play — these just
 // collect the student's answer and render feedback. Engines: sequence, choice, categorize.
-import { useState, useEffect, Component } from 'react';
+import { useState, useEffect, useRef, Component } from 'react';
 import { studentIC } from '@/lib/api';
 import { T as BASE_T } from './IC5Shell';
 
@@ -1493,6 +1493,178 @@ const arrowBtn = {
   color: T.ink, cursor: 'pointer', font: '600 14px sans-serif', flex: 'none',
 };
 
+// Gravity Breaker (Techverse wk2, engine 'gravity'): a physics platformer. The student
+// tunes movement speed / jump power / gravity, then plays across 3 premade levels with
+// wider gaps + higher exits. Default physics can't clear level 1 — they must change the
+// rules (Reframe & Run). Completion = reach the exit on every level; reported to /play,
+// which grants XP when `cleared` covers all levels (no server-side physics validation).
+const GRAVITY_W = 640, GRAVITY_H = 320, GP = 22; // logical canvas + player size
+const GRAVITY_LEVELS = [
+  { start: { x: 18, y: 250, w: 172 }, exit: { x: 326, y: 250, w: 296 } }, // gap ~136, flat
+  { start: { x: 18, y: 256, w: 150 }, exit: { x: 384, y: 224, w: 238 } }, // gap ~216, +32 rise
+  { start: { x: 18, y: 272, w: 128 }, exit: { x: 452, y: 198, w: 188 } }, // gap ~306, +74 rise
+];
+const GRAVITY_DEFAULTS = { speed: 4, jump: 7, gravity: 0.8 };
+const GRAVITY_RANGES = { speed: [2, 8, 1], jump: [6, 16, 1], gravity: [0.3, 1.0, 0.1] };
+
+function GravityGame({ cfg, onAnswer }) {
+  const LEVELS = Array.isArray(cfg.levels) && cfg.levels.length ? cfg.levels : GRAVITY_LEVELS;
+  const total = LEVELS.length;
+  const [params, setParams] = useState({ ...GRAVITY_DEFAULTS, ...(cfg.defaults || {}) });
+  const [levelIdx, setLevelIdx] = useState(0);
+  const [cleared, setCleared] = useState(() => LEVELS.map(() => false));
+  const [msg, setMsg] = useState('Default physics can’t clear the gap. Adjust a slider, then play.');
+  const canvasRef = useRef(null);
+  const paramsRef = useRef(params);
+  const levelRef = useRef(0);
+  const clearedRef = useRef(LEVELS.map(() => false));
+  const playerRef = useRef(null);
+  const keysRef = useRef({ left: false, right: false, jump: false, face: 1 });
+
+  const resetPlayer = () => {
+    const lv = LEVELS[levelRef.current];
+    playerRef.current = { x: lv.start.x + 20, y: lv.start.y - GP, vx: 0, vy: 0, onGround: true, plat: 'start', done: false };
+  };
+
+  // Mount once: input listeners + the render/physics loop. Reads everything from refs.
+  useEffect(() => {
+    resetPlayer();
+    const down = (e) => {
+      const k = e.key.toLowerCase();
+      if (['arrowleft', 'a'].includes(k)) { keysRef.current.left = true; keysRef.current.face = -1; }
+      else if (['arrowright', 'd'].includes(k)) { keysRef.current.right = true; keysRef.current.face = 1; }
+      else if (['arrowup', 'w', ' '].includes(k)) keysRef.current.jump = true;
+      else return;
+      e.preventDefault();
+    };
+    const up = (e) => {
+      const k = e.key.toLowerCase();
+      if (['arrowleft', 'a'].includes(k)) keysRef.current.left = false;
+      else if (['arrowright', 'd'].includes(k)) keysRef.current.right = false;
+      else if (['arrowup', 'w', ' '].includes(k)) keysRef.current.jump = false;
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+
+    let raf;
+    const loop = () => {
+      const lv = LEVELS[levelRef.current];
+      const p = playerRef.current;
+      const pr = paramsRef.current;
+      const k = keysRef.current;
+      if (p && lv && !p.done) {
+        const dir = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+        p.vx = dir * pr.speed;
+        if (k.jump && p.onGround) { p.vy = -pr.jump; p.onGround = false; }
+        p.vy = Math.min(16, p.vy + pr.gravity);
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = 0;
+        if (p.x > GRAVITY_W - GP) p.x = GRAVITY_W - GP;
+        // Land on a platform top (only while descending).
+        p.onGround = false;
+        for (const [name, plat] of [['start', lv.start], ['exit', lv.exit]]) {
+          const withinX = p.x + GP > plat.x && p.x < plat.x + plat.w;
+          if (withinX && p.vy >= 0 && p.y + GP >= plat.y && p.y + GP <= plat.y + 24) {
+            p.y = plat.y - GP; p.vy = 0; p.onGround = true; p.plat = name;
+          }
+        }
+        if (p.y > GRAVITY_H + 60) { resetPlayer(); setMsg('Fell into the gap — tune jump power or gravity and try again.'); }
+        if (p.onGround && p.plat === 'exit' && !p.done) {
+          p.done = true;
+          const idx = levelRef.current;
+          const next = [...clearedRef.current]; next[idx] = true;
+          clearedRef.current = next; setCleared(next);
+          if (next.every(Boolean)) {
+            onAnswer({ cleared: next, levels: total, settings: { ...pr } });
+            setMsg('All levels cleared! Hit “Check my answer” to finish.');
+          } else {
+            setMsg(`Level ${idx + 1} cleared!`);
+            setTimeout(() => { levelRef.current = idx + 1; setLevelIdx(idx + 1); resetPlayer(); }, 700);
+          }
+        }
+      }
+      // ---- render ----
+      const cv = canvasRef.current;
+      if (cv) {
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, GRAVITY_W, GRAVITY_H);
+        ctx.fillStyle = '#07141a'; ctx.fillRect(0, 0, GRAVITY_W, GRAVITY_H);
+        const plat = (r, isExit) => {
+          ctx.fillStyle = isExit ? 'rgba(242,199,121,.22)' : 'rgba(186,221,229,.16)';
+          ctx.fillRect(r.x, r.y, r.w, 14);
+          ctx.fillStyle = isExit ? '#f2c779' : 'rgba(186,221,229,.5)';
+          ctx.fillRect(r.x, r.y, r.w, 3);
+        };
+        plat(lv.start, false); plat(lv.exit, true);
+        // exit flag
+        ctx.fillStyle = '#18c58a';
+        ctx.fillRect(lv.exit.x + lv.exit.w - 26, lv.exit.y - 30, 3, 30);
+        ctx.beginPath(); ctx.moveTo(lv.exit.x + lv.exit.w - 23, lv.exit.y - 30);
+        ctx.lineTo(lv.exit.x + lv.exit.w - 6, lv.exit.y - 24);
+        ctx.lineTo(lv.exit.x + lv.exit.w - 23, lv.exit.y - 18); ctx.closePath(); ctx.fill();
+        // predicted jump arc (guidance) while grounded
+        if (p && p.onGround && !p.done) {
+          let sx = p.x + GP / 2, sy = p.y + GP / 2, svx = pr.speed * (k.face || 1), svy = -pr.jump;
+          ctx.fillStyle = 'rgba(242,199,121,.35)';
+          for (let i = 0; i < 26; i++) { svy = Math.min(16, svy + pr.gravity); sx += svx; sy += svy; if (i % 2 === 0) { ctx.beginPath(); ctx.arc(sx, sy, 1.6, 0, 7); ctx.fill(); } }
+        }
+        // player
+        if (p) { ctx.fillStyle = p.done ? '#18c58a' : '#f2c779'; ctx.fillRect(p.x, p.y, GP, GP); }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => { paramsRef.current = params; }, [params]);
+
+  const touch = (key, v) => () => { if (key === 'jump') keysRef.current.jump = v; else { keysRef.current[key] = v; keysRef.current.face = key === 'left' ? -1 : 1; } };
+  const restart = () => { resetPlayer(); playerRef.current.done = false; setMsg('Level restarted.'); };
+  const toDefaults = () => setParams({ ...GRAVITY_DEFAULTS, ...(cfg.defaults || {}) });
+  const slider = (key, label) => {
+    const [min, max, step] = GRAVITY_RANGES[key];
+    return (
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 1 150px' }}>
+        <span style={{ font: "600 11px 'Space Grotesk'", letterSpacing: '.06em', textTransform: 'uppercase', color: T.muted2 }}>{label}: <b style={{ color: T.gold }}>{params[key]}</b></span>
+        <input type="range" min={min} max={max} step={step} value={params[key]}
+          onChange={(e) => setParams((s) => ({ ...s, [key]: Number(e.target.value) }))}
+          style={{ accentColor: '#f2c779', width: '100%' }} />
+      </label>
+    );
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <span style={{ font: "700 13px 'Space Grotesk'", color: T.ink }}>Level {levelIdx + 1} / {total}</span>
+        {cleared.map((c, i) => (
+          <span key={i} style={{ width: 20, height: 20, borderRadius: 6, display: 'grid', placeItems: 'center', font: '700 11px monospace',
+            background: c ? '#18c58a' : T.panel2, color: c ? '#071116' : T.muted2, border: `1px solid ${c ? '#18c58a' : T.line2}` }}>{c ? '✓' : i + 1}</span>
+        ))}
+      </div>
+      <canvas ref={canvasRef} width={GRAVITY_W} height={GRAVITY_H}
+        style={{ width: '100%', maxWidth: GRAVITY_W, aspectRatio: `${GRAVITY_W}/${GRAVITY_H}`, borderRadius: 12, border: `1px solid ${T.line2}`, background: '#07141a', touchAction: 'none' }} />
+      <p style={{ margin: 0, fontSize: 13, color: T.muted }}>{msg}</p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button onPointerDown={touch('left', true)} onPointerUp={touch('left', false)} onPointerLeave={touch('left', false)} style={arrowBtn}>◀</button>
+        <button onPointerDown={touch('right', true)} onPointerUp={touch('right', false)} onPointerLeave={touch('right', false)} style={arrowBtn}>▶</button>
+        <button onPointerDown={touch('jump', true)} onPointerUp={touch('jump', false)} onPointerLeave={touch('jump', false)}
+          style={{ ...arrowBtn, width: 'auto', padding: '0 16px', background: 'rgba(242,199,121,.14)', borderColor: T.gold, color: T.gold }}>Jump</button>
+        <button onClick={restart} style={{ ...arrowBtn, width: 'auto', padding: '0 12px', fontSize: 12 }}>Restart level</button>
+      </div>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end', background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 12, padding: '12px 14px' }}>
+        {slider('speed', 'Move speed')}
+        {slider('jump', 'Jump power')}
+        {slider('gravity', 'Gravity')}
+        <button onClick={toDefaults} style={{ ...arrowBtn, width: 'auto', padding: '0 12px', fontSize: 12, height: 32 }}>Reset defaults</button>
+      </div>
+      <p style={{ margin: 0, fontSize: 12, color: T.muted2 }}>Keys: ← → or A/D to move, Space/↑ to jump. On touch, use the buttons. Change one variable at a time and watch the dotted arc.</p>
+    </div>
+  );
+}
+
 export default function MissionGame({ mission, onComplete }) {
   const cfg = mission.interactiveConfig || {};
   const [answer, setAnswer] = useState(null);
@@ -1512,6 +1684,7 @@ export default function MissionGame({ mission, onComplete }) {
 
   const Engine =
     cfg.engine === 'sequence' ? SequenceGame
+    : cfg.engine === 'gravity' ? GravityGame
     : cfg.engine === 'assemble' ? AssembleGame
     : cfg.engine === 'logic' ? LogicGame
     : cfg.engine === 'network' ? NetworkGame
