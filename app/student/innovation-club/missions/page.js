@@ -1,89 +1,74 @@
 'use client';
 
+// Missions overview — "Choose your next move." One current mission per joined club.
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { studentIC } from '@/lib/api';
-import { getUser } from '@/lib/auth';
+import { T } from '../_shell/IC5Shell';
 
-const UNI_ACCENT = { BUILD: '#C2410C', FUTURE: '#2D5BFF', CREATE: '#7449F5', THINK: '#0E7C78', LIFE: '#D23A2A', EXPLORE: '#8A4DDB' };
-
-export default function MissionsList() {
+export default function MissionsOverviewPage() {
   const router = useRouter();
-  const [missions, setMissions] = useState([]);
+  const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all');
 
   useEffect(() => {
-    if (!getUser()) { router.push('/login'); return; }
     (async () => {
-      try { setMissions(await studentIC.listMissions()); }
-      catch (e) { console.error(e); }
-      finally { setLoading(false); }
+      try {
+        const { clubs = [] } = await studentIC.listClubs();
+        const joined = clubs.filter((c) => c.joined);
+        const detailed = await Promise.all(
+          joined.map((c) =>
+            studentIC.listClubMissions(c.clubKey).then((d) => ({ club: c, current: d.current, unfinished: d.unfinished || [], nextUnlockAt: d.nextUnlockAt })).catch(() => null)
+          )
+        );
+        setRows(detailed.filter(Boolean));
+      } finally {
+        setLoading(false);
+      }
     })();
-  }, [router]);
+  }, []);
 
-  const list = missions.filter((m) => {
-    if (filter === 'submitted') return !!m.mySubmission;
-    if (filter === 'open') return !m.mySubmission;
-    return true;
-  });
+  if (loading) return <p style={{ color: T.muted }}>Loading your missions…</p>;
 
   return (
-    <>
-      <div style={{ marginBottom: 24 }}>
-        <div style={{ font: "600 14px/1 'Instrument Sans', sans-serif", color: '#8A6414', marginBottom: 12 }}>Missions</div>
-        <h1 style={{ font: "700 clamp(32px,4vw,46px)/1.02 'Space Grotesk', sans-serif", letterSpacing: '-.04em', margin: 0, color: '#0C1512' }}>Turn what you learn into something real.</h1>
-        <p style={{ font: "400 16px/1.6 'Instrument Sans', sans-serif", color: '#3E4C45', margin: '10px 0 0', maxWidth: 560 }}>Every mission awards XP toward your next level. Do them fast, don&apos;t polish.</p>
-      </div>
+    <div>
+      <p style={{ font: "600 12px/1 'Space Grotesk', sans-serif", letterSpacing: '.22em', textTransform: 'uppercase', color: T.gold, margin: '0 0 8px' }}>Missions</p>
+      <h1 style={{ font: "700 clamp(26px,4vw,38px)/1.05 'Space Grotesk', sans-serif", color: T.ink, margin: '0 0 6px', letterSpacing: '-.02em' }}>Choose your next move.</h1>
+      <p style={{ color: T.muted, margin: '0 0 26px', fontSize: 15 }}>One fresh mission per club, every seven days.</p>
 
-      <div style={{ display: 'flex', gap: 6, marginBottom: 22 }}>
-        {['all', 'open', 'submitted'].map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            style={{
-              border: 'none', borderRadius: 999, padding: '9px 16px',
-              font: "600 13.5px/1 'Instrument Sans', sans-serif", cursor: 'pointer',
-              background: filter === f ? '#0C3B2E' : '#fff',
-              color: filter === f ? '#fff' : '#0C1512',
-              boxShadow: filter === f ? 'none' : '0 0 0 1px #E7EAE8 inset',
-            }}
-          >{f[0].toUpperCase() + f.slice(1)}</button>
-        ))}
-      </div>
-
-      {loading ? <div style={{ padding: 60, textAlign: 'center', color: '#56635C' }}>Loading…</div> :
-        list.length === 0 ? (
-          <div style={{ border: '1.5px dashed #DCD3C0', borderRadius: 20, padding: 32, background: '#FDFBF6', textAlign: 'center', color: '#3E4C45' }}>No missions to show.</div>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,290px),1fr))', gap: 14 }}>
-            {list.map((m) => {
-              const submitted = !!m.mySubmission;
-              const accent = UNI_ACCENT[m.roomId?.universe] || '#8A6414';
-              return (
-                <Link key={m._id} href={`/student/innovation-club/missions/${m._id}`} style={{
-                  textAlign: 'left', border: '1px solid #E7EAE8', borderRadius: 20,
-                  padding: 20, background: '#fff', display: 'block', textDecoration: 'none',
-                }}>
-                  <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                    <span style={{ font: "600 12px/1 'Instrument Sans', sans-serif", color: accent }}>{m.roomId?.name}</span>
-                    <span style={{ font: "700 13px/1 'JetBrains Mono', monospace", color: '#6E5416', background: '#FCF3DF', borderRadius: 8, padding: '6px 8px' }}>+{m.xpAward} XP</span>
-                  </span>
-                  <span style={{ display: 'block', font: "700 18px/1.25 'Space Grotesk', sans-serif", color: '#0C1512', marginBottom: 8 }}>{m.title}</span>
-                  <span style={{ display: 'block', font: "400 14.5px/1.5 'Instrument Sans', sans-serif", color: '#26322C', marginBottom: 14 }}>{m.description}</span>
-                  <span style={{ display: 'flex', gap: 10, alignItems: 'center', font: "500 13px/1 'JetBrains Mono', monospace", color: '#3E4C45' }}>
-                    <span>{m.difficulty}</span>
-                    {m.deadline && <span>· due {new Date(m.deadline).toLocaleDateString()}</span>}
-                    <span style={{ marginLeft: 'auto', font: "600 13px 'Instrument Sans', sans-serif", color: submitted ? '#0C3B2E' : '#8A6414' }}>
-                      {submitted ? '✓ Submitted' : 'Start →'}
-                    </span>
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-    </>
+      {rows.length === 0 ? (
+        <div style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: T.radius, padding: 32, textAlign: 'center' }}>
+          <p style={{ color: T.muted, margin: '0 0 16px' }}>You haven’t joined a club yet.</p>
+          <a href="/student/innovation-club/rooms" style={{ padding: '11px 22px', borderRadius: 12, background: T.gold, color: '#071116', font: "700 14px 'Space Grotesk', sans-serif" }}>Explore the three clubs</a>
+        </div>
+      ) : (
+        <div style={{ display: 'grid', gap: 16 }}>
+          {rows.map(({ club, current }) => (
+            <article key={club.clubKey} style={{
+              background: `linear-gradient(150deg, ${club.accent}1e, ${T.card})`, border: `1px solid ${club.accent}44`,
+              borderRadius: T.radius, padding: 20, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', justifyContent: 'space-between',
+            }}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <span style={{ font: "600 11px 'Space Grotesk', sans-serif", letterSpacing: '.16em', textTransform: 'uppercase', color: club.accent }}>{club.name}</span>
+                {current ? (
+                  <>
+                    <h2 style={{ font: "700 20px 'Space Grotesk', sans-serif", color: T.ink, margin: '6px 0 4px' }}>Week {current.weekNumber} · {current.title}</h2>
+                    <p style={{ color: T.muted, fontSize: 13.5, margin: 0 }}>{current.format} · {current.statusLine}</p>
+                  </>
+                ) : (
+                  <p style={{ color: T.muted, margin: '8px 0 0' }}>All caught up — next mission loading.</p>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 10, flex: 'none' }}>
+                <a href={`/student/innovation-club/clubs/${club.clubKey}`} style={{ padding: '10px 16px', borderRadius: 12, background: T.panel2, border: `1px solid ${T.line2}`, color: T.ink, font: "600 13px 'Space Grotesk', sans-serif" }}>Full track</a>
+                {current && current.status !== 'locked' && (
+                  <button onClick={() => router.push(`/student/innovation-club/missions/${current._id}`)} style={{ padding: '10px 18px', borderRadius: 12, background: club.accent, border: 'none', color: '#071116', cursor: 'pointer', font: "700 13px 'Space Grotesk', sans-serif" }}>{current.statusCta}</button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

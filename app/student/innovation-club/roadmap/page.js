@@ -25,7 +25,7 @@ export default function RoadmapPage() {
       {clubs.length === 0 ? (
         <div style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: T.radius, padding: 32, textAlign: 'center' }}>
           <p style={{ color: T.muted, margin: '0 0 14px' }}>Join a club to start your roadmap.</p>
-          <a href="/student/innovation-club/v5/rooms" style={{ padding: '10px 20px', borderRadius: 11, background: T.gold, color: '#071116', font: "700 13.5px 'Space Grotesk'" }}>Explore clubs</a>
+          <a href="/student/innovation-club/rooms" style={{ padding: '10px 20px', borderRadius: 11, background: T.gold, color: '#071116', font: "700 13.5px 'Space Grotesk'" }}>Explore clubs</a>
         </div>
       ) : clubs.map((club) => (
         <section key={club.clubKey} style={{ marginBottom: 34 }}>
@@ -69,7 +69,7 @@ export default function RoadmapPage() {
                 const done = w.status === 'complete';
                 const locked = w.status === 'locked';
                 return (
-                  <button key={w.week} disabled={locked} onClick={() => w.missionId && router.push(`/student/innovation-club/v5/missions/${w.missionId}`)} title={w.title || `Week ${w.week}`}
+                  <button key={w.week} disabled={locked} onClick={() => w.missionId && router.push(`/student/innovation-club/missions/${w.missionId}`)} title={w.title || `Week ${w.week}`}
                     style={{
                       width: 34, height: 34, borderRadius: 9, cursor: locked ? 'default' : 'pointer',
                       border: `1px solid ${done ? club.accent : T.line2}`, background: done ? club.accent : T.panel,

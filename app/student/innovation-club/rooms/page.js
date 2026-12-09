@@ -1,168 +1,97 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+// Rooms — "Three worlds. Endless possibilities." Join/activate a club.
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { studentIC } from '@/lib/api';
-import { getUser } from '@/lib/auth';
-
-const UNI_ACCENT = { BUILD: '#C2410C', FUTURE: '#2D5BFF', CREATE: '#7449F5', THINK: '#0E7C78', LIFE: '#D23A2A', EXPLORE: '#8A4DDB' };
-const UNI_SOFT   = { BUILD: '#FDF1E4', FUTURE: '#E9EEFF', CREATE: '#F0EAFE', THINK: '#E4F1F0', LIFE: '#FBE9E7', EXPLORE: '#EFE7F8' };
-const UNI_BLURB  = {
-  BUILD: 'Founders, side hustles and everything in between.',
-  FUTURE: 'AI, robotics, space and future tech.',
-  CREATE: 'Content, design, music and style.',
-  THINK: 'Creativity, problem solving and self-mastery.',
-  LIFE: 'The real stuff — failure, comebacks, discipline.',
-  EXPLORE: 'The unexpected. The unconventional.',
-};
+import { T } from '../_shell/IC5Shell';
 
 export default function RoomsPage() {
   const router = useRouter();
-  const [data, setData] = useState(null);
-  const [journey, setJourney] = useState(null);
+  const [clubs, setClubs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
 
-  useEffect(() => {
-    if (!getUser()) { router.push('/login'); return; }
-    (async () => {
-      try {
-        const [d, j] = await Promise.all([studentIC.listRooms(), studentIC.getJourney()]);
-        setData(d); setJourney(j);
-      } catch (e) { console.error(e); }
-      finally { setLoading(false); }
-    })();
-  }, [router]);
+  const load = () =>
+    studentIC.listClubs().then((d) => setClubs(d.clubs || [])).catch(() => {}).finally(() => setLoading(false));
 
-  const joined = useMemo(() => new Set((journey?.joinedRoomIds || []).map(String)), [journey]);
-  const grouped = useMemo(() => {
-    const map = {};
-    (data?.rooms || []).forEach((r) => {
-      (map[r.universe] = map[r.universe] || []).push(r);
-    });
-    return map;
-  }, [data]);
+  useEffect(() => { load(); }, []);
 
-  const toggleJoin = async (r) => {
-    setBusy(r._id);
+  const activate = async (clubKey) => {
+    setBusy(clubKey);
     try {
-      if (joined.has(r._id.toString())) await studentIC.leaveRoom(r.slug);
-      else await studentIC.joinRoom(r.slug);
-      setJourney(await studentIC.getJourney());
-    } catch (e) { alert('Could not update room.'); }
-    finally { setBusy(null); }
+      await studentIC.activateClub(clubKey);
+      router.push(`/student/innovation-club/clubs/${clubKey}`);
+    } catch {
+      setBusy(null);
+    }
   };
 
-  const openRoom = useCallback((slug) => {
-    router.push(`/student/innovation-club/rooms/${slug}`);
-  }, [router]);
-
-  if (loading) return <div style={{ padding: 60, textAlign: 'center', color: '#56635C' }}>Loading rooms…</div>;
-
   return (
-    <>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap', marginBottom: 24 }}>
-        <div>
-          <div style={{ font: "600 14px/1 'Instrument Sans', sans-serif", color: '#8A6414', marginBottom: 12 }}>
-            Pick your space · {(data?.universes || []).length} universes · {(data?.rooms || []).length} rooms
-          </div>
-          <h1 style={{ font: "700 clamp(32px,4vw,46px)/1.02 'Space Grotesk', sans-serif", letterSpacing: '-.04em', margin: 0, color: '#0C1512' }}>
-            Build. Future. Create. Think. Life. Explore.
-          </h1>
-          <p style={{ font: "400 16px/1.6 'Instrument Sans', sans-serif", color: '#3E4C45', margin: '10px 0 0', maxWidth: 560 }}>
-            Start where you feel at home. Then explore what you haven&apos;t tried yet.
-          </p>
-        </div>
-      </div>
+    <div>
+      <p style={{ font: "600 12px/1 'Space Grotesk', sans-serif", letterSpacing: '.22em', textTransform: 'uppercase', color: T.gold, margin: '0 0 8px' }}>Rooms</p>
+      <h1 style={{ font: "700 clamp(26px,4vw,38px)/1.05 'Space Grotesk', sans-serif", color: T.ink, margin: '0 0 6px', letterSpacing: '-.02em' }}>Three worlds. Endless possibilities.</h1>
+      <p style={{ color: T.muted, margin: '0 0 26px', fontSize: 15 }}>Start with one. Explore them all. Each club unlocks a new mission every seven days.</p>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 30 }}>
-        {(data?.universes || []).map((u) => {
-          const rooms = grouped[u.key] || [];
-          if (rooms.length === 0) return null;
-          return (
-            <section key={u.key}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
+      {loading ? (
+        <p style={{ color: T.muted }}>Loading clubs…</p>
+      ) : (
+        <div style={{ display: 'grid', gap: 20, gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
+          {clubs.map((c) => (
+            <article key={c.clubKey} style={{
+              background: T.card, border: `1px solid ${T.line}`, borderRadius: T.radius, overflow: 'hidden',
+              display: 'flex', flexDirection: 'column', animation: 'ic5rise .3s ease both',
+            }}>
+              <div style={{ position: 'relative', height: 160, background: `linear-gradient(160deg, ${c.accent}33, #060e13)` }}>
+                {c.artwork && (
+                  <img src={`/ic5/${c.artwork}`} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: .9 }} />
+                )}
+                <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to top, ${T.card}, transparent 60%)` }} />
                 <span style={{
-                  font: "700 14px/1 'Space Grotesk', sans-serif", letterSpacing: '.05em', color: '#fff',
-                  borderRadius: 11, padding: '9px 13px', background: UNI_ACCENT[u.key],
-                }}>{u.emoji} {u.name}</span>
-                <span style={{ font: "400 15px/1.4 'Instrument Sans', sans-serif", color: '#3E4C45' }}>
-                  {UNI_BLURB[u.key]}
-                </span>
+                  position: 'absolute', top: 12, left: 12, padding: '5px 11px', borderRadius: 999,
+                  background: 'rgba(7,17,22,.7)', border: `1px solid ${c.accent}`, color: c.accent,
+                  font: "600 11px/1 'Space Grotesk', sans-serif", letterSpacing: '.14em', textTransform: 'uppercase',
+                }}>{c.iconEmoji} {c.tagline}</span>
+                {c.joined && (
+                  <span style={{
+                    position: 'absolute', top: 12, right: 12, padding: '5px 10px', borderRadius: 999,
+                    background: 'rgba(24,197,138,.16)', border: `1px solid ${T.green}`, color: T.green,
+                    font: "600 11px/1 'Space Grotesk', sans-serif",
+                  }}>Joined · Wk {c.currentWeek}</span>
+                )}
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,280px),1fr))', gap: 14 }}>
-                {rooms.map((r) => {
-                  const isJoined = joined.has(r._id.toString());
-                  const accent = UNI_ACCENT[r.universe] || '#0C3B2E';
-                  const soft = UNI_SOFT[r.universe] || '#F4F7F5';
-                  return (
-                    <div key={r._id} style={{
-                      background: '#fff', border: '1px solid #E7EAE8', borderRadius: 22,
-                      padding: 20, display: 'flex', flexDirection: 'column', gap: 13,
-                    }}>
-                      <button
-                        onClick={() => openRoom(r.slug)}
-                        style={{
-                          display: 'flex', alignItems: 'center', gap: 14, background: 'none',
-                          border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', width: '100%',
-                        }}
-                      >
-                        <span style={{
-                          width: 54, height: 54, borderRadius: 18, display: 'grid', placeItems: 'center',
-                          fontSize: 27, flex: 'none', background: soft,
-                        }}>{r.iconEmoji || u.emoji}</span>
-                        <span style={{ minWidth: 0 }}>
-                          <span style={{ display: 'block', font: "700 19px/1.15 'Space Grotesk', sans-serif", letterSpacing: '-.015em', color: '#0C1512' }}>{r.name}</span>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: 6, font: "500 13px/1.2 'Instrument Sans', sans-serif", color: '#3E4C45', marginTop: 6 }}>
-                            <span style={{ width: 6, height: 6, borderRadius: 6, background: accent }} />
-                            {r.memberCount || 0} members
-                          </span>
-                        </span>
-                      </button>
-                      <div style={{ font: "400 15px/1.5 'Instrument Sans', sans-serif", color: '#26322C', flex: 1 }}>
-                        {r.promise || 'A community for building, thinking and sharing.'}
-                      </div>
-                      {r.tags?.length > 0 && (
-                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                          {r.tags.slice(0, 4).map((t) => (
-                            <span key={t} style={{
-                              font: "500 13px/1 'Instrument Sans', sans-serif", color: '#26322C',
-                              background: '#F1F4F2', borderRadius: 8, padding: '6px 9px',
-                            }}>#{t}</span>
-                          ))}
-                        </div>
-                      )}
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <button
-                          onClick={() => toggleJoin(r)}
-                          disabled={busy === r._id}
-                          style={{
-                            flex: 1, borderRadius: 13, padding: 12,
-                            font: "600 14px/1 'Instrument Sans', sans-serif",
-                            cursor: 'pointer',
-                            border: isJoined ? `1.5px solid ${accent}` : '1.5px solid #0C3B2E',
-                            background: isJoined ? soft : '#0C3B2E',
-                            color: isJoined ? accent : '#fff',
-                          }}
-                        >{isJoined ? 'Joined ✓' : 'Join Room'}</button>
-                        <button
-                          onClick={() => openRoom(r.slug)}
-                          style={{
-                            border: '1px solid #E7EAE8', background: '#fff', color: '#0C1512',
-                            borderRadius: 13, padding: '12px 16px',
-                            font: "600 14px/1 'Instrument Sans', sans-serif", cursor: 'pointer',
-                          }}
-                        >Enter</button>
-                      </div>
+
+              <div style={{ padding: '16px 18px 18px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                <h2 style={{ font: "700 20px 'Space Grotesk', sans-serif", color: T.ink, margin: '0 0 6px' }}>{c.name}</h2>
+                <p style={{ color: T.muted, fontSize: 13.5, margin: '0 0 14px', flex: 1, lineHeight: 1.5 }}>{c.promise}</p>
+
+                {c.joined ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', font: "500 12.5px 'Instrument Sans', sans-serif", color: T.muted }}>
+                      <span>{c.missionsCompleted}/52 missions</span>
+                      <span style={{ color: T.gold }}>{c.xp} XP{c.title ? ` · ${c.title}` : ''}</span>
                     </div>
-                  );
-                })}
+                    <div style={{ height: 6, borderRadius: 6, background: T.panel2, overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${(c.missionsCompleted / 52) * 100}%`, background: c.accent, borderRadius: 6 }} />
+                    </div>
+                    <a href={`/student/innovation-club/clubs/${c.clubKey}`} style={{
+                      marginTop: 4, textAlign: 'center', padding: '11px 0', borderRadius: 12,
+                      background: T.panel2, border: `1px solid ${T.line2}`, color: T.ink,
+                      font: "600 14px 'Space Grotesk', sans-serif",
+                    }}>Enter Room</a>
+                  </div>
+                ) : (
+                  <button onClick={() => activate(c.clubKey)} disabled={busy === c.clubKey} style={{
+                    padding: '12px 0', borderRadius: 12, border: 'none', cursor: 'pointer',
+                    background: c.accent, color: '#071116', font: "700 14px 'Space Grotesk', sans-serif",
+                    opacity: busy === c.clubKey ? .6 : 1,
+                  }}>{busy === c.clubKey ? 'Joining…' : c.cta}</button>
+                )}
               </div>
-            </section>
-          );
-        })}
-      </div>
-    </>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,130 +1,251 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+// Mission detail + play/submit — Techverse 6.4 mission screen (circuit cover,
+// glass brief, chips) wired to the live IC5 backend. Interactive-game weeks play
+// in MissionGame (server-graded); written/creative weeks use the submission flow.
+// The answer key (brief.criteria / interactiveConfig.solution) is never sent here.
+import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { upload } from '@vercel/blob/client';
 import { studentIC } from '@/lib/api';
-import { getUser } from '@/lib/auth';
+import { T } from '../../_shell/IC5Shell';
+import MissionGame from '../../_shell/MissionGame';
+import { TechverseStyles, STAGE_NAME, DIFF_LABEL, coverSrc, pad2, fmtDate } from '../../_shell/techverse';
 
-export default function MissionDetail() {
-  const router = useRouter();
-  const { id } = useParams();
-  const [mission, setMission] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [content, setContent] = useState('');
-  const [url, setUrl] = useState('');
-  const [file, setFile] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const fileRef = useRef(null);
+const BADGE = {
+  available: { fg: T.gold, label: 'Available' },
+  in_progress: { fg: T.blue, label: 'In progress' },
+  under_review: { fg: T.purple, label: 'Under review' },
+  needs_revision: { fg: '#ff9a9a', label: 'Needs revision' },
+  complete: { fg: T.green, label: 'Complete' },
+  locked: { fg: T.muted2, label: 'Locked' },
+};
 
-  const load = async () => {
-    try {
-      const m = await studentIC.getMission(id);
-      setMission(m);
-      if (m.mySubmission) { setContent(m.mySubmission.content || ''); setUrl(m.mySubmission.url || ''); }
-    } catch (e) { setError(e?.error || 'Mission not found'); }
-    finally { setLoading(false); }
-  };
+function Chip({ tone, children }) {
+  return <span className="tv-chip" style={{ color: tone }}>{children}</span>;
+}
+function BriefBlock({ label, children }) {
+  return <div className="tv-brief-block"><h4>{label}</h4><p>{children}</p></div>;
+}
 
-  useEffect(() => {
-    if (!getUser()) { router.push('/login'); return; }
-    load();
-  }, [id, router]);
+function ShareBox({ submission, onShared }) {
+  const [open, setOpen] = useState(false);
+  const [caption, setCaption] = useState('');
+  const [state, setState] = useState(submission?.sharedToCommunity ? 'shared' : 'idle');
+  const [err, setErr] = useState(null);
 
+  if (state === 'shared') {
+    return <p style={{ color: T.purple, fontSize: 13.5, marginTop: 14, paddingTop: 14, borderTop: `1px solid ${T.green2}` }}>Shared to the community — pending moderator approval. Sharing never affects your score.</p>;
+  }
   const submit = async () => {
-    if (mission.submissionType === 'text' && !content.trim()) return alert('Add your response.');
-    if (mission.submissionType === 'link' && !url.trim()) return alert('Add a link.');
-    if (mission.submissionType === 'file' && !file && !mission.mySubmission?.fileUrl) return alert('Attach a file.');
-    setBusy(true);
     try {
-      let fileUrl = mission.mySubmission?.fileUrl || '';
-      if (file) {
-        const r = await upload(`ic-mission-submission-${Date.now()}-${file.name}`, file, { access: 'public', handleUploadUrl: '/api/upload' });
-        fileUrl = r.url;
-      }
-      await studentIC.submitMission(id, { content, url, fileUrl });
-      await load();
-      alert(`Submitted! +${mission.xpAward} XP awarded.`);
-    } catch (e) { alert(e?.error || 'Could not submit.'); }
-    finally { setBusy(false); }
+      await studentIC.shareMissionToCommunity({ submissionId: submission._id, caption });
+      setState('shared'); onShared?.();
+    } catch (e) { setErr(e?.response?.data?.error || 'Could not share.'); }
+  };
+  return (
+    <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${T.green2}` }}>
+      {!open ? (
+        <button className="tv-btn ghost" onClick={() => setOpen(true)}>Share to Community</button>
+      ) : (
+        <div>
+          <p style={{ color: T.muted, fontSize: 13, margin: '0 0 8px' }}>A safe result card is generated from your submission — no answer keys. Add a caption:</p>
+          <input className="tv-input" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Say something about your result…" />
+          {err && <p style={{ color: '#ff9a9a', fontSize: 13, marginTop: 8 }}>{err}</p>}
+          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+            <button className="tv-btn primary" onClick={submit}>Share</button>
+            <button className="tv-btn ghost" onClick={() => setOpen(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function MissionDetailPage() {
+  const { id } = useParams();
+  const router = useRouter();
+  const [m, setM] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [content, setContent] = useState('');
+  const [caption, setCaption] = useState('');
+  const [fileUrl, setFileUrl] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = () =>
+    studentIC.getMission5(id).then((d) => {
+      setM(d);
+      setContent(d.mySubmission?.content || '');
+      setCaption(d.mySubmission?.caption || '');
+      setFileUrl(d.mySubmission?.fileUrl || '');
+      setFileName(d.mySubmission?.fileUrl ? decodeURIComponent(d.mySubmission.fileUrl.split('/').pop()) : '');
+    }).catch(() => {}).finally(() => setLoading(false));
+
+  const onPickFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 50 * 1024 * 1024) { setMsg({ ok: false, text: 'File is larger than 50MB.' }); return; }
+    setUploading(true); setMsg(null);
+    try {
+      const blob = await upload(`ic5/${Date.now()}-${file.name}`, file, { access: 'public', handleUploadUrl: '/api/upload' });
+      setFileUrl(blob.url); setFileName(file.name);
+    } catch { setMsg({ ok: false, text: 'Upload failed. Please try again.' }); }
+    finally { setUploading(false); }
   };
 
-  if (loading) return <div style={{ padding: 60, textAlign: 'center', color: '#56635C' }}>Loading mission…</div>;
-  if (error) return <div style={{ padding: 60, textAlign: 'center', color: '#C83A30' }}>{error}</div>;
+  useEffect(() => { load(); }, [id]);
 
-  const submitted = !!mission.mySubmission;
+  if (loading) return <p style={{ color: T.muted }}>Loading mission…</p>;
+  if (!m) return <p style={{ color: T.muted }}>Mission not found.</p>;
 
-  return (
-    <>
-      <Link href="/student/innovation-club/missions" style={{ background: 'none', border: 'none', font: "600 14px 'Instrument Sans', sans-serif", color: '#3E4C45', padding: '0 0 16px', display: 'inline-block', textDecoration: 'none' }}>← All missions</Link>
+  const st = BADGE[m.status] || BADGE.locked;
+  const editable = ['available', 'in_progress', 'needs_revision'].includes(m.status);
+  const done = m.status === 'complete';
+  const reviewing = m.status === 'under_review';
+  const isTech = m.clubKey === 'techverse';
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,360px)', gap: 18, alignItems: 'start' }}>
-        <div style={{ background: '#fff', border: '1px solid #E7EAE8', borderRadius: 22, padding: 26, minWidth: 0 }}>
-          {mission.coverImage && (
-            <div style={{ margin: '-26px -26px 22px', height: 200, overflow: 'hidden', borderRadius: '22px 22px 0 0' }}>
-              <img src={mission.coverImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            </div>
-          )}
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
-            <span style={{ font: "700 12px/1 'Space Grotesk', sans-serif", color: '#fff', background: '#0C3B2E', borderRadius: 8, padding: '5px 8px', letterSpacing: '.04em' }}>{mission.roomId?.name}</span>
-            <span style={{ font: "500 12px/1 'JetBrains Mono', monospace", color: '#56635C', textTransform: 'uppercase' }}>{mission.difficulty}</span>
-            <span style={{ font: "700 13px/1 'JetBrains Mono', monospace", color: '#6E5416', background: '#FCF3DF', borderRadius: 8, padding: '5px 8px' }}>+{mission.xpAward} XP</span>
-            {mission.deadline && <span style={{ font: "500 12px 'JetBrains Mono', monospace", color: '#3E4C45' }}>due {new Date(mission.deadline).toLocaleDateString()}</span>}
-          </div>
-          <h1 style={{ font: "700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk', sans-serif", letterSpacing: '-.02em', color: '#0C1512', margin: '0 0 14px' }}>{mission.title}</h1>
-          {mission.description && <p style={{ font: "400 16px/1.6 'Instrument Sans', sans-serif", color: '#26322C', margin: '0 0 20px' }}>{mission.description}</p>}
+  const save = async (submit) => {
+    setBusy(true); setMsg(null);
+    try {
+      const fn = submit ? studentIC.submitMission5 : studentIC.saveDraft5;
+      const res = await fn(id, { content, caption, fileUrl });
+      if (submit) {
+        setMsg({ ok: true, text: res.status === 'complete' ? `That's a power move — +${res.xpAwarded} XP!` : 'Submitted for review. XP lands once a reviewer approves it.' });
+      } else {
+        setMsg({ ok: true, text: 'Draft saved privately.' });
+      }
+      await load();
+    } catch (e) {
+      setMsg({ ok: false, text: e?.response?.data?.error || 'Something went wrong.' });
+    } finally { setBusy(false); }
+  };
 
-          {mission.steps?.length > 0 && (
-            <div style={{ marginTop: 8 }}>
-              <div style={{ font: "500 11px/1 'JetBrains Mono', monospace", color: '#56635C', textTransform: 'uppercase', marginBottom: 10 }}>Steps</div>
-              <ol style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 0, margin: 0, listStyle: 'none' }}>
-                {mission.steps.map((s, i) => (
-                  <li key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                    <span style={{ width: 26, height: 26, borderRadius: 999, background: '#0C3B2E', color: '#C9A55C', display: 'grid', placeItems: 'center', font: "700 13px 'JetBrains Mono', monospace", flex: 'none' }}>{i + 1}</span>
-                    <div>
-                      <div style={{ font: "600 15px/1.35 'Instrument Sans', sans-serif", color: '#0C1512' }}>{s.title}</div>
-                      {s.hint && <div style={{ font: "400 13.5px/1.5 'Instrument Sans', sans-serif", color: '#56635C' }}>{s.hint}</div>}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-        </div>
-
-        <div style={{ background: '#fff', border: '1px solid #E7EAE8', borderRadius: 22, padding: 20, minWidth: 0, position: 'sticky', top: 20 }}>
-          <div style={{ font: "500 11px/1 'JetBrains Mono', monospace", color: '#56635C', textTransform: 'uppercase', marginBottom: 12 }}>Your submission</div>
-          {submitted && (
-            <div style={{ background: '#EAF3EE', border: '1px solid #C7DED2', borderRadius: 12, padding: 10, font: "500 13px/1.4 'Instrument Sans', sans-serif", color: '#0C3B2E', marginBottom: 12 }}>
-              ✓ Submitted on {new Date(mission.mySubmission.submittedAt).toLocaleDateString()}. You can update it.
-            </div>
-          )}
-
-          {(mission.submissionType === 'text' || mission.submissionType === 'video') && (
-            <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder={mission.submissionType === 'text' ? 'Write your response…' : 'Describe your submission…'} rows={5} style={{ width: '100%', border: '1px solid #E7EAE8', borderRadius: 12, padding: 10, font: "400 14px 'Instrument Sans', sans-serif", background: '#FAFBFA', resize: 'vertical' }} />
-          )}
-          {(mission.submissionType === 'link' || mission.submissionType === 'video') && (
-            <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={mission.submissionType === 'video' ? 'Video URL (optional if uploading)' : 'Link to your work'} style={{ width: '100%', border: '1px solid #E7EAE8', borderRadius: 12, padding: 10, font: "400 14px 'Instrument Sans', sans-serif", background: '#FAFBFA', marginTop: 10 }} />
-          )}
-          {(mission.submissionType === 'file' || mission.submissionType === 'video') && (
-            <div style={{ marginTop: 10 }}>
-              <div style={{ font: "500 12px/1 'JetBrains Mono', monospace", color: '#56635C', textTransform: 'uppercase', marginBottom: 6 }}>
-                {mission.submissionType === 'file' ? 'File' : 'Or upload'}
-              </div>
-              <input ref={fileRef} type="file" accept={mission.submissionType === 'video' ? 'video/*' : undefined} onChange={(e) => setFile(e.target.files?.[0] || null)} style={{ font: "400 13px 'Instrument Sans', sans-serif" }} />
-              {mission.mySubmission?.fileUrl && !file && <a href={mission.mySubmission.fileUrl} target="_blank" rel="noreferrer" style={{ display: 'block', font: "600 12px 'Instrument Sans', sans-serif", color: '#8A6414', marginTop: 6 }}>View existing file</a>}
-            </div>
-          )}
-
-          <button onClick={submit} disabled={busy} style={{
-            width: '100%', marginTop: 14, background: '#0C3B2E', color: '#fff', border: 'none',
-            borderRadius: 14, padding: '13px 16px',
-            font: "700 15px 'Instrument Sans', sans-serif", cursor: 'pointer', opacity: busy ? 0.6 : 1,
-          }}>{busy ? 'Submitting…' : submitted ? 'Update submission' : 'Submit mission'}</button>
+  if (m.status === 'locked') {
+    return (
+      <div className="tvx">
+        <TechverseStyles />
+        <div style={{ textAlign: 'center', padding: '60px 0' }}>
+          <div style={{ fontSize: 34, marginBottom: 10 }}>🔒</div>
+          <h1 style={{ font: "700 24px 'Space Grotesk', sans-serif", color: T.ink }}>Something new is loading</h1>
+          <p style={{ color: T.muted, marginTop: 8 }}>Week {m.weekNumber} unlocks {fmtDate(m.unlockAt)}.</p>
+          <button className="tv-btn ghost" style={{ marginTop: 18 }} onClick={() => router.back()}>Back</button>
         </div>
       </div>
-    </>
+    );
+  }
+
+  return (
+    <div className="tvx">
+      <TechverseStyles />
+      <div className="tv-detail">
+        <button className="tv-back" onClick={() => router.back()}>← Back to missions</button>
+
+        {/* Cover banner */}
+        <div className="tv-cover" style={!isTech ? { background: 'radial-gradient(ellipse at 75% 10%,#16465f,#0d2331 55%,#07131d)' } : undefined}>
+          {isTech && <img src={coverSrc(m.weekNumber)} alt="" aria-hidden />}
+          <span className="tv-status-pill" style={{ color: st.fg, border: `1px solid ${st.fg}` }}>{st.label}</span>
+          <div className="tv-cover-cap">
+            <div className="tv-label">Week {pad2(m.weekNumber)} · {m.format}</div>
+            <h1>{m.title}</h1>
+          </div>
+        </div>
+
+        {/* Chips */}
+        {(m.missionStage || m.difficulty || m.durationLabel || m.skills?.length > 0) && (
+          <div className="tv-chips">
+            {m.missionStage && STAGE_NAME[m.missionStage] && <Chip tone={T.blue}>{STAGE_NAME[m.missionStage]}</Chip>}
+            {m.difficulty && <Chip tone={T.gold}>{DIFF_LABEL[m.difficulty] || m.difficulty}</Chip>}
+            {m.durationLabel && <Chip tone={T.muted2}>{m.durationLabel}</Chip>}
+            {(m.skills || []).map((s) => <Chip key={s} tone={T.green}>{s}</Chip>)}
+          </div>
+        )}
+
+        {/* Challenge */}
+        <section className="tv-section">
+          <h3 className="tv-sec-label">Your challenge</h3>
+          <p>{m.challenge}</p>
+          {m.shareableResult && (
+            <p style={{ color: T.muted, fontSize: 13, marginTop: 14, paddingTop: 14, borderTop: `1px solid ${T.line}` }}>
+              <b style={{ color: T.muted2 }}>Result:</b> {m.shareableResult} · worth up to {m.xpAward} XP
+            </p>
+          )}
+        </section>
+
+        {/* Brief (student-safe; criteria/answer key withheld by the backend) */}
+        {(m.brief?.materials || m.brief?.instructions || m.brief?.hint || m.brief?.variants) && (
+          <section className="tv-section">
+            <h3 className="tv-sec-label">Mission brief</h3>
+            {m.brief?.materials && <BriefBlock label="What you'll use">{m.brief.materials}</BriefBlock>}
+            {m.brief?.instructions && <BriefBlock label="How it works">{m.brief.instructions}</BriefBlock>}
+            {m.brief?.variants && <BriefBlock label="Ways to play">{m.brief.variants}</BriefBlock>}
+            {m.brief?.hint && (
+              <div className="tv-hint">
+                <span style={{ fontSize: 15 }}>💡</span>
+                <p>{m.brief.hint.replace(/^hint:\s*/i, '')}</p>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Work area */}
+        {done ? (
+          <section className="tv-section tv-done">
+            <h3>Mission complete ✓</h3>
+            <p style={{ margin: '8px 0 6px', whiteSpace: 'pre-wrap' }}>{m.mySubmission?.content}</p>
+            <p style={{ color: T.muted, fontSize: 13 }}>Earned {m.mySubmission?.xpAwarded} XP.</p>
+            <ShareBox submission={m.mySubmission} onShared={load} />
+          </section>
+        ) : m.interactiveType === 'game' ? (
+          <MissionGame mission={m} onComplete={load} />
+        ) : (
+          <section className="tv-section">
+            <h3 className="tv-sec-label">{reviewing ? 'Your submission (under review)' : 'Your work'}</h3>
+            {editable && m.reviewRequired && (
+              <p style={{ color: T.muted, fontSize: 13, lineHeight: 1.5, margin: '0 0 10px' }}>
+                This is a written challenge — a reviewer reads it for quality (up to 5 bonus XP on top of 5 for completing it). Follow the brief above for length and structure.
+              </p>
+            )}
+            {m.status === 'needs_revision' && <p style={{ color: '#ff9a9a', fontSize: 13, margin: '0 0 10px' }}>Every idea can evolve — update your work and resubmit.</p>}
+            <textarea className="tv-textarea" value={content} onChange={(e) => setContent(e.target.value)} disabled={!editable || busy}
+              placeholder="Describe or paste your work here…" rows={6} style={{ opacity: editable ? 1 : 0.7 }} />
+            <input className="tv-input" value={caption} onChange={(e) => setCaption(e.target.value)} disabled={!editable || busy}
+              placeholder="Optional caption / note" style={{ marginTop: 10, opacity: editable ? 1 : 0.7 }} />
+            {editable && (
+              <div style={{ marginTop: 12 }}>
+                {fileUrl ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(240,197,106,.10)', border: `1px solid ${T.gold}`, borderRadius: 12, padding: '10px 12px' }}>
+                    <span style={{ fontSize: 16 }}>📎</span>
+                    <a href={fileUrl} target="_blank" rel="noreferrer" style={{ flex: 1, color: T.ink, fontSize: 13, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fileName || 'Attached file'}</a>
+                    <button onClick={() => { setFileUrl(''); setFileName(''); }} style={{ background: 'none', border: 'none', color: T.muted, cursor: 'pointer', fontSize: 16 }}>✕</button>
+                  </div>
+                ) : (
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 16px', borderRadius: 12, background: T.panel2, border: `1px solid ${T.line2}`, color: T.ink, cursor: uploading ? 'default' : 'pointer', font: "600 13.5px 'Space Grotesk'" }}>
+                    {uploading ? 'Uploading…' : '📎 Attach a file'}
+                    <input type="file" accept="image/*,video/*,audio/*,application/pdf" disabled={uploading} onChange={onPickFile} style={{ display: 'none' }} />
+                  </label>
+                )}
+              </div>
+            )}
+            <p style={{ color: T.muted2, fontSize: 12, marginTop: 8 }}>
+              {m.submissionFormats?.length > 0 ? `Accepted: ${m.submissionFormats.join(', ')}` : 'Images, video, audio or PDF · up to 50MB'}
+            </p>
+            {msg && <p style={{ color: msg.ok ? T.green : '#ff9a9a', fontSize: 13.5, marginTop: 12 }}>{msg.text}</p>}
+            {editable && (
+              <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+                <button className="tv-btn ghost" onClick={() => save(false)} disabled={busy}>Save draft</button>
+                <button className="tv-btn primary" onClick={() => save(true)} disabled={busy || uploading || (!content.trim() && !fileUrl)}>
+                  {m.reviewRequired ? 'Submit for review' : 'Submit & complete'}
+                </button>
+              </div>
+            )}
+            {reviewing && <p style={{ color: T.purple, fontSize: 13.5, marginTop: 14 }}>Your creation is under review. You can’t edit it until a reviewer responds.</p>}
+          </section>
+        )}
+      </div>
+    </div>
   );
 }

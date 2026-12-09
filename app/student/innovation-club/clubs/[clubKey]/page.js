@@ -46,7 +46,7 @@ export default function ClubRoomPage() {
   const xp = club?.xp || 0;
   const week = club?.currentWeek || 1;
 
-  const go = (m) => m.status !== 'locked' && router.push(`/student/innovation-club/v5/missions/${m._id}`);
+  const go = (m) => m.status !== 'locked' && router.push(`/student/innovation-club/missions/${m._id}`);
 
   // Join gate (pre-activation).
   if (!joined) {

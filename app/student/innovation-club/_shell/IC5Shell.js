@@ -19,7 +19,7 @@ export const T = {
   radius: 22,
 };
 
-const BASE = '/student/innovation-club/v5';
+const BASE = '/student/innovation-club';
 const NAV = [
   { key: 'profile', href: `${BASE}`, label: 'Profile', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-4 4-6 8-6s8 2 8 6' },
   { key: 'rooms', href: `${BASE}/rooms`, label: 'Rooms', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
@@ -108,7 +108,7 @@ export default function IC5Shell({ children }) {
             padding: '0 clamp(14px,2.4vw,26px)', position: 'sticky', top: 0, zIndex: 30,
           }}>
             <span style={{ font: "700 16px 'Space Grotesk', sans-serif", color: T.ink, letterSpacing: '-.01em' }}>
-              Innovation Club <span style={{ color: T.gold }}>5.0</span>
+              Innovation <span style={{ color: T.gold }}>Club</span>
             </span>
             <div style={{ flex: 1 }} />
             <span style={{

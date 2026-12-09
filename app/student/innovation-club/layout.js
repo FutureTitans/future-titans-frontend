@@ -1,7 +1,7 @@
-import ICShell from './_shell/ICShell';
+'use client';
 
-export const metadata = { title: 'Innovation Club' };
+import IC5Shell from './_shell/IC5Shell';
 
 export default function InnovationClubLayout({ children }) {
-  return <ICShell>{children}</ICShell>;
+  return <IC5Shell>{children}</IC5Shell>;
 }

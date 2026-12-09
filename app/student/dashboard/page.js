@@ -971,7 +971,7 @@ export default function StudentDashboard() {
                   <p className="text-[11px] text-[#8A9A8E] flex items-center gap-1.5 mt-4 mb-4">
                     <CheckCircle className="w-3.5 h-3.5 text-[#2E7D46]" /> Included with full access
                   </p>
-                  <Link href="/student/innovation-club/v5" className="w-full py-3 bg-[#0E2A1B] text-[#E5C872] rounded-xl font-bold text-sm hover:bg-[#123420] transition-colors flex items-center justify-center gap-2">
+                  <Link href="/student/innovation-club" className="w-full py-3 bg-[#0E2A1B] text-[#E5C872] rounded-xl font-bold text-sm hover:bg-[#123420] transition-colors flex items-center justify-center gap-2">
                     Explore the Club <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
@@ -1220,7 +1220,7 @@ export default function StudentDashboard() {
                       Follow us
                     </a>
                     {canAccessClub && (
-                      <Link href="/student/innovation-club/v5" className="flex-1 sm:flex-none text-center px-6 py-2.5 rounded-full bg-[#0E2A1B] text-[#E5C872] text-sm font-semibold hover:bg-[#123420] transition-all">
+                      <Link href="/student/innovation-club" className="flex-1 sm:flex-none text-center px-6 py-2.5 rounded-full bg-[#0E2A1B] text-[#E5C872] text-sm font-semibold hover:bg-[#123420] transition-all">
                         See all posts
                       </Link>
                     )}

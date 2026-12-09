@@ -3,35 +3,25 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  Users, Trophy, GraduationCap, BookOpen, Settings,
   Sparkles, ArrowRight, AlertCircle, Clock, RefreshCw,
   Radio, Grid, Target, Video, ShieldAlert,
 } from 'lucide-react';
 import { adminICPanel } from '@/lib/api';
 
-// V7 sections (adminpanelinnovationclub microservice)
-const v7Links = [
-  { href: '/admin/innovation-club/rooms',       label: 'Rooms',       icon: Grid,       description: '14 rooms across 6 universes' },
-  { href: '/admin/innovation-club/events',      label: 'Events',      icon: Radio,      description: 'Create sessions, drive live status' },
-  { href: '/admin/innovation-club/missions',    label: 'Missions',    icon: Target,     description: 'Steps, XP, deadlines and gates' },
-  { href: '/admin/innovation-club/replays',     label: 'Replays',     icon: Video,      description: 'Published recordings by room' },
-  { href: '/admin/innovation-club/moderation',  label: 'Moderation',  icon: ShieldAlert,description: 'Reports, questions, confessions' },
-];
-
-// Innovation Club 5.0 (new 3-club build — adminpanelinnovationclub /v5 API)
-const ic5Links = [
+// Clubs & reviews (adminpanelinnovationclub)
+const clubLinks = [
   { href: '/admin/innovation-club/ic5-reviews',   label: 'Review Queue',   icon: Target,     description: 'Score creative & open-task submissions' },
   { href: '/admin/innovation-club/ic5-community',  label: 'Community',      icon: ShieldAlert,description: 'Moderate posts & mission shares' },
   { href: '/admin/innovation-club/ic5-missions',   label: 'Missions',       icon: Grid,       description: '156 missions across 3 clubs' },
 ];
 
-// Legacy sections (still routed to the monolith backend)
-const legacyLinks = [
-  { href: '/admin/innovation-club/experts',    label: 'Experts',            icon: Users,          description: 'Expert profiles and sessions (legacy)' },
-  { href: '/admin/innovation-club/hackathons', label: 'Hackathons',         icon: Trophy,         description: 'Hackathon events (legacy)' },
-  { href: '/admin/innovation-club/training',   label: "Teachers' Training", icon: GraduationCap,  description: 'Cohorts and modules (legacy)' },
-  { href: '/admin/innovation-club/resources',  label: 'Resource Library',   icon: BookOpen,       description: 'Learning resources (legacy)' },
-  { href: '/admin/innovation-club/settings',   label: 'Settings',           icon: Settings,       description: 'Global IC settings (legacy)' },
+// Sessions & content (adminpanelinnovationclub)
+const contentLinks = [
+  { href: '/admin/innovation-club/rooms',       label: 'Rooms',       icon: Grid,       description: 'Clubs and rooms' },
+  { href: '/admin/innovation-club/events',      label: 'Events',      icon: Radio,      description: 'Create sessions, drive live status' },
+  { href: '/admin/innovation-club/missions',    label: 'Missions',    icon: Target,     description: 'Steps, XP, deadlines and gates' },
+  { href: '/admin/innovation-club/replays',     label: 'Replays',     icon: Video,      description: 'Published recordings by room' },
+  { href: '/admin/innovation-club/moderation',  label: 'Moderation',  icon: ShieldAlert,description: 'Reports, questions, confessions' },
 ];
 
 export default function InnovationClubDashboard() {
@@ -95,7 +85,7 @@ export default function InnovationClubDashboard() {
     <div className="space-y-10">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Innovation Club — Command Center</h1>
-        <p className="text-gray-500 text-sm mt-1">V7 admin. Everything is real; empty states show until real data lands.</p>
+        <p className="text-gray-500 text-sm mt-1">Everything is real; empty states show until real data lands.</p>
       </div>
 
       {/* Stats */}
@@ -157,14 +147,13 @@ export default function InnovationClubDashboard() {
         </div>
       </div>
 
-      {/* Innovation Club 5.0 */}
+      {/* Clubs & reviews */}
       <div>
         <div className="flex items-center gap-2 mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">Innovation Club 5.0</h2>
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#B8952E] uppercase tracking-wide">New</span>
+          <h2 className="text-lg font-semibold text-gray-900">Clubs &amp; reviews</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {ic5Links.map((link) => {
+          {clubLinks.map((link) => {
             const Icon = link.icon;
             return (
               <Link
@@ -188,11 +177,11 @@ export default function InnovationClubDashboard() {
         </div>
       </div>
 
-      {/* V7 sections */}
+      {/* Sessions & content */}
       <div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">V7 sections</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Sessions &amp; content</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {v7Links.map((link) => {
+          {contentLinks.map((link) => {
             const Icon = link.icon;
             return (
               <Link
@@ -208,34 +197,6 @@ export default function InnovationClubDashboard() {
                     <h3 className="font-semibold text-gray-900">{link.label}</h3>
                   </div>
                   <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-[#D4AF37] transition" />
-                </div>
-                <p className="text-sm text-gray-500">{link.description}</p>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Legacy sections */}
-      <div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Legacy sections</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {legacyLinks.map((link) => {
-            const Icon = link.icon;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition group"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
-                      <Icon className="w-5 h-5 text-gray-500" />
-                    </div>
-                    <h3 className="font-semibold text-gray-900">{link.label}</h3>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-gray-500 transition" />
                 </div>
                 <p className="text-sm text-gray-500">{link.description}</p>
               </Link>
