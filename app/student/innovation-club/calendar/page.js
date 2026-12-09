@@ -21,7 +21,7 @@ export default function CalendarPage() {
 
   // Group by day.
   const groups = {};
-  for (const it of data.items) { const k = dayKey(it.date); (groups[k] ||= []).push(it); }
+  for (const it of (data.items || [])) { const k = dayKey(it.date); (groups[k] ||= []).push(it); }
   const days = Object.keys(groups).sort();
 
   return (

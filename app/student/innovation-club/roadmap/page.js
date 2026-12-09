@@ -38,11 +38,12 @@ export default function RoadmapPage() {
 
           {/* Region path */}
           <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
-            {club.regions.map((r) => {
-              const pct = Math.round((r.completed / r.total) * 100);
+            {(club.regions || []).map((r) => {
+              const pct = r.total ? Math.round((r.completed / r.total) * 100) : 0;
               // `r.weeks` is the expanded list of { week, title, status, missionId }.
-              const wStart = r.weeks[0]?.week;
-              const wEnd = r.weeks[r.weeks.length - 1]?.week;
+              const weeks = r.weeks || [];
+              const wStart = weeks[0]?.week;
+              const wEnd = weeks[weeks.length - 1]?.week;
               const active = club.currentWeek >= wStart && club.currentWeek <= wEnd;
               return (
                 <div key={r.key} style={{
@@ -63,9 +64,9 @@ export default function RoadmapPage() {
           </div>
 
           {/* Expandable week list for the active region */}
-          {club.regions.filter((r) => club.currentWeek >= (r.weeks[0]?.week ?? 0) && club.currentWeek <= (r.weeks[r.weeks.length - 1]?.week ?? 0)).map((r) => (
+          {(club.regions || []).filter((r) => club.currentWeek >= ((r.weeks || [])[0]?.week ?? 0) && club.currentWeek <= ((r.weeks || [])[(r.weeks || []).length - 1]?.week ?? 0)).map((r) => (
             <div key={`wk-${r.key}`} style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {r.weeks.map((w) => {
+              {(r.weeks || []).map((w) => {
                 const done = w.status === 'complete';
                 const locked = w.status === 'locked';
                 return (

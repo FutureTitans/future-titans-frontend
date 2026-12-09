@@ -39,12 +39,13 @@ export default function BadgesPage() {
   useEffect(() => { studentIC.getBadges5().then(setData).catch(() => {}); }, []);
   if (!data) return <p style={{ color: T.muted }}>Loading your vault…</p>;
 
-  const accentFor = (k) => data.clubs.find((c) => c.clubKey === k)?.accent || T.gold;
+  const accentFor = (k) => (data.clubs || []).find((c) => c.clubKey === k)?.accent || T.gold;
+  const groups = data.groups || {};
   const sections = [
-    { key: 'special', name: 'Special & Milestone', accent: T.gold, items: data.groups.special },
-    { key: 'techverse', name: 'Techverse', accent: accentFor('techverse'), items: data.groups.techverse },
-    { key: 'social-impact', name: 'Social Impact Club', accent: accentFor('social-impact'), items: data.groups['social-impact'] },
-    { key: 'creator-studio', name: 'Creator Studio', accent: accentFor('creator-studio'), items: data.groups['creator-studio'] },
+    { key: 'special', name: 'Special & Milestone', accent: T.gold, items: groups.special },
+    { key: 'techverse', name: 'Techverse', accent: accentFor('techverse'), items: groups.techverse },
+    { key: 'social-impact', name: 'Social Impact Club', accent: accentFor('social-impact'), items: groups['social-impact'] },
+    { key: 'creator-studio', name: 'Creator Studio', accent: accentFor('creator-studio'), items: groups['creator-studio'] },
   ];
 
   return (
