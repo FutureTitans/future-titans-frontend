@@ -107,7 +107,6 @@ export function initDashboard(root) {
   const marquee = $('#marquee');
   const jpDraw = $('.jp-draw');
   const journeyMap = $('.journey-map');
-  const spyLinks = $$('.rail-link');
   const dockLinks = $$('.dock a[href^="#"]');
   const spyTargets = ['top', 'quests', 'journey', 'club', 'zunnova', 'game'].map((id) => $('#' + id) || document.getElementById(id));
 
@@ -151,7 +150,10 @@ export function initDashboard(root) {
     }
     let cur = 0;
     spyTargets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
-    spyLinks.forEach((l, i) => l.classList.toggle('active', i === cur));
+    // The side rail now links out to real pages (Dashboard/Learn/Titan Journey/Club/Zunnova),
+    // so it behaves like page navigation: keep "Dashboard" (the current page) statically
+    // active instead of moving the highlight by scroll position. Only the footer dock below
+    // still uses the scroll-spy for its in-page anchors.
     const id = spyTargets[cur]?.id;
     dockLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
     ticking = false;

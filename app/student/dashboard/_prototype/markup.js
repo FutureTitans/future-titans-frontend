@@ -107,11 +107,11 @@ export function dashboardMarkup(d = {}) {
 <!-- SIDE RAIL -->
 <aside class="rail glass" aria-label="Main navigation">
   <nav>
-    <a href="#top" class="rail-link active" data-spy="top"><svg><use href="#i-home"/></svg><span>Dashboard</span></a>
-    <a href="#quests" class="rail-link" data-spy="quests"><svg><use href="#i-book"/></svg><span>Learn</span></a>
-    <a href="#journey" class="rail-link" data-spy="journey"><svg><use href="#i-flag"/></svg><span>Titan Journey</span></a>
-    <a href="#club" class="rail-link" data-spy="club"><svg><use href="#i-users"/></svg><span>Innovation Club</span></a>
-    <a href="#zunnova" class="rail-link" data-spy="zunnova"><svg><use href="#i-sparkle"/></svg><span>Zunnova AI</span></a>
+    <a href="${R.dashboard}" class="rail-link active" data-spy="top"><svg><use href="#i-home"/></svg><span>Dashboard</span></a>
+    <a href="${R.modules}" class="rail-link" data-spy="quests"><svg><use href="#i-book"/></svg><span>Learn</span></a>
+    <a href="${R.profile}" class="rail-link" data-spy="journey"><svg><use href="#i-flag"/></svg><span>Titan Journey</span></a>
+    <a href="${R.club}" class="rail-link" data-spy="club"><svg><use href="#i-users"/></svg><span>Innovation Club</span></a>
+    <a href="${R.modules}" class="rail-link" data-spy="zunnova"><svg><use href="#i-sparkle"/></svg><span>Zunnova AI</span></a>
     <a href="#game" class="rail-link" data-spy="game"><svg><use href="#i-trophy"/></svg><span>Catch Zunnova</span></a>
   </nav>
   <a href="${R.submission}" class="rail-cta"><svg><use href="#i-bulb"/></svg><span>Build an Idea</span></a>
