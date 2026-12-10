@@ -4,7 +4,7 @@
 // Palette harvested from the IC 5.0 Ultra Gaming UI mockup.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { studentIC } from '@/lib/api';
 import { getUser } from '@/lib/auth';
 
@@ -40,14 +40,20 @@ const activeKey = (p) => {
 
 export default function IC5Shell({ children }) {
   const pathname = usePathname();
+  const router = useRouter();
   const active = activeKey(pathname);
   const [user, setUser] = useState(null);
   const [journey, setJourney] = useState(null);
 
   useEffect(() => {
     setUser(getUser());
-    studentIC.getJourney().then(setJourney).catch(() => {});
-  }, [pathname]);
+    studentIC.getJourney().then(setJourney).catch((e) => {
+      // The Innovation Club is an Extended-tier (Titan Core / Titan+) feature. If the API
+      // gates us out (403 with requiredTier), send the student to the plans page to upgrade
+      // instead of leaving them on a broken/empty Club shell.
+      if (e?.requiredTier) router.replace('/student/plans');
+    });
+  }, [pathname, router]);
 
   const xp = journey?.xp || 0;
   const level = journey?.level || 1;
