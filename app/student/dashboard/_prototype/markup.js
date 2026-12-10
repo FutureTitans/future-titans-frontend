@@ -10,6 +10,7 @@ const ROUTES = {
   portfolio: '/student/portfolio',
   profile: '/student/profile',
   dashboard: '/student/dashboard',
+  plans: '/student/plans',
 };
 
 export function dashboardMarkup(d = {}) {
@@ -18,6 +19,7 @@ export function dashboardMarkup(d = {}) {
     modsDone = 0, modsTotal = 3, modPct = 0, badgesEarned = 0, badgesTotal = 6,
     words = 2000, wordsPct = 100, streak = 0, streakGoalPct = 0, streakGoal = 3,
     timeH = 0, activity = [], leaderboard = [], userRank = null, userSsi = 0,
+    isPaid = true, canExtended = true,
   } = d;
   const R = ROUTES;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -194,6 +196,21 @@ export function dashboardMarkup(d = {}) {
       </div>
     </div>
   </section>
+${isPaid ? '' : `
+  <!-- UNLOCK FULL ACCESS (shown only when the account is not paid) -->
+  <section class="section" style="padding-top:0">
+    <div class="glass-dark reveal" data-spot style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 28px;padding:clamp(22px,3vw,34px);position:relative;overflow:hidden;border:1px solid rgba(201,168,76,.28)">
+      <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(circle at 88% 120%,rgba(201,168,76,.16),transparent 55%);pointer-events:none"></div>
+      <div style="position:relative;display:flex;align-items:flex-start;gap:16px;max-width:640px">
+        <span style="flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:rgba(201,168,76,.16);color:#E5C872"><svg style="width:22px;height:22px"><use href="#i-lock"/></svg></span>
+        <div>
+          <h3 style="font-family:'Oxanium',sans-serif;color:#E5C872;font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.01em;margin:0 0 6px">Unlock Full Access</h3>
+          <p style="color:#9FB5A6;font-size:14.5px;line-height:1.6;margin:0">All modules, unlimited Zunnova AI, the Innovation Club and IIT mentorship — everything below is waiting for you.</p>
+        </div>
+      </div>
+      <a href="${R.plans}" class="btn btn-gold magnetic" style="position:relative;flex:none"><svg><use href="#i-bolt"/></svg>Choose your plan</a>
+    </div>
+  </section>`}
 
   <!-- MARQUEE -->
   <div class="marquee" aria-hidden="true">
@@ -236,20 +253,38 @@ export function dashboardMarkup(d = {}) {
         <div class="quest-foot"><span class="reward"><svg><use href="#i-lock"/></svg>Locked</span><span class="go"><svg><use href="#i-lock"/></svg></span></div>
         <div class="lock-veil"><div><svg><use href="#i-lock"/></svg><span>Finish 1 module</span></div></div>
       </div>`}
+      ${canExtended ? `
       <a href="${R.club}" class="quest glass tilt reveal" data-spot style="--d:3">
         <div class="quest-top"><span class="hex-num">03</span><span class="quest-tag">Mentors &amp; community</span></div>
         <div class="quest-ico"><svg><use href="#i-users"/></svg></div>
         <h3>Explore the Club</h3>
         <p>Mentorship, incubation and the wider Youngpreneurs community.</p>
         <div class="quest-foot"><span class="reward"><svg><use href="#i-star"/></svg>Meet mentors</span><span class="go"><svg><use href="#i-arrow"/></svg></span></div>
-      </a>
+      </a>` : `
+      <div class="quest glass tilt reveal locked" data-spot style="--d:3" data-toast="The Innovation Club is included with Titan Core &amp; Titan+">
+        <div class="quest-top"><span class="hex-num">03</span><span class="quest-tag">Titan Core &amp; Titan+</span></div>
+        <div class="quest-ico"><svg><use href="#i-users"/></svg></div>
+        <h3>Explore the Club</h3>
+        <p>Mentorship, incubation and the wider Youngpreneurs community.</p>
+        <div class="quest-foot"><span class="reward"><svg><use href="#i-lock"/></svg>Locked</span><span class="go"><svg><use href="#i-lock"/></svg></span></div>
+        <div class="lock-veil"><div><svg><use href="#i-lock"/></svg><span>Full access only</span></div></div>
+      </div>`}
+      ${canExtended ? `
       <a href="${R.portfolio}" class="quest glass tilt reveal" data-spot style="--d:4">
         <div class="quest-top"><span class="hex-num">04</span><span class="quest-tag">Your digital portfolio</span></div>
         <div class="quest-ico"><svg><use href="#i-portfolio"/></svg></div>
         <h3>Build your portfolio</h3>
         <p>Your missions, SSI and achievements — as one shareable page.</p>
         <div class="quest-foot"><span class="reward"><svg><use href="#i-sparkle"/></svg>Shareable</span><span class="go"><svg><use href="#i-arrow"/></svg></span></div>
-      </a>
+      </a>` : `
+      <div class="quest glass tilt reveal locked" data-spot style="--d:4" data-toast="Your shareable portfolio unlocks with Titan Core &amp; Titan+">
+        <div class="quest-top"><span class="hex-num">04</span><span class="quest-tag">Titan Core &amp; Titan+</span></div>
+        <div class="quest-ico"><svg><use href="#i-portfolio"/></svg></div>
+        <h3>Build your portfolio</h3>
+        <p>Your missions, SSI and achievements — as one shareable page.</p>
+        <div class="quest-foot"><span class="reward"><svg><use href="#i-lock"/></svg>Locked</span><span class="go"><svg><use href="#i-lock"/></svg></span></div>
+        <div class="lock-veil"><div><svg><use href="#i-lock"/></svg><span>Full access only</span></div></div>
+      </div>`}
     </div>
   </section>
 
@@ -390,8 +425,10 @@ export function dashboardMarkup(d = {}) {
         <div class="feature reveal" data-spot style="--d:4"><span>08</span><b>Grow your journey</b><p>Track what you explore, build and achieve as you grow.</p></div>
       </div>
       <div class="club-cta reveal">
-        <span>Included with full access</span>
-        <a href="${R.club}" class="btn btn-gold magnetic">Explore the Club<svg><use href="#i-arrow"/></svg></a>
+        <span>${canExtended ? 'Included with your plan' : 'Included with Titan Core &amp; Titan+'}</span>
+        ${canExtended
+          ? `<a href="${R.club}" class="btn btn-gold magnetic">Explore the Club<svg><use href="#i-arrow"/></svg></a>`
+          : `<a href="${R.plans}" class="btn btn-gold magnetic">Unlock the Club<svg><use href="#i-arrow"/></svg></a>`}
       </div>
     </div>
   </section>

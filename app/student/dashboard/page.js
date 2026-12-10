@@ -8,8 +8,9 @@
 // (components/shared/Navbar.js) because the prototype ships its own top bar.
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { modules as modulesApi, auth, aiChat, submission } from '@/lib/api';
+import { modules as modulesApi, auth, aiChat, submission, payment } from '@/lib/api';
 import { isStudent, getUser } from '@/lib/auth';
+import { hasInnovationClub } from '@/lib/tiers';
 import { dashboardMarkup } from './_prototype/markup';
 import { initDashboard } from './_prototype/behavior';
 import './_prototype/dashboard.scoped.css';
@@ -34,13 +35,14 @@ export default function StudentDashboard() {
     let alive = true;
     (async () => {
       const user = getUser();
-      const [mods, profile, ssi, wordBal, sub, lb] = await Promise.all([
+      const [mods, profile, ssi, wordBal, sub, lb, payStatus] = await Promise.all([
         modulesApi.getAll().catch(() => []),
         auth.getProfile().catch(() => null),
         aiChat.getSSI().catch(() => null),
         aiChat.getWordBalance().catch(() => null),
         submission.get().catch(() => null),
         modulesApi.getLeaderboard(5).catch(() => null),
+        payment.getPaymentStatus().catch(() => null),
       ]);
       if (!alive) return;
 
@@ -113,6 +115,18 @@ export default function StudentDashboard() {
       const badges = [modsDone >= 1, streak >= 3, !!sub, false, false, modsDone >= 3 && !!sub];
       const badgesEarned = badges.filter(Boolean).length;
 
+      // Paid state — drives the "Unlock Full Access" banner (shown only to unpaid accounts).
+      // payment status is the reliable source; fall back to profile/user flags, and if every
+      // source is unknown treat as unpaid (same as the old dashboard) so the upsell still shows.
+      const isPaid = !!(payStatus?.isPaid || profile?.isPaid || user?.isPaid);
+      // Innovation Club access is tier-gated (Extended+), not merely "paid" — mirror the
+      // backend requireTier('extended'). Grandfathered paid users with no tier fall back to
+      // 'legacy', which hasInnovationClub() treats as having access.
+      const userTier = payStatus?.tier || profile?.tier || user?.tier || (isPaid ? 'legacy' : null);
+      // Extended-tier features (Innovation Club AND the shareable Portfolio) — both gate on
+      // requireTier('extended'), so one flag drives both locks on the dashboard.
+      const canExtended = hasInnovationClub(userTier);
+
       setHtml(dashboardMarkup({
         name, initial, ssi: ssiScore, ssiGauge, xpPct,
         modsDone, modsTotal, modPct,
@@ -120,6 +134,7 @@ export default function StudentDashboard() {
         words: remainingWords, wordsPct,
         streak, streakGoal, streakGoalPct,
         timeH, activity, leaderboard, userRank, userSsi,
+        isPaid, canExtended,
       }));
     })();
 
