@@ -17,7 +17,7 @@ const studentNavItems = [
   { href: '/student/innovation-club', label: 'Innovation Club', Icon: Compass, lockForDemo: true, paidOnly: true },
   { href: '/student/submission', label: 'Build an Idea', Icon: Lightbulb },
   { href: '/student/profile', label: 'My Titan Journey', Icon: Flag },
-  { href: '/products', label: 'Products', Icon: Package },
+  { href: '/products', label: 'Products', Icon: Package, paidOnly: true },
 ];
 
 export default function Navbar() {
