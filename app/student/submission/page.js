@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import { upload } from '@vercel/blob/client';
 import { submission, payment, auth } from '@/lib/api';
 import { isStudent, getUser } from '@/lib/auth';
+import { useAuthStore } from '@/store/useAuthStore';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { buildMarkup } from './_prototype/markup';
 import { initBuild } from './_prototype/behavior';
@@ -21,6 +22,7 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;8
 
 export default function StudentSubmissionPage() {
   const router = useRouter();
+  const doLogout = useAuthStore((s) => s.logout);
   const rootRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [html, setHtml] = useState('');
@@ -93,9 +95,10 @@ export default function StudentSubmissionPage() {
         return res.url;
       },
       onNav: (href) => router.push(href),
+      onLogout: async () => { try { await doLogout(); } catch (_) { /* ignore */ } router.push('/login'); },
     });
     return cleanup;
-  }, [html, router]);
+  }, [html, router, doLogout]);
 
   if (!ready) return <LoadingSpinner message="Loading your idea..." />;
 

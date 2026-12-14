@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { upload } from '@vercel/blob/client';
 import { auth, modules, payment, submission } from '@/lib/api';
 import { isStudent, setUser as persistUser } from '@/lib/auth';
+import { useAuthStore } from '@/store/useAuthStore';
 import { hasInnovationClub } from '@/lib/tiers';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { buildMarkup } from './_prototype/markup';
@@ -75,6 +76,7 @@ function toInitialData(profile, modulesList, submitted, paidOverride) {
 
 export default function StudentProfilePage() {
   const router = useRouter();
+  const doLogout = useAuthStore((s) => s.logout);
   const rootRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [html, setHtml] = useState('');
@@ -128,9 +130,10 @@ export default function StudentProfilePage() {
         return res.url;
       },
       onNav: (href) => router.push(href),
+      onLogout: async () => { try { await doLogout(); } catch (_) { /* ignore */ } router.push('/login'); },
     });
     return cleanup;
-  }, [html, router]);
+  }, [html, router, doLogout]);
 
   if (!ready) return <LoadingSpinner message="Loading your profile..." />;
 

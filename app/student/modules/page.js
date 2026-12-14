@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { modules, payment, auth } from '@/lib/api';
 import { isStudent } from '@/lib/auth';
+import { useAuthStore } from '@/store/useAuthStore';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import {
   LEARN_PAGE_STYLE,
@@ -22,6 +23,7 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;8
 
 export default function StudentModulesPage() {
   const router = useRouter();
+  const doLogout = useAuthStore((s) => s.logout);
   const [modulesList, setModulesList] = useState([]);
   const [paymentStatus, setPaymentStatus] = useState(null);
   const [railStats, setRailStats] = useState({ streak: 0, ssi: 0 });
@@ -76,9 +78,10 @@ export default function StudentModulesPage() {
     const cleanup = initLearnPage(root, {
       modules: normalized,
       onNav: (href) => router.push(href),
+      onLogout: async () => { try { await doLogout(); } catch (_) { /* ignore */ } router.push('/login'); },
     });
     return cleanup;
-  }, [loading, html, normalized, router]);
+  }, [loading, html, normalized, router, doLogout]);
 
   if (loading) return <LoadingSpinner message="Loading modules..." />;
 

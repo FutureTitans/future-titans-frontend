@@ -37,7 +37,7 @@ const LEVELS = [
 ];
 
 export function initProfile(root, opts = {}) {
-  const { initialData = {}, onSave, onUploadPhoto, onNav } = opts;
+  const { initialData = {}, onSave, onUploadPhoto, onNav, onLogout } = opts;
 
   const $ = (s) => root.querySelector(s);
   const $$ = (s) => Array.from(root.querySelectorAll(s));
@@ -83,6 +83,8 @@ export function initProfile(root, opts = {}) {
     if (hash && (path === '' || path === location.pathname)) { const t = $('#' + hash); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } }
     if (onNav) onNav(href);
   }));
+
+  $$('[data-logout]').forEach((b) => on(b, 'click', (e) => { e.preventDefault(); if (onLogout) onLogout(); }));
 
   // ---- hero / identity ------------------------------------------------------
   function renderIdentity(src) {

@@ -11,7 +11,7 @@
 
 export function initBuild(root, opts = {}) {
   if (!root) return () => {};
-  const { initialData = null, onSaveDraft = async () => {}, onSubmit = async () => {}, onUpload = async () => '', onNav = () => {} } = opts;
+  const { initialData = null, onSaveDraft = async () => {}, onSubmit = async () => {}, onUpload = async () => '', onNav = () => {}, onLogout = () => {} } = opts;
 
   const $ = (s) => root.querySelector(s);
   const $$ = (s) => [...root.querySelectorAll(s)];
@@ -458,6 +458,7 @@ export function initBuild(root, opts = {}) {
 
   /* ============ RAIL / PREVIEW / IDEA CARD / BULB ============ */
   $$('a[data-nav]').forEach((a) => on(a, 'click', (e) => { const href = a.getAttribute('href') || ''; if (href.startsWith('/')) { e.preventDefault(); onNav(href); } }));
+  $$('[data-logout]').forEach((b) => on(b, 'click', (e) => { e.preventDefault(); onLogout(); }));
   const chat = $('.chat'); if (chat) chat.onclick = () => toast('Need a hand? Zunnova and your mentors are one tap away.', '✨');
   $('#pvBtn').onclick = () => root.classList.add('pv-open');
   $('#pvDim').onclick = () => root.classList.remove('pv-open');

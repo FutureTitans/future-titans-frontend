@@ -8,6 +8,8 @@
 // Props: active — which item to highlight ('dashboard'|'learn'|'journey'|'club'|'products'|'game'|'build');
 //        streak, ssi — the student's real stats for the rail footer.
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/store/useAuthStore';
 
 const ICONS = {
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />,
@@ -19,6 +21,7 @@ const ICONS = {
   bulb: <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />,
   flame: <path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.9 2.3-5 .2 1.6 1 2.6 2 3C11 8.5 11.3 5 12 2z" fill="currentColor" />,
   bolt: <path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor" />,
+  logout: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />,
 };
 const Ico = ({ k }) => <svg viewBox="0 0 24 24">{ICONS[k]}</svg>;
 
@@ -32,7 +35,13 @@ const R = {
 };
 
 export default function PortalRail({ active = 'products', streak = 0, ssi = 0 }) {
+  const router = useRouter();
+  const doLogout = useAuthStore((s) => s.logout);
   const cls = (k) => `rail-link${active === k ? ' active' : ''}`;
+  const handleLogout = async () => {
+    try { await doLogout(); } catch (_) { /* ignore */ }
+    router.push('/login');
+  };
   return (
     <>
       <aside className="rail" aria-label="Main navigation">
@@ -48,6 +57,7 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
           <Link className="rail-stat stat-ssi" href={R.profile} title="SSI score"><Ico k="bolt" /><b>{ssi}</b><span>SSI score</span></Link>
         </nav>
         <Link className={`rail-cta${active === 'build' ? ' on' : ''}`} href={R.submission} title="Build an Idea"><Ico k="bulb" /><span>Build an Idea</span></Link>
+        <button type="button" className="rail-logout" onClick={handleLogout} title="Log out"><Ico k="logout" /><span>Log out</span></button>
       </aside>
 
       <nav className="dock" aria-label="Mobile navigation">
@@ -87,6 +97,16 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
         .rail :global(.rail-link.active)::after { content: ""; position: absolute; left: -10px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: #d4af37; }
         .rail :global(.rail-cta) { background: linear-gradient(135deg, #f5d76e 0%, #d4af37 50%, #b8952e 100%); color: #0a1e13; box-shadow: 0 8px 20px -8px rgba(212, 175, 55, .8); height: 48px; margin-top: 6px; }
         .rail :global(.rail-cta:hover) { filter: brightness(1.04); }
+        .rail :global(.rail-logout) {
+          position: relative; display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 12px;
+          border-radius: 12px; font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 700; font-size: 15px;
+          letter-spacing: .04em; color: #34493c; white-space: nowrap; cursor: pointer; border: 0; width: 100%;
+          text-align: left; background: none; margin-top: 6px; transition: background .25s, color .25s;
+        }
+        .rail :global(.rail-logout svg) { width: 20px; height: 20px; flex: none; }
+        .rail :global(.rail-logout span) { opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .3s cubic-bezier(.22,1,.36,1); }
+        .rail:hover :global(.rail-logout span), .rail:focus-within :global(.rail-logout span) { opacity: 1; transform: none; }
+        .rail :global(.rail-logout:hover) { background: rgba(220, 38, 38, .1); color: #b91c1c; }
         .rail :global(.rail-sep) { height: 1px; margin: 10px 8px 6px; background: rgba(15, 42, 28, .1); flex: none; }
         .rail :global(.rail-stat) { height: 40px; gap: 10px; font-weight: 800; }
         .rail :global(.rail-stat:hover) { background: rgba(14, 42, 27, .06); }

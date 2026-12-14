@@ -24,6 +24,7 @@ const I = {
   bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
   flame: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.9 2.3-5 .2 1.6 1 2.6 2 3C11 8.5 11.3 5 12 2z"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
 };
 
 export function buildMarkup({ streak = 0, ssi = 0 } = {}) {
@@ -44,6 +45,7 @@ export function buildMarkup({ streak = 0, ssi = 0 } = {}) {
     <a class="rail-stat stat-ssi" href="${R.profile}" data-nav title="SSI score">${I.bolt}<b>${ssi}</b><span>SSI score</span></a>
   </nav>
   <a class="rail-cta" href="${R.submission}" data-nav title="Build an Idea">${I.bulb}<span>Build an Idea</span></a>
+  <button class="rail-logout" data-logout type="button" title="Log out">${I.logout}<span>Log out</span></button>
 </aside>
 <nav class="dock" aria-label="Mobile navigation">
   <a href="${R.dashboard}" data-nav>${I.home}<span>Home</span></a>

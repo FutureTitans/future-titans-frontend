@@ -899,3 +899,10 @@
 #yp-build .rail-stat.stat-streak svg{color:#c4683f}
 #yp-build .rail-stat.stat-ssi svg{color:#a8852a}
 @media (max-width:760px){#yp-build .rail-stat,#yp-build .rail-sep{display:none}}
+
+/* ===== addendum (hand-authored): rail logout button ===== */
+#yp-build .rail-logout{position:relative;display:flex;align-items:center;gap:14px;height:44px;padding:0 12px;border-radius:12px;font-family:'Rajdhani',system-ui,sans-serif;font-weight:700;font-size:15px;letter-spacing:.04em;color:#34493c;white-space:nowrap;cursor:pointer;border:0;width:100%;text-align:left;background:none;margin-top:6px;transition:background .25s,color .25s}
+#yp-build .rail-logout svg{width:20px;height:20px;flex:none}
+#yp-build .rail-logout span{opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s var(--ease)}
+#yp-build .rail:hover .rail-logout span,#yp-build .rail:focus-within .rail-logout span{opacity:1;transform:none}
+#yp-build .rail-logout:hover{background:rgba(220,38,38,.1);color:#b91c1c}

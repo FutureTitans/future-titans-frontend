@@ -4,7 +4,7 @@
 // Catch Zunnova game) against the already-rendered #yp-dash DOM, and returns a cleanup
 // that cancels every loop / observer / listener so client-side navigation leaves nothing
 // running. localStorage is accessed through try/catch so blocked storage never throws.
-export function initDashboard(root, { onNav } = {}) {
+export function initDashboard(root, { onNav, onLogout } = {}) {
   if (!root) return () => {};
   const $ = (s, r = root) => r.querySelector(s);
   const $$ = (s, r = root) => [...r.querySelectorAll(s)];
@@ -27,6 +27,14 @@ export function initDashboard(root, { onNav } = {}) {
       if (!href || href.startsWith('//') || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       onNav(href);
+    });
+  }
+  if (onLogout) {
+    on(root, 'click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-logout]');
+      if (!b) return;
+      e.preventDefault();
+      onLogout();
     });
   }
 

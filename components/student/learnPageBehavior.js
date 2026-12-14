@@ -9,7 +9,7 @@ import { IC, esc } from './learnPageMarkup';
 const PLANS_ROUTE = '/student/plans';
 const MODULE_ROUTE = (id) => `/student/modules/${id}`;
 
-export function initLearnPage(root, { modules = [], onNav = () => {} } = {}) {
+export function initLearnPage(root, { modules = [], onNav = () => {}, onLogout = () => {} } = {}) {
   if (!root) return () => {};
   const $ = (s) => root.querySelector(s);
   const $$ = (s) => [...root.querySelectorAll(s)];
@@ -43,6 +43,8 @@ export function initLearnPage(root, { modules = [], onNav = () => {} } = {}) {
     const href = a.getAttribute('href') || '';
     if (href.startsWith('/')) { e.preventDefault(); go(href); }
   }));
+
+  $$('[data-logout]').forEach((b) => on(b, 'click', (e) => { e.preventDefault(); onLogout(); }));
 
   /* ---- linked highlight: node <-> card ---- */
   const nodes = $$('.node');

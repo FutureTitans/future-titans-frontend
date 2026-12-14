@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { modules as modulesApi, auth, aiChat, submission, payment } from '@/lib/api';
 import { isStudent, getUser } from '@/lib/auth';
 import { hasInnovationClub } from '@/lib/tiers';
+import { useAuthStore } from '@/store/useAuthStore';
 import { dashboardMarkup } from './_prototype/markup';
 import { initDashboard } from './_prototype/behavior';
 import './_prototype/dashboard.scoped.css';
@@ -19,6 +20,7 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;7
 
 export default function StudentDashboard() {
   const router = useRouter();
+  const doLogout = useAuthStore((s) => s.logout);
   const rootRef = useRef(null);
   const [html, setHtml] = useState('');
 
@@ -144,9 +146,12 @@ export default function StudentDashboard() {
   // Run the prototype behaviour once the markup is in the DOM; clean up on unmount.
   useEffect(() => {
     if (!html || !rootRef.current) return undefined;
-    const cleanup = initDashboard(rootRef.current, { onNav: (href) => router.push(href) });
+    const cleanup = initDashboard(rootRef.current, {
+      onNav: (href) => router.push(href),
+      onLogout: async () => { try { await doLogout(); } catch (_) { /* ignore */ } router.push('/login'); },
+    });
     return cleanup;
-  }, [html, router]);
+  }, [html, router, doLogout]);
 
   return <div id="yp-dash" ref={rootRef} dangerouslySetInnerHTML={{ __html: html }} />;
 }
