@@ -19,7 +19,7 @@
   --f-display:"Oxanium",system-ui,sans-serif;
   --f-ui:"Rajdhani",system-ui,sans-serif;
   --f-body:"Inter",system-ui,sans-serif;
-  --top:72px; --rail:84px;
+  --top:0px; --rail:84px;
 }
 #yp-dash *{box-sizing:border-box;margin:0;padding:0}
 #yp-dash{scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 20px)}
@@ -619,3 +619,20 @@
 /* latest-from-us social icons */
 #yp-dash .post-ico{width:56px;height:56px;color:rgba(255,255,255,.95);filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
 #yp-dash .pm2 .post-ico{color:var(--forest-2)}
+
+/* ===== addendum (hand-authored): rail streak + SSI stats (topbar removed) ===== */
+#yp-dash .rail-sep{height:1px;margin:10px 8px 6px;background:rgba(14,42,27,.08)}
+#yp-dash .rail-stat{
+  position:relative;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;
+  font-family:var(--f-ui);font-weight:800;color:var(--ink-2);white-space:nowrap;transition:background .25s
+}
+#yp-dash .rail-stat:hover{background:rgba(14,42,27,.06)}
+#yp-dash .rail-stat svg{font-size:19px;flex:none}
+#yp-dash .rail-stat b{font-size:15px;color:var(--forest);min-width:12px}
+#yp-dash .rail-stat span{
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sage);font-weight:700;
+  opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s var(--ease)
+}
+#yp-dash .rail:hover .rail-stat span{opacity:1;transform:none}
+#yp-dash .rail-stat.stat-streak svg{color:#c4683f}
+#yp-dash .rail-stat.stat-ssi svg{color:var(--gold-d)}

@@ -213,7 +213,6 @@ export function initDashboard(root) {
   if (modal) on(modal, 'click', (e) => { if (e.target === modal || e.target.closest('.modal-x')) closeModal(); });
   on(window, 'keydown', (e) => {
     if (e.key === 'Escape') closeModal();
-    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('.search input')?.focus(); }
   });
 
   /* Confetti */

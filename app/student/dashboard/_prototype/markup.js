@@ -88,26 +88,6 @@ export function dashboardMarkup(d = {}) {
 </svg>
 
 <!-- TOP BAR -->
-<header class="topbar glass">
-  <a class="brand" href="${R.dashboard}" aria-label="Youngpreneurs home">
-    <img src="/images/yp/dashboard-logo-white.png" alt="Youngpreneurs" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'brand-text',textContent:'YOUNGPRENEURS'}))" />
-  </a>
-  <label class="search">
-    <svg><use href="#i-search"/></svg>
-    <input type="text" placeholder="Search modules, mentors, challenges…" />
-    <kbd>/</kbd>
-  </label>
-  <div class="top-actions">
-    <div class="chip chip-streak" title="Learning streak"><svg><use href="#i-flame"/></svg><b>${streak}</b><span>day streak</span></div>
-    <div class="chip chip-xp" title="SSI points"><svg><use href="#i-bolt"/></svg><b data-count="${ssi}">0</b><span>SSI</span></div>
-    <button class="icon-btn" aria-label="Notifications"><svg><use href="#i-bell"/></svg><i class="ping"></i></button>
-    <a class="avatar" href="${R.profile}" aria-label="My profile">
-      <span>${initial}</span>
-      <svg class="avatar-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/></svg>
-    </a>
-  </div>
-</header>
-
 <!-- SIDE RAIL -->
 <aside class="rail glass" aria-label="Main navigation">
   <nav>
@@ -117,6 +97,9 @@ export function dashboardMarkup(d = {}) {
     <a href="${R.club}" class="rail-link" data-spy="club"><svg><use href="#i-users"/></svg><span>Innovation Club</span></a>
     <a href="${R.products}" class="rail-link"><svg><use href="#i-box"/></svg><span>Products</span></a>
     <a href="#game" class="rail-link" data-spy="game"><svg><use href="#i-trophy"/></svg><span>Catch Zunnova</span></a>
+    <div class="rail-sep" aria-hidden="true"></div>
+    <a href="${R.profile}" class="rail-stat stat-streak" title="Learning streak"><svg><use href="#i-flame"/></svg><b>${streak}</b><span>Day streak</span></a>
+    <a href="${R.profile}" class="rail-stat stat-ssi" title="SSI score"><svg><use href="#i-bolt"/></svg><b>${ssi}</b><span>SSI score</span></a>
   </nav>
   <a href="${R.submission}" class="rail-cta"><svg><use href="#i-bulb"/></svg><span>Build an Idea</span></a>
 </aside>
