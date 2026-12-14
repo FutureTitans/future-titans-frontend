@@ -462,7 +462,7 @@ const SPRITE = `
   <symbol id="yl-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></symbol>
 </defs></svg>`;
 
-function railHtml(R) {
+function railHtml(R, streak = 0, ssi = 0) {
   return `
 <aside class="rail glass" aria-label="Main navigation">
   <nav>
@@ -516,7 +516,7 @@ export function buildLearnHtml(norm, opts = {}) {
 ${SPRITE}
 <div class="canvas"><div class="blob g"></div><div class="blob m"></div><div class="blob l"></div></div>
 <canvas id="yl-net"></canvas>
-${railHtml(ROUTES)}
+${railHtml(ROUTES, streak, ssi)}
 <main class="page">
   <div class="topbar">
     <div class="crumbs"><span class="c1">Learn</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg><b>Choose Your Level</b></div>
