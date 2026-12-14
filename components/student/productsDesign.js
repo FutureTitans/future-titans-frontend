@@ -45,7 +45,11 @@ async function buildNode() {
   const res = await fetch(DESIGN_URL, { credentials: 'same-origin' });
   const html = await res.text();
   const m = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
-  const bodyInner = m ? m[1] : html;
+  // The design uses relative paths (./assets, ./_runtime) that worked when it was its own
+  // document under /products-design/. Inlined at /products those break, so make them absolute.
+  const bodyInner = (m ? m[1] : html)
+    .replace(/\.\/assets\//g, '/products-design/assets/')
+    .replace(/\.\/_runtime\//g, '/products-design/_runtime/');
   const node = document.createElement('div');
   node.setAttribute('data-products-design', '');
   node.style.minHeight = '100%';
