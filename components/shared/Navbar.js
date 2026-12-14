@@ -80,6 +80,9 @@ export default function Navbar() {
   if (publicPages.includes(pathname) || authPages.includes(pathname) || pathname?.startsWith('/school-poc') || pathname?.startsWith('/association') || pathname?.startsWith('/careers')) return null;
   if (pathname?.startsWith('/student/innovation-club')) return null;
   if (pathname === '/student/dashboard') return null; // redesigned dashboard has its own top bar
+  if (pathname === '/student/modules') return null; // redesigned Learn page has its own rail + top bar
+  if (pathname === '/student/submission') return null; // redesigned Build an Idea page has its own rail + top bar
+  if (pathname === '/student/profile') return null; // redesigned My Profile page has its own rail + top bar
   if (pathname?.startsWith('/p/')) return null; // public portfolio sites render standalone
   if (!mounted) return null;
 

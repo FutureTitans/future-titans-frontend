@@ -1,5 +1,11 @@
 'use client';
 
+// Learn · "Choose Your Level" — white-glass redesign. The design lives in
+// components/student/learnPageMarkup.js (styling + markup, scoped under #yp-learn) and
+// learnPageBehavior.js (interactions). This page fetches the student's modules + payment
+// status, normalises them, builds the markup once, injects it, and runs the behaviour.
+// The nav is the app's dashboard rail (always visible, hover-to-expand); the global Navbar
+// is suppressed on this route (components/shared/Navbar.js), and GlobalAIChat already is.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { modules, payment } from '@/lib/api';
@@ -7,13 +13,12 @@ import { isStudent } from '@/lib/auth';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import {
   LEARN_PAGE_STYLE,
-  LEARN_PAGE_SHELL_HTML,
-  EMPTY_STATE_HTML,
-  buildCardHtml,
+  normalizeModules,
+  buildLearnHtml,
 } from '@/components/student/learnPageMarkup';
 import { initLearnPage } from '@/components/student/learnPageBehavior';
 
-const DIFFICULTY_WEIGHT = { beginner: 1, intermediate: 2, advanced: 3 };
+const FONTS = 'https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
 
 export default function StudentModulesPage() {
   const router = useRouter();
@@ -24,10 +29,21 @@ export default function StudentModulesPage() {
 
   useEffect(() => {
     if (!isStudent()) { router.push('/login'); return; }
+
+    // Load the design's fonts once (Saira / Inter / Rajdhani).
+    if (!document.querySelector('link[data-yp-learn-fonts]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = FONTS; link.setAttribute('data-yp-learn-fonts', '');
+      document.head.appendChild(link);
+    }
+
     let cancelled = false;
     (async () => {
       try {
-        const [modulesData, paymentData] = await Promise.all([modules.getAll(), payment.getPaymentStatus()]);
+        const [modulesData, paymentData] = await Promise.all([
+          modules.getAll().catch(() => []),
+          payment.getPaymentStatus().catch(() => null),
+        ]);
         if (cancelled) return;
         setModulesList(Array.isArray(modulesData) ? modulesData : []);
         setPaymentStatus(paymentData);
@@ -40,33 +56,30 @@ export default function StudentModulesPage() {
     return () => { cancelled = true; };
   }, [router]);
 
-  const sortedModules = useMemo(() => (
-    [...modulesList].sort((a, b) => (DIFFICULTY_WEIGHT[a.difficulty] || 4) - (DIFFICULTY_WEIGHT[b.difficulty] || 4))
-  ), [modulesList]);
+  const normalized = useMemo(() => normalizeModules(modulesList), [modulesList]);
 
   const html = useMemo(() => {
     if (loading) return '';
-    const isPaid = !!paymentStatus?.isPaid;
-    const cards = sortedModules.length
-      ? sortedModules.map((m, i) => buildCardHtml(m, i, isPaid)).join('\n')
-      : EMPTY_STATE_HTML;
-    return LEARN_PAGE_SHELL_HTML.replace('<!--CARDS-->', cards);
-  }, [loading, sortedModules, paymentStatus]);
+    return buildLearnHtml(normalized, { isPaid: !!paymentStatus?.isPaid });
+  }, [loading, normalized, paymentStatus]);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading) return undefined;
     const root = containerRef.current;
-    if (!root) return;
-    const cleanup = initLearnPage(root, { onNav: (href) => router.push(href) });
+    if (!root) return undefined;
+    const cleanup = initLearnPage(root, {
+      modules: normalized,
+      onNav: (href) => router.push(href),
+    });
     return cleanup;
-  }, [loading, html, router]);
+  }, [loading, html, normalized, router]);
 
   if (loading) return <LoadingSpinner message="Loading modules..." />;
 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: LEARN_PAGE_STYLE }} />
-      <div ref={containerRef} dangerouslySetInnerHTML={{ __html: html }} />
+      <div id="yp-learn" ref={containerRef} dangerouslySetInnerHTML={{ __html: html }} />
     </>
   );
 }

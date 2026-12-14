@@ -11,6 +11,7 @@ const ROUTES = {
   profile: '/student/profile',
   dashboard: '/student/dashboard',
   plans: '/student/plans',
+  products: '/products',
 };
 
 export function dashboardMarkup(d = {}) {
@@ -70,6 +71,7 @@ export function dashboardMarkup(d = {}) {
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2c.6 4.6 2.4 7.4 8 8-5.6.6-7.4 3.4-8 8-.6-4.6-2.4-7.4-8-8 5.6-.6 7.4-3.4 8-8z" fill="currentColor"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-portfolio" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M14 4c3-1 5.5-1 6-.5s.5 3-.5 6L13 16l-5-5zM8 11l-4 1 2-4 4-1M13 16l-1 4 4-2 1-4M6.5 17.5 4 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -113,7 +115,7 @@ export function dashboardMarkup(d = {}) {
     <a href="${R.modules}" class="rail-link" data-spy="quests"><svg><use href="#i-book"/></svg><span>Learn</span></a>
     <a href="${R.profile}" class="rail-link" data-spy="journey"><svg><use href="#i-flag"/></svg><span>Titan Journey</span></a>
     <a href="${R.club}" class="rail-link" data-spy="club"><svg><use href="#i-users"/></svg><span>Innovation Club</span></a>
-    <a href="${R.modules}" class="rail-link" data-spy="zunnova"><svg><use href="#i-sparkle"/></svg><span>Zunnova AI</span></a>
+    <a href="${R.products}" class="rail-link"><svg><use href="#i-box"/></svg><span>Products</span></a>
     <a href="#game" class="rail-link" data-spy="game"><svg><use href="#i-trophy"/></svg><span>Catch Zunnova</span></a>
   </nav>
   <a href="${R.submission}" class="rail-cta"><svg><use href="#i-bulb"/></svg><span>Build an Idea</span></a>

@@ -31,6 +31,7 @@ export default function GlobalAIChat() {
     pathname.startsWith('/admin') ||
     pathname.startsWith('/student/modules') ||
     pathname.startsWith('/student/submission') ||
+    pathname.startsWith('/student/profile') ||
     pathname.startsWith('/p/'); // public portfolio pages
 
   useEffect(() => {
