@@ -6,13 +6,14 @@ import { payment, auth } from '@/lib/api';
 import { isStudent } from '@/lib/auth';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import PortalRail from '@/components/student/PortalRail';
-import { PRODUCTS_HTML } from '@/components/landing/productsMarkup';
 
-// Dark-green product/journey page built from the approved design export.
-// Gated: logged-in PAID students only. Not a public page — unauthenticated users are sent to
-// /login, logged-in-but-unpaid users to the /student/plans paywall. The markup lives in
-// components/landing/productsMarkup.js (HTML string) and is injected per the marketing-page
-// convention; in-page anchors resolve to section ids inside it.
+// Animated product page. The design is a self-contained canvas export (React runtime +
+// Mustache bindings + scroll/carousel animation) that can't be inlined as a plain string, so
+// its own files are served statically from public/products-design/ (with the design's own top
+// nav stripped) and embedded in a frame. We keep the app's PortalRail on the left — the frame
+// fills the area beside it. All of the design's links are in-page (#) anchors / mailto:.
+// Gated: logged-in PAID students only (unauth → /login, unpaid → /student/plans).
+const DESIGN_SRC = '/products-design/index.html';
 export default function Products() {
   const router = useRouter();
   const [status, setStatus] = useState('checking'); // 'checking' | 'ok'
@@ -44,32 +45,22 @@ export default function Products() {
 
   if (status !== 'ok') {
     return (
-      <div style={{ minHeight: '100vh', background: '#071F1B', display: 'grid', placeItems: 'center' }}>
+      <div style={{ minHeight: '100vh', background: '#ffffff', display: 'grid', placeItems: 'center' }}>
         <LoadingSpinner />
       </div>
     );
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#071F1B' }}>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
-      />
+    <div style={{ height: '100vh', overflow: 'hidden', background: '#ffffff' }}>
       <PortalRail active="products" streak={railStats.streak} ssi={railStats.ssi} />
-      <div
-        className="products-shell"
-        style={{
-          background: '#071F1B',
-          color: '#ECFDF5',
-          fontFamily: "'Space Grotesk', system-ui, sans-serif",
-          overflowX: 'clip',
-        }}
-        dangerouslySetInnerHTML={{ __html: PRODUCTS_HTML }}
-      />
+      <div className="pd-frame-wrap">
+        <iframe title="Youngpreneurs product tour" src={DESIGN_SRC} loading="eager" />
+      </div>
       <style jsx>{`
-        .products-shell { padding-left: 84px; }
-        @media (max-width: 760px) { .products-shell { padding-left: 0; padding-bottom: 96px; } }
+        .pd-frame-wrap { position: fixed; inset: 0; padding-left: 84px; background: #ffffff; }
+        .pd-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; background: #ffffff; }
+        @media (max-width: 760px) { .pd-frame-wrap { padding-left: 0; padding-bottom: 72px; } }
       `}</style>
     </div>
   );

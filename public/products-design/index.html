@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Youngpreneurs — Product</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#04251E}a:hover{color:#11463C}
+.yp{--g9:#04251E;--g8:#0A2E28;--g7:#11463C;--g5:#2E6B5E;--gold:#C9A44C;--gold2:#E6CF8E;--goldd:#7E611B;--ink:#0C1110;--sl:#3F4A47;--mu:#56615E;--line:rgba(4,33,29,.11);font-family:'Geist',system-ui,sans-serif;color:var(--ink);background:#ffffff;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.yp *{box-sizing:border-box}
+.yp img{max-width:100%}
+.disp{font-family:'Geist',system-ui,sans-serif;font-weight:500;letter-spacing:-.045em}
+.gold-t{background:linear-gradient(100deg,#6E5212 0%,#A9832C 26%,#CFB060 46%,#A9832C 64%,#765912 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.gold-l{background:linear-gradient(100deg,#C9A44C 0%,#F3E3B3 40%,#D9BD72 60%,#B8913A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.mute-t{color:#8A9491}
+.amb-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(4,37,30,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(4,37,30,.055) 1px,transparent 1px);background-size:64px 64px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+.wrap{max-width:1240px;margin:0 auto;padding-left:clamp(20px,4vw,40px);padding-right:clamp(20px,4vw,40px)}
+.glass{background:linear-gradient(140deg,rgba(255,255,255,.78),rgba(255,255,255,.40));backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(4,33,29,.05),0 1px 2px rgba(4,33,29,.06),0 30px 70px -28px rgba(4,33,29,.28)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,background .35s;white-space:nowrap}
+.btn-p{background:#04251E;color:#ffffff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 30px -12px rgba(4,33,29,.65)}
+.btn-p:hover{color:#ffffff;background:#073329;transform:translateY(-2px)}
+.btn-g{color:#04251E;background:rgba(255,255,255,.7);border:1px solid rgba(4,33,29,.14);box-shadow:inset 0 1px 0 #fff}
+.btn-g:hover{color:#04251E;transform:translateY(-2px);border-color:rgba(4,33,29,.3)}
+.btn-gold{background:linear-gradient(180deg,#E9D49A,#C9A44C);color:#1E1806;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 14px 30px -14px rgba(126,97,27,.7)}
+.btn-gold:hover{color:#1E1806;transform:translateY(-2px)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#ffffff;color:var(--g7)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(201,164,76,.18);flex:none}
+.navlink{color:#3F4A47;text-decoration:none;font-size:14px;font-weight:500;padding:10px 4px}
+.navlink:hover{color:#04251E}
+.h2{font-size:clamp(38px,5vw,72px);line-height:1.02;margin:0;color:#0C1110;font-weight:500;letter-spacing:-.048em}
+.lede{font-size:clamp(16px,1.35vw,19px);line-height:1.55;color:#3F4A47;margin:0;max-width:600px}
+.ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.ln > span{display:inline-block}
+.frame{border-radius:18px;overflow:hidden;background:#0C1110;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 40px 80px -36px rgba(4,33,29,.45),0 0 0 1px rgba(4,33,29,.08)}
+.frame img{display:block;width:100%;height:auto}
+.bar-top{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#0F1513}
+.bar-top i{width:9px;height:9px;border-radius:50%;background:#2A3431;display:block}
+.phone{position:relative;border-radius:30px;padding:7px;background:linear-gradient(160deg,#2A3330,#0C1110 40%);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 50px 80px -40px rgba(4,33,29,.6),0 10px 24px -12px rgba(4,33,29,.35)}
+.phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:24px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:500;background:rgba(4,33,29,.05);color:#11463C}
+.tick{width:18px;height:18px;flex:none}
+
+/* ---------- motion: only when JS enables it ---------- */
+.yp-motion .rv.up{opacity:0;transform:translateY(34px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.yp-motion .rv.up.in{opacity:1;transform:none}
+.yp-motion .rv.mask .ln > span{transform:translateY(112%) rotate(2deg);transition:transform 1.15s cubic-bezier(.16,.8,.2,1);transition-delay:var(--d,0s)}
+.yp-motion .rv.mask.in .ln > span{transform:none}
+.yp-motion .rv.tilt{opacity:0;transform:perspective(1600px) rotateX(22deg) translateY(60px) scale(.94);transform-origin:50% 100%;transition:opacity 1.1s ease,transform 1.5s cubic-bezier(.16,.8,.2,1)}
+.yp-motion .rv.tilt.in{opacity:1;transform:none}
+.yp-motion .rv.wipe{clip-path:inset(0 100% 0 0 round 18px);transition:clip-path 1.4s cubic-bezier(.7,0,.2,1)}
+.yp-motion .rv.wipe.in{clip-path:inset(0 0 0 0 round 18px)}
+.yp-motion .rv.blur{opacity:0;filter:blur(14px);transform:scale(1.04);transition:opacity 1.2s ease,filter 1.2s ease,transform 1.4s ease}
+.yp-motion .rv.blur.in{opacity:1;filter:none;transform:none}
+.yp-motion .stag > *{opacity:0;transform:translateX(-18px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.yp-motion .stag.in > *{opacity:1;transform:none}
+.stag > *:nth-child(2){transition-delay:.08s}.stag > *:nth-child(3){transition-delay:.16s}.stag > *:nth-child(4){transition-delay:.24s}.stag > *:nth-child(5){transition-delay:.32s}.stag > *:nth-child(6){transition-delay:.40s}
+
+/* hero */
+@keyframes ypRise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes ypGlow{0%,100%{opacity:.55;transform:translateX(-50%) scale(1)}50%{opacity:.85;transform:translateX(-50%) scale(1.06)}}
+@keyframes ypFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes ypSpin{to{transform:rotate(360deg)}}
+.yp-motion .hero-in{animation:ypRise 1.3s cubic-bezier(.16,.8,.2,1) both;animation-delay:var(--d,0s)}
+.arc-stage{position:relative;height:clamp(300px,33vw,480px);perspective:2000px;perspective-origin:50% 20%;overflow:visible}
+.arc-rig{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.arc-card{position:absolute;left:0;top:0;transform-style:preserve-3d;border-radius:16px;overflow:hidden;background:#0C1110;box-shadow:0 30px 60px -30px rgba(4,33,29,.55),0 0 0 1px rgba(4,33,29,.10);will-change:transform,opacity;height:var(--ch)}
+.arc-card.w{width:calc(var(--ch) * 1.5)}
+.arc-card.p{width:calc(var(--ch) * .56)}
+.arc-card img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.arc-card .gl{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.18) 100%);pointer-events:none}
+.arc-card .tag{position:absolute;left:10px;bottom:10px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.86);backdrop-filter:blur(8px);color:#04251E;font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+.arc-wrap{--ch:clamp(150px,16vw,232px)}
+
+/* unfold */
+.uf{position:relative;background:linear-gradient(180deg,#ffffff 0%,#F6F8F7 50%,#ffffff 100%)}
+.uf-pin{position:relative;padding:120px 0}
+.uf-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:start}
+.uf-panels{position:relative;display:flex;flex-direction:column;gap:56px}
+.uf-panel{transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.uf-scene{position:relative;height:720px;display:grid;place-items:center;perspective:2400px}
+.uf-stack{position:relative;width:var(--ps);height:var(--ps);transform-style:preserve-3d;transform:translateY(170px) rotateX(56deg) rotateZ(-38deg);--ps:clamp(190px,21vw,300px)}
+.uf-plate{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.uf-face{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.35));border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 0 0 1.5px var(--c),0 50px 70px -40px rgba(4,33,29,.5);transition:box-shadow .6s,filter .6s,opacity .6s}
+.uf-face img{position:absolute;left:12px;top:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:cover;object-position:50% 0;border-radius:14px;transition:filter .6s,opacity .6s}
+.uf-face .lab{position:absolute;right:16px;bottom:16px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.9);color:#04251E;font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.12em}
+.uf-face .sheen{position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.55),rgba(255,255,255,0) 40%);pointer-events:none}
+.uf-edge{position:absolute;inset:0;border-radius:24px;transform:translateZ(-10px);background:var(--c);opacity:.5}
+.uf-plate.dim .uf-face img{filter:saturate(.25) brightness(1.08);opacity:.55}
+.uf-plate.act .uf-face{box-shadow:inset 0 0 0 2px var(--c),0 0 0 6px color-mix(in srgb,var(--c) 22%,transparent),0 60px 90px -40px rgba(4,33,29,.6)}
+.uf-core{position:absolute;left:28%;top:28%;width:44%;height:44%;border-radius:22px;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.uf-core .cf{position:absolute;inset:0;border-radius:22px;background:radial-gradient(circle at 30% 25%,#F3E3B3,#C9A44C 55%,#8C6B20);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 30px 40px -20px rgba(126,97,27,.7);display:grid;place-items:center}
+.uf-core .ce{position:absolute;inset:0;border-radius:22px;background:#7E611B;transform:translateZ(-14px)}
+.uf-shadow{position:absolute;left:50%;bottom:6%;width:60%;height:60px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(4,33,29,.22),rgba(4,33,29,0));filter:blur(6px)}
+.uf-rail{display:none}
+.yp-motion .uf{height:620vh}
+.yp-motion .uf-pin{position:sticky;top:0;height:100vh;padding:0;display:flex;align-items:center;overflow:hidden}
+.yp-motion .uf-grid{align-items:center;width:100%}
+.yp-motion .uf-panels{display:block;height:min(660px,80vh)}
+.yp-motion .uf-panel{position:absolute;inset:0;opacity:0;transform:translateY(26px);filter:blur(10px);pointer-events:none;display:flex;flex-direction:column;justify-content:center}
+.yp-motion .uf-panel.on{opacity:1;transform:none;filter:none;pointer-events:auto}
+.yp-motion .uf-scene{height:100vh}
+.yp-motion .uf-rail{display:flex}
+.uf-tick{width:34px;height:3px;border-radius:3px;background:rgba(4,33,29,.12);transition:background .4s,width .4s}
+.uf-tick.on{background:#04251E;width:54px}
+.prev{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/10;background:var(--bg);box-shadow:0 30px 60px -30px rgba(4,33,29,.45),0 0 0 1px rgba(4,33,29,.08)}
+.prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+
+/* stage 01 horizontal */
+.hs{position:relative;background:#ffffff}
+.hs-pin{position:relative;padding:120px 0}
+.hs-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.hs-slide{display:flex;flex-direction:column;gap:18px}
+.yp-motion .hs{height:440vh}
+.yp-motion .hs-pin{position:sticky;top:0;height:100vh;padding:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.yp-motion .hs-track{max-width:none;margin:0;display:flex;gap:40px;will-change:transform;padding-left:max(clamp(20px,4vw,40px),calc((100vw - 1240px) / 2 + 40px));padding-right:10vw}
+.yp-motion .hs-slide{flex:0 0 min(80vw,1000px,calc((100vh - 300px) * 2.1));display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:28px;align-items:end}
+.px-bg{background-image:linear-gradient(rgba(232,115,90,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(232,115,90,.07) 1px,transparent 1px);background-size:24px 24px}
+
+/* worlds */
+.world-btn{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid transparent;background:transparent;font:inherit;font-size:16px;font-weight:600;color:#0C1110;cursor:pointer;transition:all .4s cubic-bezier(.2,.7,.2,1)}
+.world-btn:hover{border-color:rgba(4,33,29,.35)}
+.world-btn.on{color:#ffffff;border-color:transparent;transform:translateY(-2px)}
+.room{position:relative;border-radius:36px;overflow:hidden;min-height:580px;transition:background .8s ease;box-shadow:0 60px 120px -60px rgba(4,20,40,.55),0 0 0 1px rgba(4,37,30,.08)}
+@keyframes ypDash{to{stroke-dashoffset:-400}}
+@keyframes ypRipple{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+@keyframes ypDrift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(12px,-16px) rotate(8deg)}}
+@keyframes ypRoomIn{from{opacity:0;transform:translateY(24px) scale(.98);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.room-in{animation:ypRoomIn .9s cubic-bezier(.2,.7,.2,1) both}
+.circ path{stroke-dasharray:14 22;animation:ypDash 6s linear infinite}
+.rip{position:absolute;border-radius:50%;border:1.5px solid currentColor;animation:ypRipple 4.5s cubic-bezier(.2,.6,.3,1) infinite}
+.drift{animation:ypDrift 7s ease-in-out infinite}
+.wk{height:30px;border-radius:5px;background:rgba(4,33,29,.07);position:relative;overflow:hidden}
+.wk i{position:absolute;inset:0;background:var(--c);display:block;transform-origin:0 100%;transition:transform .5s cubic-bezier(.2,.7,.2,1);transition-delay:var(--dl)}
+.yp-motion .weeks:not(.in) .wk i{transform:scaleY(0)}
+
+/* create fan */
+.fan{position:relative;height:clamp(420px,42vw,560px)}
+.fan .phone{position:absolute;left:50%;top:6%;width:clamp(120px,12vw,180px);aspect-ratio:738/1490;transform:translateX(-50%) translateX(var(--x)) rotate(var(--r)) translateY(var(--y));transition:transform 1.3s cubic-bezier(.16,.8,.2,1);transition-delay:var(--dl)}
+.fan .phone:hover{transform:translateX(-50%) translateX(var(--x)) rotate(0deg) translateY(-18px);z-index:9}
+.yp-motion .fan:not(.in) .phone{transform:translateX(-50%) rotate(0deg) translateY(40px)}
+.fan .cap{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);white-space:nowrap;color:#3F4A47}
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;padding:18px 0;border-top:1px solid var(--line)}
+
+/* zunnova */
+@keyframes ypBubble{0%,4%{opacity:0;transform:translateY(12px) scale(.96)}9%,88%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-6px)}}
+.zb{animation:ypBubble 12s cubic-bezier(.2,.7,.2,1) infinite;animation-delay:var(--dl)}
+@keyframes ypFlow{to{stroke-dashoffset:-300}}
+.flow{stroke-dasharray:6 14;animation:ypFlow 5s linear infinite}
+@keyframes ypPulse{0%,100%{opacity:.4}50%{opacity:1}}
+.pulse{animation:ypPulse 2.8s ease-in-out infinite;animation-delay:var(--dl)}
+
+/* booklet */
+.book{display:flex;perspective:2200px;transform-style:preserve-3d}
+.leaf{position:relative;flex:1 1 0;min-width:0;padding:26px;background:#ffffff;border:1px solid rgba(4,33,29,.09);transform-origin:0 50%;transition:transform 1.4s cubic-bezier(.16,.8,.2,1),box-shadow 1s;transition-delay:var(--dl);backface-visibility:hidden}
+.leaf:first-child{border-radius:22px 0 0 22px}
+.leaf:last-child{border-radius:0 22px 22px 0}
+.yp-motion .book:not(.in) .leaf.f2{transform:rotateY(-160deg)}
+.yp-motion .book:not(.in) .leaf.f3{transform:rotateY(-175deg)}
+
+/* onetad */
+.cov{position:relative;height:clamp(430px,40vw,560px)}
+.cov .phone{position:absolute;left:50%;top:0;width:clamp(200px,20vw,280px);aspect-ratio:738/1080;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .7s,filter .7s}
+.tad-btn{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#C9D6D2;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .35s}
+.tad-btn:hover{color:#ffffff;border-color:rgba(255,255,255,.4)}
+.tad-btn.on{background:#E6CF8E;color:#141006;border-color:transparent}
+
+/* growth */
+.gbar{height:8px;border-radius:8px;background:rgba(4,33,29,.08);overflow:hidden}
+.gbar i{display:block;height:100%;width:var(--v);border-radius:8px;background:linear-gradient(90deg,#11463C,#2E8C78);transition:width 1.6s cubic-bezier(.16,.8,.2,1);transition-delay:var(--dl)}
+.yp-motion .bars:not(.in) .gbar i{width:0}
+.radar-poly{transform-origin:150px 150px;transition:transform 1.6s cubic-bezier(.16,.8,.2,1) .2s}
+.yp-motion .bars:not(.in) .radar-poly{transform:scale(0)}
+
+/* surge */
+.sg-node{position:absolute;width:clamp(54px,6vw,72px);height:clamp(54px,6vw,72px);transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(4,33,29,.14);background:rgba(255,255,255,.85);backdrop-filter:blur(10px);font-family:'Geist',system-ui,sans-serif;font-weight:500;font-size:clamp(22px,2.4vw,28px);color:#04251E;cursor:pointer;transition:all .5s cubic-bezier(.2,.7,.2,1);box-shadow:0 14px 30px -16px rgba(4,33,29,.4)}
+.sg-node:hover{border-color:#C9A44C}
+.sg-node.on{background:#04251E;color:#E6CF8E;border-color:#04251E;transform:translate(-50%,-50%) scale(1.14);box-shadow:0 0 0 10px rgba(201,164,76,.16),0 20px 40px -16px rgba(4,33,29,.6)}
+@keyframes ypOrbit{to{stroke-dashoffset:-1000}}
+.orbit{stroke-dasharray:60 940;animation:ypOrbit 9s linear infinite}
+.sg-core{animation:ypRoomIn .7s cubic-bezier(.2,.7,.2,1) both}
+
+/* schools */
+@keyframes ypPing{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+.hot{position:absolute;width:16px;height:16px;transform:translate(-50%,-50%)}
+.hot i{position:absolute;inset:0;border-radius:50%;background:#E6CF8E;box-shadow:0 0 0 3px #04251E}
+.hot b{position:absolute;inset:0;border-radius:50%;background:#E6CF8E;animation:ypPing 2.2s ease-out infinite}
+.hot span{position:absolute;left:22px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.94);color:#04251E;font-size:12px;font-weight:600;box-shadow:0 8px 20px -8px rgba(0,0,0,.35)}
+
+/* pricing */
+.plan{position:relative;display:flex;flex-direction:column;gap:18px;padding:30px 26px;border-radius:28px;background:#ffffff;border:1px solid rgba(4,33,29,.1);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+.plan:hover,.yp-motion .stag.in > .plan:hover{transform:translateY(-6px);box-shadow:0 40px 80px -40px rgba(4,33,29,.35)}
+.plan.rec{background:radial-gradient(120% 80% at 80% 0%,#0A3A2F 0%,#04251E 60%);color:#EAF2EF;border-color:#C9A44C;box-shadow:0 0 0 1px rgba(201,164,76,.5),0 50px 90px -40px rgba(4,33,29,.7)}
+.plan ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px;font-size:14.5px;line-height:1.45}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.cmp{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14.5px}
+.cmp th,.cmp td{padding:16px 18px;border-bottom:1px solid rgba(4,33,29,.09);text-align:left;vertical-align:middle;line-height:1.4}
+.cmp thead th{font-weight:600;font-size:15px;border-bottom:1px solid rgba(4,33,29,.2)}
+.cmp tbody tr:last-child th,.cmp tbody tr:last-child td{border-bottom:0}
+.cmp tbody tr:hover th,.cmp tbody tr:hover td{background:rgba(4,33,29,.025)}
+.ck path{stroke-dasharray:30;stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1) .3s}
+.yp-motion .cmpw:not(.in) .ck path{stroke-dashoffset:30}
+
+/* responsive */
+@media (max-width: 960px){
+  .uf-grid{grid-template-columns:minmax(0,1fr)}
+  .yp-motion .uf-grid{grid-template-rows:auto auto;gap:0}
+  .yp-motion .uf-scene{height:44vh;order:-1}
+  .yp-motion .uf-panels{height:48vh}
+  .uf-stack{--ps:clamp(150px,34vw,240px)}
+  .uf-scene{height:460px}
+  .hs-track{grid-template-columns:minmax(0,1fr)}
+  .yp-motion .hs-slide{flex:0 0 86vw;grid-template-columns:minmax(0,1fr);gap:16px}
+  .two{grid-template-columns:minmax(0,1fr) !important}
+  .navmid{display:none !important}
+  .book{flex-direction:column;perspective:none}
+  .leaf,.leaf:first-child,.leaf:last-child{border-radius:18px;transform:none !important}
+  .book{gap:10px}
+  .prev{display:none}
+}
+@media (max-width: 960px){.yp-motion .uf-panel .prev{display:none}}
+@media (prefers-reduced-motion: reduce){
+  .zb,.flow,.pulse,.circ path,.rip,.drift,.orbit,.hot b,.glow,.spin,.room-in,.sg-core{animation:none !important}
+  .zb{opacity:1}
+}
+
+/* refinement */
+@keyframes ypAur{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,-24px) scale(1.14)}}
+.aur{position:absolute;border-radius:50%;filter:blur(30px);animation:ypAur 18s ease-in-out infinite}
+@keyframes ypFloor{to{background-position:0 72px,0 0}}
+.floor{position:absolute;left:-30%;right:-30%;bottom:-4%;height:44%;transform:perspective(620px) rotateX(72deg);transform-origin:50% 100%;background-image:linear-gradient(rgba(4,37,30,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(4,37,30,.13) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.6) 40%,transparent 92%);mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.6) 40%,transparent 92%);animation:ypFloor 5s linear infinite}
+.halo{position:absolute;left:50%;top:52%;width:min(980px,86%);height:360px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,255,255,1),rgba(243,227,179,.55) 45%,rgba(255,255,255,0));filter:blur(12px);pointer-events:none}
+.arc-card{-webkit-box-reflect:below 8px linear-gradient(transparent 64%,rgba(255,255,255,.30))}
+.ftag{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:-.01em;color:#0C1110;animation:ypFloat 6s ease-in-out infinite;animation-delay:var(--dl)}
+.fdot{width:8px;height:8px;border-radius:50%;display:block;box-shadow:0 0 0 4px rgba(4,37,30,.06)}
+.room-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 50%;filter:blur(2px) saturate(1.2);transform:scale(1.1)}
+@keyframes ypCardIn{from{opacity:0;transform:perspective(1200px) rotateY(-16deg) translateX(40px) scale(.94)}to{opacity:1;transform:none}}
+.room-card{width:min(440px,100%);border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 90px -10px var(--g),0 50px 90px -40px rgba(0,0,0,.8);animation:ypCardIn 1s cubic-bezier(.16,.8,.2,1) both}
+.room-card img{display:block;width:100%;height:auto}
+.amb{position:absolute;pointer-events:none;z-index:-1}
+@media (max-width: 760px){.ftag{display:none}}
+@media (prefers-reduced-motion: reduce){.aur,.floor,.ftag,.room-card{animation:none !important}}
+</style>
+</helmet>
+
+<div data-yp="1" class="yp" style="width: 100%; min-height: 100vh; position: relative">
+
+
+
+<!-- ================= HERO ================= -->
+<section id="top" data-hero="1" style="position: relative; padding-top: clamp(40px, 5.5vw, 76px); overflow: hidden; background: linear-gradient(180deg, #FFFFFF 0%, #FBFCFC 40%, #F1F4F3 78%, #FFFFFF 100%)">
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+<div class="aur" style="left: 6%; top: 4%; width: 520px; height: 420px; background: radial-gradient(closest-side, rgba(176,166,255,.30), rgba(176,166,255,0))"></div>
+<div class="aur" style="right: 4%; top: 0; width: 600px; height: 460px; background: radial-gradient(closest-side, rgba(233,212,154,.45), rgba(233,212,154,0)); animation-delay: -6s"></div>
+<div class="aur" style="left: 36%; top: 30%; width: 560px; height: 380px; background: radial-gradient(closest-side, rgba(150,210,190,.28), rgba(150,210,190,0)); animation-delay: -11s"></div>
+<div style="position: absolute; inset: 0; background-image: radial-gradient(rgba(4,37,30,.10) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(ellipse 60% 45% at 50% 22%, #000 10%, transparent 75%); mask-image: radial-gradient(ellipse 60% 45% at 50% 22%, #000 10%, transparent 75%)"></div>
+<div class="floor"></div>
+<div style="position: absolute; left: 50%; bottom: 30%; width: min(1200px, 92%); height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, rgba(201,164,76,0), rgba(201,164,76,.75), rgba(4,37,30,.35), rgba(201,164,76,.75), rgba(201,164,76,0))"></div>
+</div>
+
+<div class="wrap" style="position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 24px">
+<div class="pill glass hero-in" style="--d: .05s; border-color: rgba(255,255,255,.9)"><span class="dot"></span><span class="mono" style="font-size: 10.5px; color: #04251E">Product ecosystem</span><span style="width: 1px; height: 12px; background: rgba(4,37,30,.18)"></span><span class="mono" style="font-size: 10.5px; color: #56615E">Class 8 → college → career</span></div>
+<h1 class="disp" style="margin: 0; font-size: clamp(48px, 7vw, 108px); line-height: .96; letter-spacing: -.055em; font-weight: 500; color: #0C1110">
+<span class="ln"><span class="hero-in" style="--d: .12s">Ideas grow.</span></span>
+<span class="ln"><span class="hero-in gold-t" style="--d: .26s; padding-right: .04em">Students grow too.</span></span>
+</h1>
+<p class="lede hero-in" style="--d: .42s; text-align: center; max-width: 660px">One progressive journey, not a one-off workshop. Students spot a problem, practise weekly, learn deeply, build proof and keep a founder habit for life — with growth they can actually see.</p>
+<div class="hero-in" style="--d: .55s; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center">
+<a class="btn btn-p" href="#journey">Start the journey <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+<a class="btn btn-g glass" href="#demo">Book a demo</a>
+</div>
+</div>
+
+<div class="arc-wrap hero-in" style="--d: .35s; position: relative; margin-top: calc(var(--ch) * -0.42)">
+<div aria-hidden="true" class="halo"></div>
+<div class="arc-stage">
+<div class="arc-rig" data-rig="1">
+<div class="arc-card w" data-arc="1"><img src="{{img.founder}}" alt="Innovation Club game: create your founder"><div class="gl"></div><span class="tag">Think · Game</span></div>
+<div class="arc-card p" data-arc="1"><img src="{{img.today}}" alt="oneTAD Today screen"><div class="gl"></div></div>
+<div class="arc-card w" data-arc="1"><img src="{{img.techverse}}" alt="Techverse world page"><div class="gl"></div><span class="tag">Explore · Club 5.0</span></div>
+<div class="arc-card w" data-arc="1"><img src="{{img.roomSocial}}" alt="Social Impact Club room"><div class="gl"></div><span class="tag">Social Impact Club</span></div>
+<div class="arc-card p" data-arc="1"><img src="{{img.level}}" alt="Future Titans: choose your level"><div class="gl"></div></div>
+<div class="arc-card w" data-arc="1"><img src="{{img.districts}}" alt="The six districts"><div class="gl"></div><span class="tag">Six districts</span></div>
+<div class="arc-card w" data-arc="1"><img src="{{img.ssi}}" alt="SSI and XP profile"><div class="gl"></div><span class="tag">SSI growth</span></div>
+<div class="arc-card p" data-arc="1"><img src="{{img.trywall}}" alt="oneTAD Try wall"><div class="gl"></div></div>
+<div class="arc-card w" data-arc="1"><img src="{{img.zunnova}}" alt="Chatting with Zunnova"><div class="gl"></div><span class="tag">Zunnova™ AI</span></div>
+<div class="arc-card w" data-arc="1"><img src="{{img.roomCreator}}" alt="Creator Studio room"><div class="gl"></div><span class="tag">Creator Studio</span></div>
+<div class="arc-card p" data-arc="1"><img src="{{img.video}}" alt="Video lesson with chapter quiz"><div class="gl"></div></div>
+<div class="arc-card w" data-arc="1"><img src="{{img.roadmap}}" alt="Roadmap across five phases"><div class="gl"></div><span class="tag">Roadmap</span></div>
+<div class="arc-card w" data-arc="1"><img src="{{img.admin}}" alt="School admin: plant a problem"><div class="gl"></div><span class="tag">For schools</span></div>
+<div class="arc-card p" data-arc="1"><img src="{{img.coach}}" alt="oneTAD Zunnova coach"><div class="gl"></div></div>
+</div>
+</div>
+<div aria-hidden="true" class="ftag glass" style="left: clamp(12px, 7vw, 120px); top: 26%; --dl: 0s"><span class="fdot" style="background: #11463C"></span>Zunnova™ AI co-founder</div>
+<div aria-hidden="true" class="ftag glass" style="right: clamp(12px, 6vw, 110px); top: 18%; --dl: -2s"><span class="fdot" style="background: #C9A44C"></span>S.U.R.G.E.™ framework</div>
+<div aria-hidden="true" class="ftag glass" style="right: clamp(30px, 14vw, 240px); bottom: -2%; --dl: -4s"><span class="fdot" style="background: #4B5BFF"></span>SSI growth record</div>
+</div>
+
+<div class="wrap" style="position: relative; padding-top: clamp(20px, 3vw, 40px); padding-bottom: clamp(48px, 6vw, 80px)">
+<div class="glass two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; border-radius: 26px; padding: 24px clamp(20px, 3vw, 36px)">
+<div style="display: flex; gap: clamp(24px, 4vw, 56px); flex-wrap: wrap">
+<div><div class="disp" style="font-size: clamp(32px, 3.2vw, 46px); line-height: 1; color: #04251E">5,000+</div><div class="mono" style="color: #56615E; margin-top: 8px">Students</div></div>
+<div><div class="disp" style="font-size: clamp(32px, 3.2vw, 46px); line-height: 1; color: #04251E">1,200</div><div class="mono" style="color: #56615E; margin-top: 8px">Innovations</div></div>
+<div><div class="disp" style="font-size: clamp(32px, 3.2vw, 46px); line-height: 1"><span class="gold-t">58+</span></div><div class="mono" style="color: #56615E; margin-top: 8px">Experts</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
+<div class="mono" style="color: #56615E">In association with</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: baseline; font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: #0C1110">
+<span>IIT Kharagpur <span style="font-weight: 500; color: #7E611B; font-size: 13px">· Knowledge partner</span></span>
+<span>Startup India</span>
+<span>Association of Indian Principals</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= UNFOLD ================= -->
+<section id="journey" data-uf="1" class="uf">
+<a id="uf-a0" aria-hidden="true" tabindex="-1" style="position: absolute; top: 0"></a>
+<div class="uf-pin">
+<div class="wrap" style="width: 100%">
+<div class="uf-grid">
+<div class="uf-panels">
+<div class="uf-panel" data-ufp="-1">
+<div class="mono" style="color: #7E611B">The ecosystem · scroll to open it</div>
+<h2 class="disp h2" style="margin-top: 18px">Five stages.<br><span class="mute-t">One student, growing the whole way.</span></h2>
+<p class="lede" style="margin-top: 22px">Each stage is harder than the last and builds on it. Nothing resets — score, badges and work carry forward from a pixel city at 13 to a daily habit at work.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px">
+<span class="chip">01 Think</span><span class="chip">02 Explore</span><span class="chip">03 Create</span><span class="chip">04 Build</span><span class="chip">05 Lead</span>
+</div>
+</div>
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="5">
+<div class="uf-panel" data-ufp="{{s.k}}">
+<div style="display: flex; align-items: center; gap: 14px">
+<span class="disp" style="font-size: 64px; line-height: 1; color: {{s.c}}">{{s.num}}</span>
+<div>
+<div class="mono" style="color: #0C1110">{{s.verb}}</div>
+<div class="mono" style="color: #56615E; font-size: 10.5px; margin-top: 4px">{{s.status}}</div>
+</div>
+</div>
+<h3 class="disp" style="margin: 16px 0 0; font-size: clamp(32px, 3.2vw, 46px); line-height: 1; color: #0C1110">{{s.product}}</h3>
+<p class="lede" style="margin-top: 14px; font-size: 17px">{{s.line}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; align-items: center">
+<span class="chip">{{s.skills}}</span>
+<a href="{{s.href}}" style="font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px">Explore this stage <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></a>
+</div>
+<div class="prev" style="margin-top: 22px; --bg: {{s.bg}}; max-width: 400px"><img src="{{s.img}}" alt="{{s.alt}}"></div>
+</div>
+</sc-for>
+</div>
+<div style="position: relative">
+<div class="uf-scene" aria-hidden="true">
+<div style="position: absolute; inset: 8% 4%; background: radial-gradient(closest-side, rgba(233,212,154,.32), rgba(176,166,255,.12) 55%, rgba(255,255,255,0)); filter: blur(8px)"></div>
+<div class="amb-grid" style="-webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent)"></div>
+<div class="uf-shadow"></div>
+<div class="uf-stack" data-ufstack="1">
+<sc-for list="{{plates}}" as="p" hint-placeholder-count="5">
+<div class="uf-plate" data-plate="1" style="--c: {{p.c}}; transform: translateZ({{p.z}}px)">
+<div class="uf-edge"></div>
+<div class="uf-face"><img src="{{p.img}}" alt=""><div class="sheen"></div><span class="lab">{{p.lab}}</span></div>
+</div>
+</sc-for>
+<div class="uf-core" data-core="1" style="transform: translateZ(470px)">
+<div class="ce"></div>
+<div class="cf"><svg width="46%" height="46%" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="10" stroke="#04251E" stroke-width="1.8" stroke-dasharray="44 20"></circle><circle cx="13" cy="13" r="3.6" fill="#04251E"></circle></svg></div>
+</div>
+</div>
+</div>
+<div class="uf-rail" style="position: absolute; left: 50%; bottom: 6vh; transform: translateX(-50%); gap: 8px; align-items: center">
+<a href="#uf-a1" aria-label="Stage 01" style="padding: 12px 0"><span class="uf-tick" data-uft="0" style="display: block"></span></a>
+<a href="#uf-a2" aria-label="Stage 02" style="padding: 12px 0"><span class="uf-tick" data-uft="1" style="display: block"></span></a>
+<a href="#uf-a3" aria-label="Stage 03" style="padding: 12px 0"><span class="uf-tick" data-uft="2" style="display: block"></span></a>
+<a href="#uf-a4" aria-label="Stage 04" style="padding: 12px 0"><span class="uf-tick" data-uft="3" style="display: block"></span></a>
+<a href="#uf-a5" aria-label="Stage 05" style="padding: 12px 0"><span class="uf-tick" data-uft="4" style="display: block"></span></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<a id="uf-a1" aria-hidden="true" tabindex="-1" style="position: absolute; top: 24%"></a>
+<a id="uf-a2" aria-hidden="true" tabindex="-1" style="position: absolute; top: 38%"></a>
+<a id="uf-a3" aria-hidden="true" tabindex="-1" style="position: absolute; top: 52%"></a>
+<a id="uf-a4" aria-hidden="true" tabindex="-1" style="position: absolute; top: 66%"></a>
+<a id="uf-a5" aria-hidden="true" tabindex="-1" style="position: absolute; top: 79%"></a>
+</section>
+
+<!-- ================= STAGE 01 THINK ================= -->
+<section id="stage-1" data-hsec="1" class="hs px-bg">
+<div class="hs-pin">
+<div class="wrap" style="width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: clamp(24px, 3.5vh, 44px)">
+<div style="max-width: 640px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<span class="mono" style="color: #B4462F">Stage 01 · Think · Innovation Club game</span>
+<span class="pill" style="padding: 5px 11px; border-color: rgba(232,115,90,.35); color: #9A3A26"><span class="dot" style="background: #E8735A; box-shadow: 0 0 0 4px rgba(232,115,90,.18)"></span><span class="mono" style="font-size: 10px">Coming next</span></span>
+</div>
+<h2 class="disp h2" style="margin-top: 14px; font-size: clamp(38px, 4.4vw, 64px)">The first step is <span style="color: #C24E33">noticing.</span></h2>
+</div>
+<p class="lede" style="max-width: 440px; font-size: 16px">Students enter a pixel city of six districts, create a founder, find problems their teachers have planted, and work them through with Zunnova — an AI co-founder that asks rather than answers.</p>
+</div>
+<div style="overflow: visible">
+<div class="hs-track wrap" data-htrack="1">
+<div class="hs-slide">
+<div class="frame"><img src="{{img.founder}}" alt="Create your founder screen"></div>
+<div><div class="mono" style="color: #B4462F">01 / 05</div><h3 class="disp" style="font-size: 34px; margin: 8px 0 8px; line-height: 1">Create a founder</h3><p style="margin: 0; color: #3F4A47; line-height: 1.55">Every journey starts with a character the student designs — their identity in the city.</p></div>
+</div>
+<div class="hs-slide">
+<div class="frame"><img src="{{img.districts}}" alt="The six districts: Build, Future, Create, Think, Life, Explore"></div>
+<div><div class="mono" style="color: #B4462F">02 / 05</div><h3 class="disp" style="font-size: 34px; margin: 8px 0 8px; line-height: 1">Explore six districts</h3><p style="margin: 0 0 12px; color: #3F4A47; line-height: 1.55">Build, Future, Create, Think, Life and Explore — each district hides its own kind of problem.</p></div>
+</div>
+<div class="hs-slide">
+<div class="frame"><img src="{{img.city}}" alt="Multiplayer city square with the Top Founders and Spotters leaderboard"></div>
+<div><div class="mono" style="color: #B4462F">03 / 05</div><h3 class="disp" style="font-size: 34px; margin: 8px 0 8px; line-height: 1">Find planted problems</h3><p style="margin: 0; color: #3F4A47; line-height: 1.55">A shared city square, with Top Founders and Spotters on the leaderboard.</p></div>
+</div>
+<div class="hs-slide">
+<div class="frame"><img src="{{img.zunnova}}" alt="Chatting with Zunnova"></div>
+<div><div class="mono" style="color: #B4462F">04 / 05</div><h3 class="disp" style="font-size: 34px; margin: 8px 0 8px; line-height: 1">Solve with Zunnova</h3><p style="margin: 0; color: #3F4A47; line-height: 1.55">Coached through all five S.U.R.G.E.™ milestones — Spot, Unbundle, Reframe, Generate, Evaluate.</p></div>
+</div>
+<div class="hs-slide">
+<div class="frame"><img src="{{img.vault}}" alt="Resource library with the Resource Vault"></div>
+<div><div class="mono" style="color: #B4462F">05 / 05</div><h3 class="disp" style="font-size: 34px; margin: 8px 0 8px; line-height: 1">Unlock the Resource Vault</h3><p style="margin: 0; color: #3F4A47; line-height: 1.55">Books and guides open up as they level up.</p></div>
+</div>
+</div>
+</div>
+<div class="wrap" style="width: 100%; margin-top: 28px; display: flex; align-items: center; gap: 16px">
+<div style="flex: 1; height: 2px; background: rgba(232,115,90,.18); border-radius: 2px; overflow: hidden"><div data-hbar="1" style="height: 100%; width: 100%; background: #E8735A; transform-origin: 0 50%"></div></div>
+<span class="mono" style="color: #56615E; font-size: 10px">Screens from the game in development</span>
+</div>
+</div>
+</section>
+
+<!-- ================= STAGE 02 EXPLORE ================= -->
+<section id="stage-2" style="position: relative; padding: clamp(90px, 10vw, 150px) 0; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, #FFFFFF 0%, #F6F7FB 60%, #FFFFFF 100%)">
+<div class="amb" aria-hidden="true" style="right: -10%; top: -8%; width: 60%; height: 60%; background: radial-gradient(closest-side, rgba(110,100,255,.14), rgba(110,100,255,0))"></div>
+<div class="amb amb-grid" aria-hidden="true" style="-webkit-mask-image: radial-gradient(ellipse 50% 40% at 80% 10%, #000, transparent 70%); mask-image: radial-gradient(ellipse 50% 40% at 80% 10%, #000, transparent 70%)"></div>
+<div class="wrap">
+<div class="two" style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; align-items: end">
+<div class="rv mask">
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span class="mono" style="color: #4A3FB5">Stage 02 · Explore · Innovation Club 5.0</span><span class="pill" style="padding: 5px 11px"><span class="dot" style="background: #1F8A66; box-shadow: 0 0 0 4px rgba(31,138,102,.18)"></span><span class="mono" style="font-size: 10px">Live · from Titan Core</span></span></div>
+<h2 class="disp h2" style="margin-top: 16px"><span class="ln"><span>Growth comes from</span></span><span class="ln"><span style="--d: .1s; color: #4B3FC0">showing up every week.</span></span></h2>
+</div>
+<div class="rv up" style="display: flex; gap: clamp(24px, 4vw, 48px); justify-content: flex-start">
+<div><div class="disp" style="font-size: clamp(54px, 6vw, 88px); line-height: .9; color: #0C1110">156</div><div class="mono" style="color: #56615E; margin-top: 8px">missions / year</div></div>
+<div><div class="disp" style="font-size: clamp(54px, 6vw, 88px); line-height: .9; color: #0C1110">52</div><div class="mono" style="color: #56615E; margin-top: 8px">weeks / world</div></div>
+<div><div class="disp" style="font-size: clamp(54px, 6vw, 88px); line-height: .9; color: #0C1110">3</div><div class="mono" style="color: #56615E; margin-top: 8px">worlds</div></div>
+</div>
+</div>
+<p class="lede rv up" style="margin-top: 24px">Three worlds, a new mission every seven days. Each world's 52 missions climb from easy puzzles in Discover to independent innovation in Evolve.</p>
+
+<div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-top: clamp(56px, 6vw, 84px)">
+<div>
+<div class="mono" style="color: #7E611B">Rooms</div>
+<h3 class="disp" style="font-size: clamp(30px, 3.2vw, 46px); line-height: 1.05; margin: 12px 0 10px; letter-spacing: -.04em">Three worlds. <span class="mute-t">Endless possibilities.</span></h3>
+<p style="margin: 0; color: #3F4A47; font-size: 16px; line-height: 1.55">Start with one. Explore them all. Each club unlocks a new mission every seven days.</p>
+</div>
+<div role="group" aria-label="Choose a world" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; border-radius: 999px; background: rgba(4,37,30,.04); border: 1px solid rgba(4,37,30,.08)">
+<sc-for list="{{worlds}}" as="w" hint-placeholder-count="3">
+<button type="button" class="world-btn {{w.cls}}" aria-pressed="{{w.pressed}}" onClick="{{w.pick}}" style="background: {{w.btnBg}}"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{w.dot}}; box-shadow: 0 0 0 4px {{w.soft}}"></span>{{w.name}}</button>
+</sc-for>
+</div>
+</div>
+
+<div class="room" style="margin-top: 22px; background: {{roomBg}}">
+<sc-for list="{{worlds}}" as="world" hint-placeholder-count="1">
+<sc-if value="{{world.on}}" hint-placeholder-val="{{ true }}">
+<div class="room-in two" style="position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 580px">
+<img src="{{world.art}}" alt="" aria-hidden="true" class="room-art">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, {{world.shade}} 0%, {{world.shade2}} 48%, rgba(0,0,0,0) 100%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(50% 70% at 76% 52%, {{world.glow}}, rgba(0,0,0,0) 70%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%)"></div>
+<div style="position: relative; z-index: 2; padding: clamp(28px, 5vw, 64px); display: flex; flex-direction: column; justify-content: center; gap: 20px">
+<div class="mono" style="color: {{world.light}}">{{world.motto}}</div>
+<h3 class="disp" style="font-size: clamp(46px, 5.6vw, 84px); line-height: .95; margin: 0; color: #ffffff; letter-spacing: -.05em">{{world.name}}</h3>
+<p style="font-size: 19px; line-height: 1.45; color: #ffffff; margin: 0; max-width: 440px; font-weight: 500; letter-spacing: -.01em">{{world.lead}}</p>
+<p style="font-size: 16px; line-height: 1.6; color: #C3CBD6; margin: 0; max-width: 440px">{{world.desc}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px">
+<span class="chip" style="background: rgba(255,255,255,.08); color: #E8ECF2; border: 1px solid rgba(255,255,255,.12)">52 missions</span>
+<span class="chip" style="background: rgba(255,255,255,.08); color: #E8ECF2; border: 1px solid rgba(255,255,255,.12)">New mission every 7 days</span>
+<span class="chip" style="background: rgba(255,255,255,.08); color: #E8ECF2; border: 1px solid rgba(255,255,255,.12)">Discover → Evolve</span>
+</div>
+</div>
+<div style="position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(24px, 4vw, 48px)">
+<div class="room-card" style="--g: {{world.glow}}"><img src="{{world.card}}" alt="{{world.name}} room card in the Innovation Club: {{world.desc}}"></div>
+<div class="mono" style="color: rgba(255,255,255,.62); font-size: 9.5px; margin-top: 18px">Innovation Club · Rooms screen · example account</div>
+</div>
+</div>
+</sc-if>
+</sc-for>
+</div>
+
+<div class="two" style="display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(28px, 4vw, 56px); margin-top: clamp(56px, 7vw, 96px); align-items: center">
+<div style="position: relative">
+<div class="frame rv tilt"><div class="bar-top"><i></i><i></i><i></i><span class="mono" style="color: #8A9692; font-size: 9.5px; margin-left: 10px">Innovation Club 5.0 · Techverse</span></div><img src="{{img.techverse}}" alt="Techverse world page with progress and the mission library"></div>
+<div class="frame rv tilt" style="position: relative; width: 62%; margin: -16% 0 0 auto; transition-delay: .2s; box-shadow: 0 50px 90px -30px rgba(4,33,29,.55), 0 0 0 6px #ffffff"><img src="{{img.missions}}" alt="Spot and Shift mission cards: Code Assemble, Gravity Breaker, The Logic Vault and more"></div>
+</div>
+<div>
+<div class="mono" style="color: #4A3FB5">The weekly engagement model</div>
+<h3 class="disp" style="font-size: clamp(32px, 3.2vw, 46px); line-height: 1; margin: 14px 0 16px">Small, regular challenges that add up</h3>
+<p style="margin: 0; color: #3F4A47; line-height: 1.6; font-size: 16px">10–20 minute puzzles, arcade games and written challenges, each worth 10 XP and grouped by S.U.R.G.E. stage. Finished work goes to The Collective, where peers vote and completion is verified.</p>
+<div class="weeks rv" style="margin-top: 28px">
+<div style="display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 3px">
+<sc-for list="{{weeks}}" as="k" hint-placeholder-count="52"><div class="wk" style="--c: {{k.c}}; --dl: {{k.dl}}"><i></i></div></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; margin-top: 10px" class="mono"><span style="font-size: 9.5px; color: #56615E">Week 1 · Discover</span><span style="font-size: 9.5px; color: #56615E">Week 52 · Evolve</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= STAGE 03 CREATE ================= -->
+<section id="stage-3" style="position: relative; padding: clamp(90px, 10vw, 150px) 0; background: linear-gradient(180deg, #ffffff 0%, #F4F7F5 100%); overflow: hidden">
+<div class="amb-grid" aria-hidden="true" style="-webkit-mask-image: radial-gradient(ellipse 60% 70% at 25% 70%, #000, transparent 70%); mask-image: radial-gradient(ellipse 60% 70% at 25% 70%, #000, transparent 70%)"></div>
+<div aria-hidden="true" style="position: absolute; left: -10%; bottom: -10%; width: 70%; height: 70%; background: radial-gradient(closest-side, rgba(10,58,47,.10), rgba(201,164,76,.07) 55%, rgba(255,255,255,0))"></div>
+<div class="wrap" style="position: relative">
+<div class="rv mask" style="max-width: 900px">
+<div class="mono" style="color: #11463C">Stage 03 · Create · Future Titans™ app · Class 8–12</div>
+<h2 class="disp h2" style="margin-top: 16px"><span class="ln"><span>From a spotted problem</span></span><span class="ln"><span class="mute-t" style="--d: .1s">to a working MVP.</span></span></h2>
+</div>
+<p class="lede rv up" style="margin-top: 22px; max-width: 720px">The flagship programme, in association with IIT Kharagpur. Watch the module, prove it in a quiz, then talk it through with Zunnova — learning, reflection, AI guidance and practical application in one loop.</p>
+
+<div class="two" style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 4vw, 64px); margin-top: clamp(40px, 5vw, 70px); align-items: center">
+<div class="fan rv">
+<div class="phone" style="--x: -118%; --r: -9deg; --y: 30px; --dl: 0s"><img src="{{img.level}}" alt="Choose Your Level screen"></div>
+<div class="phone" style="--x: -39%; --r: -3deg; --y: 6px; --dl: .08s"><img src="{{img.video}}" alt="Video lesson with chapter quiz"></div>
+<div class="phone" style="--x: 39%; --r: 3deg; --y: 6px; --dl: .16s"><img src="{{img.command}}" alt="Club command centre with level and missions"></div>
+<div class="phone" style="--x: 118%; --r: 9deg; --y: 30px; --dl: .24s"><img src="{{img.profile}}" alt="Student profile with progress and SSI score"></div>
+</div>
+<div>
+<div class="stag rv" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 30px">
+<div class="mono" style="padding: 12px 14px; border-radius: 14px; background: #ffffff; border: 1px solid rgba(4,33,29,.09); color: #0C1110">01 · Choose level</div>
+<div class="mono" style="padding: 12px 14px; border-radius: 14px; background: #ffffff; border: 1px solid rgba(4,33,29,.09); color: #0C1110">02 · Learn + quiz</div>
+<div class="mono" style="padding: 12px 14px; border-radius: 14px; background: #ffffff; border: 1px solid rgba(4,33,29,.09); color: #0C1110">03 · Level up</div>
+<div class="mono" style="padding: 12px 14px; border-radius: 14px; background: #ffffff; border: 1px solid rgba(4,33,29,.09); color: #0C1110">04 · See progress</div>
+</div>
+<div class="mono" style="color: #7E611B; margin-bottom: 4px">Three levels</div>
+<div class="stag rv">
+<div class="lvl"><span class="disp" style="font-size: 30px; line-height: 1; color: #2E6B5E; grid-row: span 2">I</span><strong style="font-size: 17px">Beginner</strong><span style="color: #56615E; font-size: 14.5px">Start anywhere — pick the level that matches interest and skill.</span></div>
+<div class="lvl"><span class="disp" style="font-size: 30px; line-height: 1; color: #11463C; grid-row: span 2">II</span><strong style="font-size: 17px">Intermediate</strong><span style="color: #56615E; font-size: 14.5px">With Naisha Kapoor, founder of Trumsy.ai</span></div>
+<div class="lvl" style="border-bottom: 1px solid rgba(4,33,29,.11)"><span class="disp" style="font-size: 30px; line-height: 1; color: #04251E; grid-row: span 2">III</span><strong style="font-size: 17px">Advanced</strong><span style="color: #56615E; font-size: 14.5px">With Prof. Fred Katz, Johns Hopkins University</span></div>
+</div>
+<div class="two" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 26px">
+<div><div style="font-weight: 600; margin-bottom: 6px">Proof every chapter</div><div style="color: #56615E; font-size: 14.5px; line-height: 1.5">Each chapter ends in a 10-question quiz from the workbook.</div></div>
+<div><div style="font-weight: 600; margin-bottom: 6px">Built on a real book</div><div style="color: #56615E; font-size: 14.5px; line-height: 1.5">Modules follow “The Solution Seeker's Journey” by Naisha Kapoor.</div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= ZUNNOVA ================= -->
+<section id="zunnova" style="padding: clamp(40px, 5vw, 70px) clamp(12px, 2vw, 24px)">
+<div class="rv blur" style="max-width: 1360px; margin: 0 auto; border-radius: clamp(28px, 3vw, 44px); background: radial-gradient(80% 70% at 88% 0%, rgba(201,164,76,.14) 0%, rgba(201,164,76,0) 45%), radial-gradient(90% 80% at 85% 10%, #0A3A2F 0%, #04251E 55%, #03201A 100%); color: #EAF2EF; position: relative; overflow: hidden">
+<svg aria-hidden="true" viewBox="0 0 1200 700" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55" fill="none">
+<path class="flow" d="M-20 560 C 260 420, 420 640, 640 470 S 1000 300, 1220 380" stroke="#C9A44C" stroke-width="1.2"></path>
+<path class="flow" d="M-20 620 C 300 520, 520 700, 760 560 S 1060 470, 1220 520" stroke="#3FB8A9" stroke-width="1" style="animation-duration: 7s"></path>
+<path class="flow" d="M-20 140 C 240 260, 520 60, 760 180 S 1080 120, 1220 60" stroke="#E6CF8E" stroke-width=".8" style="animation-duration: 9s"></path>
+</svg>
+<div class="wrap two" style="position: relative; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(28px, 4vw, 64px); padding-top: clamp(56px, 7vw, 100px); padding-bottom: clamp(56px, 7vw, 100px); align-items: center">
+<div>
+<div class="mono" style="color: #E6CF8E">Zunnova™ AI · the thinking companion</div>
+<h2 class="disp h2" style="margin-top: 16px; color: #ffffff">An AI co-founder that <span class="gold-l">asks</span> rather than answers.</h2>
+<p class="lede" style="margin-top: 20px; color: #B9C9C4">Zunnova runs through every stage. It helps students explore problems, challenge their own assumptions and think for themselves — then makes the growth visible.</p>
+<div class="stag rv" style="display: flex; flex-direction: column; gap: 0; margin-top: 30px">
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid rgba(255,255,255,.12)"><span class="mono" style="color: #E6CF8E; font-size: 10.5px">In the game</span><span style="color: #DCE6E3; line-height: 1.5">Coaches each problem through all five S.U.R.G.E.™ milestones.</span></div>
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid rgba(255,255,255,.12)"><span class="mono" style="color: #E6CF8E; font-size: 10.5px">In the app</span><span style="color: #DCE6E3; line-height: 1.5">After each module and quiz, students talk the chapter through with Zunnova.</span></div>
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid rgba(255,255,255,.12)"><span class="mono" style="color: #E6CF8E; font-size: 10.5px">SSI score</span><span style="color: #DCE6E3; line-height: 1.5">Scores each chat across five dimensions, then steers the next one toward the student's weakest.</span></div>
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid rgba(255,255,255,.12); border-bottom: 1px solid rgba(255,255,255,.12)"><span class="mono" style="color: #E6CF8E; font-size: 10.5px">In oneTAD</span><span style="color: #DCE6E3; line-height: 1.5">Closes each day's try: did it work, was your guess right, what did you learn?</span></div>
+</div>
+</div>
+<div style="position: relative">
+<div class="frame" style="box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 60px 100px -40px rgba(0,0,0,.7)"><img src="{{img.zunnova}}" alt="Chatting with Zunnova in the Innovation Club game"></div>
+<div aria-hidden="true" style="position: relative; z-index: 2; margin: -44px 20px 0 auto; width: min(340px, 80%); display: flex; flex-direction: column; gap: 10px">
+<div class="zb glass" style="--dl: 0s; border-radius: 18px 18px 18px 6px; padding: 14px 16px; color: #0C1110; font-size: 14.5px; line-height: 1.4"><span class="mono" style="font-size: 9.5px; color: #11463C; display: block; margin-bottom: 4px">Zunnova</span>Did it work? Was your guess right?</div>
+<div class="zb" style="--dl: 1.2s; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end"><span class="chip" style="background: #E6CF8E; color: #141006">Worked</span><span class="chip" style="background: rgba(255,255,255,.14); color: #EAF2EF">Partly</span><span class="chip" style="background: rgba(255,255,255,.14); color: #EAF2EF">Didn't work</span></div>
+<div class="zb glass" style="--dl: 2.4s; border-radius: 18px 18px 18px 6px; padding: 14px 16px; color: #0C1110; font-size: 14.5px; line-height: 1.4"><span class="mono" style="font-size: 9.5px; color: #11463C; display: block; margin-bottom: 4px">Zunnova</span>What did you learn?</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= STAGE 04 BUILD ================= -->
+<section id="stage-4" style="position: relative; padding: clamp(90px, 10vw, 150px) 0; isolation: isolate; overflow: hidden">
+<div class="amb amb-grid" aria-hidden="true" style="-webkit-mask-image: radial-gradient(ellipse 50% 45% at 50% 55%, #000, transparent 72%); mask-image: radial-gradient(ellipse 50% 45% at 50% 55%, #000, transparent 72%)"></div>
+<div class="wrap">
+<div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: end">
+<div class="rv mask">
+<div class="mono" style="color: #7E611B">Stage 04 · Build · Portfolio &amp; national stage</div>
+<h2 class="disp h2" style="margin-top: 16px"><span class="ln"><span>Growth they can</span></span><span class="ln"><span class="gold-t" style="--d: .1s">show the world.</span></span></h2>
+</div>
+<p class="lede rv up">Stages 01–03 come together on one shareable page — Innovation Club journey, SSI growth, badges, completed missions and achievements — with a one-page College Readiness report to download.</p>
+</div>
+
+<div style="position: relative; margin-top: clamp(40px, 5vw, 70px)">
+<div aria-hidden="true" style="position: absolute; left: 10%; right: 10%; top: 20%; bottom: -10%; background: radial-gradient(closest-side, rgba(201,164,76,.22), rgba(255,255,255,0)); filter: blur(20px)"></div>
+<div class="book rv" style="position: relative">
+<div class="leaf f1" style="--dl: 0s; background: linear-gradient(160deg, #ffffff, #FBF8EF); box-shadow: 0 40px 80px -40px rgba(4,33,29,.35)">
+<div style="display: flex; justify-content: space-between; align-items: center"><span class="mono" style="color: #7E611B; font-size: 10px">Example portfolio</span><span class="mono" style="color: #56615E; font-size: 10px">01</span></div>
+<div style="display: flex; align-items: center; gap: 14px; margin-top: 28px">
+<div style="width: 60px; height: 60px; border-radius: 18px; background: linear-gradient(140deg, #11463C, #04251E); color: #E6CF8E; display: grid; place-items: center" class="disp"><span style="font-size: 32px">M</span></div>
+<div><div style="font-weight: 700; font-size: 20px">Maya</div><div style="color: #56615E; font-size: 13.5px">youngpreneurs.ai/p/maya</div></div>
+</div>
+<p class="disp" style="font-size: 21px; line-height: 1.3; letter-spacing: -.02em; margin: 24px 0; color: #0C1110">“CEO mindset. Building tech that fixes the canteen queue.”</p>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; border-top: 1px solid rgba(4,33,29,.1); padding-top: 16px">
+<div><div style="font-weight: 700; font-size: 18px">Lv 2</div><div class="mono" style="font-size: 9px; color: #56615E">Level</div></div>
+<div><div style="font-weight: 700; font-size: 18px">135</div><div class="mono" style="font-size: 9px; color: #56615E">XP</div></div>
+<div><div style="font-weight: 700; font-size: 18px">4</div><div class="mono" style="font-size: 9px; color: #56615E">Missions</div></div>
+<div><div style="font-weight: 700; font-size: 18px">3</div><div class="mono" style="font-size: 9px; color: #56615E">Badges</div></div>
+</div>
+</div>
+<div class="leaf f2" style="--dl: .25s; background: #ffffff; box-shadow: 0 40px 80px -40px rgba(4,33,29,.3)">
+<div style="display: flex; justify-content: space-between"><span class="mono" style="color: #7E611B; font-size: 10px">Innovation journey</span><span class="mono" style="color: #56615E; font-size: 10px">02</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 28px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 24px; height: 24px; border-radius: 50%; background: #11463C; display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" stroke="#E6CF8E" stroke-width="1.6" stroke-linecap="round"></path></svg></span><span style="font-weight: 600">Think</span><span style="margin-left: auto; color: #56615E; font-size: 13px">Done</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 24px; height: 24px; border-radius: 50%; background: #11463C; display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" stroke="#E6CF8E" stroke-width="1.6" stroke-linecap="round"></path></svg></span><span style="font-weight: 600">Explore</span><span style="margin-left: auto; color: #56615E; font-size: 13px">Done</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid #C9A44C; background: conic-gradient(#C9A44C 0 50%, #ffffff 50% 100%)"></span><span style="font-weight: 600">Create</span><span style="margin-left: auto; color: #7E611B; font-size: 13px">In progress</span></div>
+<div style="display: flex; align-items: center; gap: 12px; color: #56615E"><span style="width: 24px; height: 24px; border-radius: 50%; border: 1.5px dashed rgba(4,33,29,.3)"></span><span>Build</span></div>
+<div style="display: flex; align-items: center; gap: 12px; color: #56615E"><span style="width: 24px; height: 24px; border-radius: 50%; border: 1.5px dashed rgba(4,33,29,.3)"></span><span>Lead</span></div>
+</div>
+</div>
+<div class="leaf f3" style="--dl: .5s; background: linear-gradient(160deg, #04251E, #073329); color: #EAF2EF; box-shadow: 0 40px 80px -40px rgba(4,33,29,.5)">
+<div style="display: flex; justify-content: space-between"><span class="mono" style="color: #E6CF8E; font-size: 10px">College readiness</span><span class="mono" style="color: #9FB5AE; font-size: 10px">03</span></div>
+<div style="margin-top: 28px; padding: 18px; border-radius: 14px; border: 1px solid rgba(230,207,142,.35); background: rgba(255,255,255,.04)">
+<svg width="34" height="42" viewBox="0 0 34 42" fill="none" aria-hidden="true"><path d="M3 2h20l8 8v30H3z" stroke="#E6CF8E" stroke-width="1.5"></path><path d="M23 2v8h8M9 20h16M9 26h16M9 32h10" stroke="#E6CF8E" stroke-width="1.5"></path></svg>
+<div style="font-weight: 600; font-size: 17px; margin-top: 12px">One-page College Readiness report</div>
+<div style="color: #9FB5AE; font-size: 13.5px; margin-top: 6px; line-height: 1.5">Journey, SSI growth and achievements in one PDF.</div>
+</div>
+<a class="btn btn-gold" href="#demo" style="margin-top: 20px; width: 100%">College Readiness PDF</a>
+</div>
+</div>
+</div>
+
+<div class="two stag rv" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin-top: clamp(56px, 6vw, 80px)">
+<div style="border-top: 1px solid #0C1110; padding-top: 18px"><div class="mono" style="color: #56615E; font-size: 10px">Shareable</div><p style="margin: 10px 0 0; font-size: 17px; line-height: 1.45">A public link at <strong>youngpreneurs.ai/p/their-handle</strong>.</p></div>
+<div style="border-top: 1px solid #0C1110; padding-top: 18px"><div class="mono" style="color: #56615E; font-size: 10px; display: flex; gap: 8px; align-items: center"><svg width="14" height="16" viewBox="0 0 14 16" fill="none" aria-hidden="true"><path d="M7 1l6 2.5v4.2c0 3.6-2.6 6.4-6 7.3-3.4-.9-6-3.7-6-7.3V3.5z" stroke="#11463C" stroke-width="1.4"></path></svg>Safe for minors</div><p style="margin: 10px 0 0; font-size: 17px; line-height: 1.45">No full name, school, email or phone. Students choose what's visible.</p></div>
+<div style="border-top: 1px solid #C9A44C; padding-top: 18px"><div class="mono" style="color: #7E611B; font-size: 10px">The national stage</div><p style="margin: 10px 0 0; font-size: 17px; line-height: 1.45">The Future Titans™ Competition — IIT Kharagpur certification, incubation and cash prizes.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ================= STAGE 05 LEAD ================= -->
+<section id="stage-5" style="padding: clamp(20px, 3vw, 40px) clamp(12px, 2vw, 24px) clamp(60px, 7vw, 100px)">
+<div style="max-width: 1360px; margin: 0 auto; border-radius: clamp(28px, 3vw, 44px); background: linear-gradient(180deg, #121816 0%, #0B100F 100%); color: #EAF2EF; overflow: hidden; position: relative">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 52%; width: 760px; height: 760px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(63,184,169,.22), rgba(63,184,169,0))"></div>
+<div class="wrap" style="position: relative; padding-top: clamp(56px, 7vw, 100px); padding-bottom: clamp(56px, 7vw, 90px)">
+<div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: end">
+<div class="rv mask">
+<div class="mono" style="color: #7FD6CA">Stage 05 · Lead · oneTAD — One Try a Day · 18+</div>
+<h2 class="disp h2" style="margin-top: 16px; color: #ffffff"><span class="ln"><span>After school,</span></span><span class="ln"><span style="--d: .08s">the habit stays.</span></span><span class="ln"><span class="gold-l" style="--d: .16s">One try a day.</span></span></h2>
+</div>
+<p class="lede rv up" style="color: #B6C2BF">For college students, professionals and teams. Two minutes in the morning to open one small try, three at night to close it — worked or not.</p>
+</div>
+
+<div class="cov" style="margin-top: clamp(40px, 5vw, 64px)" aria-live="polite">
+<sc-for list="{{tads}}" as="t" hint-placeholder-count="5">
+<div class="phone" style="transform: translateX(-50%) {{t.tf}}; opacity: {{t.op}}; z-index: {{t.z}}; filter: {{t.fl}}"><img src="{{t.img}}" alt="oneTAD {{t.name}} screen"></div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 26px; text-align: center">
+<div role="group" aria-label="oneTAD screens" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center">
+<sc-for list="{{tads}}" as="t" hint-placeholder-count="5"><button type="button" class="tad-btn {{t.cls}}" aria-pressed="{{t.pressed}}" onClick="{{t.pick}}">{{t.name}}</button></sc-for>
+</div>
+<p style="margin: 0; max-width: 520px; color: #DCE6E3; font-size: 16px; line-height: 1.55; min-height: 50px">{{tad.desc}}</p>
+</div>
+
+<div class="two stag rv" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: clamp(36px, 4vw, 56px); background: rgba(255,255,255,.1); border-radius: 22px; overflow: hidden">
+<div style="background: #111715; padding: 26px"><div class="disp" style="font-size: 38px; color: #E6CF8E; line-height: 1">AM</div><div style="font-weight: 600; margin-top: 12px; font-size: 17px">Open a try.</div><div style="color: #A9B6B2; font-size: 14.5px; line-height: 1.5; margin-top: 6px">One concrete action, what might get in the way, honest odds.</div></div>
+<div style="background: #111715; padding: 26px"><div class="disp" style="font-size: 38px; color: #7FD6CA; line-height: 1">PM</div><div style="font-weight: 600; margin-top: 12px; font-size: 17px">Close it with Zunnova.</div><div style="color: #A9B6B2; font-size: 14.5px; line-height: 1.5; margin-top: 6px">Did it work? Was your guess right? What did you learn?</div></div>
+<div style="background: #111715; padding: 26px"><div class="disp" style="font-size: 38px; color: #ffffff; line-height: 1">WK</div><div style="font-weight: 600; margin-top: 12px; font-size: 17px">See the growth.</div><div style="color: #A9B6B2; font-size: 14.5px; line-height: 1.5; margin-top: 6px">Fill the ring, grow the Try wall from Explorer to Builder, compare guesses with reality.</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= GROWTH ================= -->
+<section id="growth" style="position: relative; padding: clamp(80px, 9vw, 140px) 0; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, #FFFFFF 0%, #F3F5F6 45%, #FFFFFF 100%)">
+<div class="amb" aria-hidden="true" style="left: 50%; top: 0; width: 900px; height: 420px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(160,175,190,.22), rgba(255,255,255,0))"></div>
+<div class="amb amb-grid" aria-hidden="true" style="-webkit-mask-image: radial-gradient(ellipse 55% 30% at 50% 8%, #000, transparent 75%); mask-image: radial-gradient(ellipse 55% 30% at 50% 8%, #000, transparent 75%)"></div>
+<div class="wrap">
+<div class="rv mask" style="text-align: center; display: flex; flex-direction: column; align-items: center">
+<div class="mono" style="color: #11463C">How growth is measured</div>
+<h2 class="disp h2" style="margin-top: 16px"><span class="ln"><span>Not marks.</span></span><span class="ln"><span class="mute-t" style="--d: .1s">A record of real growth.</span></span></h2>
+<p class="lede" style="margin-top: 20px; text-align: center">One growth record follows the student through every stage — visible to them, their parents and their school.</p>
+</div>
+
+<div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 32px); margin-top: clamp(44px, 5vw, 70px); align-items: stretch">
+<div class="glass bars rv" style="border-radius: 30px; padding: clamp(24px, 3vw, 40px); background: linear-gradient(160deg, #ffffff, #F3F7F5)">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div><div class="mono" style="color: #11463C">SSI score</div><h3 class="disp" style="font-size: clamp(28px, 2.6vw, 38px); line-height: 1.05; margin: 10px 0 0">Five dimensions, scored after every conversation</h3></div>
+<span class="pill" style="flex: none"><span class="mono" style="font-size: 9.5px; color: #7E611B">Example values</span></span>
+</div>
+<div class="two" style="display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 26px">
+<svg viewBox="0 0 300 300" role="img" aria-label="Radar chart of example SSI values across five dimensions" style="width: 100%; height: auto">
+<polygon points="150,30 264.1,112.9 220.6,247.1 79.4,247.1 35.9,112.9" fill="none" stroke="rgba(4,33,29,.14)"></polygon>
+<polygon points="150,90 207.1,131.5 185.3,198.5 114.7,198.5 92.9,131.5" fill="none" stroke="rgba(4,33,29,.1)"></polygon>
+<path d="M150 150 L150 30 M150 150 L264.1 112.9 M150 150 L220.6 247.1 M150 150 L79.4 247.1 M150 150 L35.9 112.9" stroke="rgba(4,33,29,.1)"></path>
+<polygon class="radar-poly" points="150,90 220.8,127 181,192.7 100.6,218 83.8,128.5" fill="rgba(17,70,60,.18)" stroke="#11463C" stroke-width="2"></polygon>
+<circle cx="150" cy="90" r="4" fill="#C9A44C"></circle><circle cx="220.8" cy="127" r="4" fill="#C9A44C"></circle><circle cx="181" cy="192.7" r="4" fill="#C9A44C"></circle><circle cx="100.6" cy="218" r="4" fill="#C9A44C"></circle><circle cx="83.8" cy="128.5" r="4" fill="#C9A44C"></circle>
+</svg>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{ssi}}" as="d" hint-placeholder-count="5">
+<div><div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px"><span style="font-weight: 600">{{d.name}}</span><span style="color: #56615E; font-variant-numeric: tabular-nums">{{d.v}}</span></div><div class="gbar"><i style="--v: {{d.pct}}; --dl: {{d.dl}}"></i></div></div>
+</sc-for>
+</div>
+</div>
+<p style="margin: 22px 0 0; color: #56615E; font-size: 14.5px; line-height: 1.55">Zunnova scores each chat across five dimensions, then steers the next one toward the student's weakest.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div class="frame rv wipe" style="flex: 1"><img src="{{img.ssi}}" alt="A student's SSI and XP profile: Self-Awareness, Understanding, Resilience, Growth and Leadership bars" style="height: 100%; object-fit: cover"></div>
+<div style="color: #56615E; font-size: 13px">The User SSI &amp; XP profile, as students see it.</div>
+</div>
+</div>
+
+<div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 32px); margin-top: clamp(20px, 3vw, 32px)">
+<figure class="rv tilt" style="margin: 0">
+<div class="frame"><img src="{{img.roadmap}}" alt="Roadmap across Discover, Think, Experiment, Create and Evolve"></div>
+<figcaption style="margin-top: 14px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap"><strong style="font-size: 17px">Roadmap</strong><span style="color: #56615E">Discover, Think, Experiment, Create, Evolve</span></figcaption>
+</figure>
+<figure class="rv tilt" style="margin: 0; transition-delay: .15s">
+<div class="frame"><img src="{{img.badges}}" alt="Badge collection with First Spark unlocked"></div>
+<figcaption style="margin-top: 14px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap"><strong style="font-size: 17px">37 badges</strong><span style="color: #56615E">First Spark to Triple Innovator</span></figcaption>
+</figure>
+</div>
+
+<div class="two stag rv" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin-top: clamp(48px, 5vw, 72px)">
+<div style="display: flex; gap: 16px"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 30l9-9 6 6 13-13" stroke="#11463C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M26 14h8v8" stroke="#C9A44C" stroke-width="1.8" stroke-linecap="round"></path></svg><div><div class="disp" style="font-size: 28px; line-height: 1">XP and levels</div><div style="color: #56615E; margin-top: 6px; line-height: 1.5">Every mission and module moves them up.</div></div></div>
+<div style="display: flex; gap: 16px"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="5" y="22" width="5" height="12" rx="1.5" fill="#11463C"></rect><rect x="13" y="17" width="5" height="17" rx="1.5" fill="#11463C"></rect><rect x="21" y="12" width="5" height="22" rx="1.5" fill="#11463C"></rect><rect x="29" y="6" width="5" height="28" rx="1.5" fill="#C9A44C"></rect></svg><div><div class="disp" style="font-size: 28px; line-height: 1">Streaks</div><div style="color: #56615E; margin-top: 6px; line-height: 1.5">Active days counted, so consistency shows.</div></div></div>
+<div style="display: flex; gap: 16px"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="14" stroke="#11463C" stroke-width="1.8"></circle><path d="M13 20.5l5 5 9-10" stroke="#C9A44C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div><div class="disp" style="font-size: 28px; line-height: 1">Verified work</div><div style="color: #56615E; margin-top: 6px; line-height: 1.5">Missions reviewed and marked complete.</div></div></div>
+</div>
+</div>
+</section>
+
+<!-- ================= SURGE ================= -->
+<section id="surge" style="padding: clamp(80px, 9vw, 130px) 0; background: linear-gradient(180deg, #F5F8F6 0%, #ffffff 100%); position: relative; overflow: hidden">
+<div class="wrap">
+<div class="two" style="display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 64px); align-items: center">
+<div>
+<div class="rv mask">
+<div class="mono" style="color: #7E611B">The thread through every stage</div>
+<h2 class="disp h2" style="margin-top: 16px"><span class="ln"><span>S.U.R.G.E.™</span></span><span class="ln"><span style="--d: .08s; color: #8A9491; font-size: .5em; letter-spacing: -.03em">The same five moves, bigger problems every time.</span></span></h2>
+</div>
+<p class="lede rv up" style="margin-top: 20px">One thinking framework connects the whole ecosystem: identify a problem, understand it, reframe it, generate a solution, then evaluate the outcome — and go round again.</p>
+<div class="stag rv" style="margin-top: 30px; display: flex; flex-direction: column">
+<div style="display: flex; gap: 14px; align-items: baseline; padding: 13px 0; border-top: 1px solid rgba(4,33,29,.1)"><span class="mono" style="font-size: 10px; color: #B4462F; width: 78px; flex: none">Game</span><span>A quest stage in the game.</span></div>
+<div style="display: flex; gap: 14px; align-items: baseline; padding: 13px 0; border-top: 1px solid rgba(4,33,29,.1)"><span class="mono" style="font-size: 10px; color: #4A3FB5; width: 78px; flex: none">Club</span><span>52 missions in the club.</span></div>
+<div style="display: flex; gap: 14px; align-items: baseline; padding: 13px 0; border-top: 1px solid rgba(4,33,29,.1)"><span class="mono" style="font-size: 10px; color: #11463C; width: 78px; flex: none">App</span><span>A chapter in the app.</span></div>
+<div style="display: flex; gap: 14px; align-items: baseline; padding: 13px 0; border-top: 1px solid rgba(4,33,29,.1); border-bottom: 1px solid rgba(4,33,29,.1)"><span class="mono" style="font-size: 10px; color: #0E7C7B; width: 78px; flex: none">oneTAD</span><span>A single day's try.</span></div>
+</div>
+</div>
+<div class="rv blur" style="position: relative; width: 100%; max-width: 580px; aspect-ratio: 1 / 1; margin: 0 auto">
+<svg aria-hidden="true" viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" fill="none">
+<circle cx="50" cy="50" r="42" stroke="rgba(4,33,29,.12)" stroke-width=".4"></circle>
+<circle cx="50" cy="50" r="31" stroke="rgba(201,164,76,.45)" stroke-width=".3" stroke-dasharray="1 1.6"></circle>
+<circle class="orbit" cx="50" cy="50" r="42" stroke="#C9A44C" stroke-width="1.1" stroke-linecap="round" pathLength="1000" transform="rotate(-90 50 50)"></circle>
+<path d="M50 8 L89.9 37 L74.7 84 L25.3 84 L10.1 37 Z" stroke="rgba(4,33,29,.08)" stroke-width=".3"></path>
+</svg>
+<div class="glass" style="position: absolute; left: 50%; top: 50%; width: 52%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; text-align: center; padding: 8%">
+<sc-for list="{{surge}}" as="sg" hint-placeholder-count="1"><sc-if value="{{sg.on}}" hint-placeholder-val="{{ true }}">
+<div class="sg-core">
+<div class="disp" style="font-size: clamp(64px, 8vw, 110px); line-height: .8; color: #04251E">{{sg.letter}}</div>
+<div style="font-weight: 700; font-size: clamp(15px, 1.5vw, 19px); margin-top: 12px">{{sg.name}}</div>
+<div style="color: #56615E; font-size: clamp(13px, 1.1vw, 15px); margin-top: 6px; line-height: 1.4">{{sg.desc}}</div>
+</div>
+</sc-if></sc-for>
+</div>
+<sc-for list="{{surge}}" as="n" hint-placeholder-count="5">
+<button type="button" class="sg-node {{n.cls}}" aria-pressed="{{n.pressed}}" aria-label="{{n.name}}" onClick="{{n.pick}}" style="left: {{n.x}}; top: {{n.y}}">{{n.letter}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= SCHOOLS ================= -->
+<section id="schools" style="position: relative; padding: clamp(80px, 9vw, 140px) 0; isolation: isolate; overflow: hidden">
+<div class="amb amb-grid" aria-hidden="true" style="-webkit-mask-image: radial-gradient(ellipse 40% 55% at 72% 50%, #000, transparent 72%); mask-image: radial-gradient(ellipse 40% 55% at 72% 50%, #000, transparent 72%)"></div>
+<div class="wrap">
+<div class="two" style="display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(28px, 4vw, 64px); align-items: center">
+<div>
+<div class="rv mask">
+<div class="mono" style="color: #11463C">For schools &amp; teachers</div>
+<h2 class="disp h2" style="margin-top: 16px; font-size: clamp(40px, 4.6vw, 66px)"><span class="ln"><span>See every student grow —</span></span><span class="ln"><span class="mute-t" style="--d: .1s">and shape what comes next.</span></span></h2>
+</div>
+<p class="lede rv up" style="margin-top: 20px">An ongoing innovation experience your school runs all year, not a single event. Plant a challenge anywhere in the city, set its district, S.U.R.G.E. stage and reward, then watch the class work through it.</p>
+<ul class="stag rv" style="list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-direction: column">
+<li style="display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid rgba(4,33,29,.1)"><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="#C9A44C"></circle><path d="M5.5 9.2l2.3 2.3 4.6-5" stroke="#11463C" stroke-width="1.6" stroke-linecap="round"></path></svg><span>Challenge creation for teachers and administrators</span></li>
+<li style="display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid rgba(4,33,29,.1)"><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="#C9A44C"></circle><path d="M5.5 9.2l2.3 2.3 4.6-5" stroke="#11463C" stroke-width="1.6" stroke-linecap="round"></path></svg><span>Class and individual SSI growth across the year</span></li>
+<li style="display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid rgba(4,33,29,.1)"><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="#C9A44C"></circle><path d="M5.5 9.2l2.3 2.3 4.6-5" stroke="#11463C" stroke-width="1.6" stroke-linecap="round"></path></svg><span>Expert sessions, inter-school hackathons and teacher training</span></li>
+<li style="display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid rgba(4,33,29,.1); border-bottom: 1px solid rgba(4,33,29,.1)"><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="#C9A44C"></circle><path d="M5.5 9.2l2.3 2.3 4.6-5" stroke="#11463C" stroke-width="1.6" stroke-linecap="round"></path></svg><span>A resource library sorted by S.U.R.G.E. stage — one admin panel for all of it</span></li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px">
+<a class="btn btn-p" href="mailto:prashant@youngpreneurs.ai">Book a school demo</a>
+<a class="btn btn-g" href="#pricing">See Bespoke</a>
+</div>
+</div>
+<div class="rv tilt" style="position: relative">
+<div aria-hidden="true" style="position: absolute; inset: -6% -4%; border-radius: 40px; background: linear-gradient(140deg, rgba(201,164,76,.18), rgba(17,70,60,.10)); filter: blur(2px)"></div>
+<div class="frame" style="position: relative"><div class="bar-top"><i></i><i></i><i></i><span class="mono" style="color: #8A9692; font-size: 9.5px; margin-left: 10px">Admin · Plant a problem</span></div>
+<div style="position: relative"><img src="{{img.admin}}" alt="Admin Plant a Problem panel with a city map and fields for title, issue, district, stage and reward">
+<div class="hot" aria-hidden="true" style="left: 26%; top: 48%"><b></b><i></i><span>Plant it anywhere in the city</span></div>
+<div class="hot" aria-hidden="true" style="left: 63%; top: 56%"><b style="animation-delay: .7s"></b><i></i><span>District + S.U.R.G.E. stage</span></div>
+<div class="hot" aria-hidden="true" style="left: 63%; top: 70%"><b style="animation-delay: 1.4s"></b><i></i><span>XP &amp; SSI reward</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section id="pricing" style="position: relative; padding: clamp(80px, 9vw, 130px) 0; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, #ffffff 0%, #F4F6F5 30%, #ffffff 100%)">
+<div class="amb" aria-hidden="true" style="left: 50%; top: 18%; width: 1100px; height: 700px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(233,212,154,.28), rgba(10,58,47,.05) 55%, rgba(255,255,255,0))"></div>
+<div class="wrap">
+<div class="rv mask" style="text-align: center; display: flex; flex-direction: column; align-items: center">
+<div class="mono" style="color: #7E611B">Plans</div>
+<h2 class="disp h2" style="margin-top: 16px"><span class="ln"><span>Pick how far</span></span><span class="ln"><span class="gold-t" style="--d: .1s">the journey goes.</span></span></h2>
+<p class="lede" style="margin-top: 20px; text-align: center">Every plan includes all three modules, Zunnova and the Future Titans Competition. Higher plans add the Innovation Club and more live, human support.</p>
+</div>
+
+<div class="stag rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: clamp(44px, 5vw, 64px); align-items: stretch">
+<div class="plan">
+<div class="mono" style="color: #56615E">Titan</div>
+<div><span class="disp" style="font-size: clamp(40px, 3.4vw, 50px); line-height: 1">₹1,500</span><div style="color: #3F4A47; font-size: 14px; margin-top: 6px">+ 18% GST · <strong>₹1,770 total</strong></div></div>
+<div class="mono" style="font-size: 10px; color: #11463C">Unlocks · Create · Build</div>
+<div style="font-weight: 600">The full learning programme</div>
+<ul>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.7" stroke-linecap="round"></path></svg>Beginner, Intermediate &amp; Advanced modules</li>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.7" stroke-linecap="round"></path></svg>Zunnova™ AI companion</li>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.7" stroke-linecap="round"></path></svg>Future Titans™ Competition — IIT Kharagpur certification, incubation &amp; cash prizes</li>
+</ul>
+<a class="btn btn-g" href="#demo" style="margin-top: auto">Choose Titan</a>
+</div>
+<div class="plan rec">
+<span class="mono" style="position: absolute; top: -13px; left: 26px; padding: 6px 12px; border-radius: 999px; background: linear-gradient(180deg, #F0DFAE, #C9A44C); color: #1E1806; font-size: 10px">Recommended</span>
+<div class="mono" style="color: #E6CF8E">Titan Core</div>
+<div><span class="disp" style="font-size: clamp(40px, 3.4vw, 50px); line-height: 1; color: #ffffff">₹3,499</span><div style="color: #B9C9C4; font-size: 14px; margin-top: 6px">incl. GST</div></div>
+<div class="mono" style="font-size: 10px; color: #7FD6CA">Unlocks · Explore · Create · Build</div>
+<div style="font-weight: 600; color: #ffffff">Everything in Titan, plus</div>
+<ul style="color: #DCE6E3">
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#E6CF8E" stroke-width="1.7" stroke-linecap="round"></path></svg>Innovation Club — weekly missions, challenges, community &amp; the planned virtual world</li>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#E6CF8E" stroke-width="1.7" stroke-linecap="round"></path></svg>Monthly trainer-led live session</li>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#E6CF8E" stroke-width="1.7" stroke-linecap="round"></path></svg>Quarterly expert webinar (4 / year)</li>
+</ul>
+<a class="btn btn-gold" href="#demo" style="margin-top: auto">Choose Titan Core</a>
+</div>
+<div class="plan">
+<div class="mono" style="color: #56615E">Titan+</div>
+<div><span class="disp" style="font-size: clamp(40px, 3.4vw, 50px); line-height: 1">₹5,499</span><div style="color: #3F4A47; font-size: 14px; margin-top: 6px">incl. GST</div></div>
+<div class="mono" style="font-size: 10px; color: #11463C">Unlocks · Explore · Create · Build</div>
+<div style="font-weight: 600">Everything in Titan Core, plus</div>
+<ul>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.7" stroke-linecap="round"></path></svg>Fortnightly live sessions (≈ 2 / month)</li>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.7" stroke-linecap="round"></path></svg>Bimonthly expert webinars (6 / year)</li>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.7" stroke-linecap="round"></path></svg>Quarterly group mentorship (groups of 5–10)</li>
+</ul>
+<a class="btn btn-g" href="#demo" style="margin-top: auto">Choose Titan+</a>
+</div>
+<div class="plan" style="background: linear-gradient(160deg, #FBF8EF, #ffffff); border-color: rgba(201,164,76,.45)">
+<div class="mono" style="color: #7E611B">Bespoke</div>
+<div><span class="disp" style="font-size: clamp(40px, 3.4vw, 50px); line-height: 1">Quotation</span><div style="color: #3F4A47; font-size: 14px; margin-top: 6px">tailored to your school</div></div>
+<div class="mono" style="font-size: 10px; color: #11463C">Unlocks · Every stage, on campus</div>
+<div style="font-weight: 600">For schools — the most support</div>
+<ul>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#7E611B" stroke-width="1.7" stroke-linecap="round"></path></svg>Weekly live sessions (≈ 4 / month)</li>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#7E611B" stroke-width="1.7" stroke-linecap="round"></path></svg>Monthly expert webinars &amp; monthly group mentorship</li>
+<li><svg class="tick" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.5" stroke="#7E611B" stroke-width="1.7" stroke-linecap="round"></path></svg>On-campus physical bootcamp</li>
+</ul>
+<a class="btn btn-p" href="mailto:prashant@youngpreneurs.ai" style="margin-top: auto">Get a quotation</a>
+</div>
+</div>
+
+<div class="cmpw rv" style="margin-top: clamp(48px, 5vw, 72px)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 18px"><h3 class="disp" style="font-size: clamp(30px, 3vw, 42px); margin: 0; line-height: 1">Compare every inclusion</h3><span class="mono" style="color: #56615E; font-size: 10px">Scroll sideways on small screens</span></div>
+<div style="overflow-x: auto; border-radius: 24px; border: 1px solid rgba(4,33,29,.1); background: #ffffff">
+<table class="cmp">
+<thead>
+<tr><th scope="col" style="width: 32%"><br></th><th scope="col" style="width: 17%">Titan</th><th scope="col" style="width: 17%; background: #04251E; color: #E6CF8E">Titan Core</th><th scope="col" style="width: 17%">Titan+</th><th scope="col" style="width: 17%">Bespoke</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 500">Beginner, Intermediate &amp; Advanced modules</th><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td style="background: rgba(4,33,29,.04)"><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td></tr>
+<tr><th scope="row" style="font-weight: 500">Zunnova™ AI companion</th><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td style="background: rgba(4,33,29,.04)"><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td></tr>
+<tr><th scope="row" style="font-weight: 500">Future Titans™ Competition</th><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td style="background: rgba(4,33,29,.04)"><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td></tr>
+<tr><th scope="row" style="font-weight: 500">Innovation Club — weekly missions, challenges &amp; community</th><td style="color: #8A9692">—</td><td style="background: rgba(4,33,29,.04)"><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#11463C" stroke-width="1.8" stroke-linecap="round"></path></svg></td></tr>
+<tr><th scope="row" style="font-weight: 500">Virtual world experience <span style="color: #7E611B; font-size: 12.5px">(planned)</span></th><td style="color: #8A9692">—</td><td style="background: rgba(4,33,29,.04)">Planned</td><td>Planned</td><td>Planned</td></tr>
+<tr><th scope="row" style="font-weight: 500">Live sessions</th><td style="color: #8A9692">—</td><td style="background: rgba(4,33,29,.04)">Monthly, trainer-led</td><td>Fortnightly (≈ 2 / month)</td><td>Weekly (≈ 4 / month)</td></tr>
+<tr><th scope="row" style="font-weight: 500">Expert webinars</th><td style="color: #8A9692">—</td><td style="background: rgba(4,33,29,.04)">Quarterly (4 / year)</td><td>Bimonthly (6 / year)</td><td>Monthly</td></tr>
+<tr><th scope="row" style="font-weight: 500">Group mentorship</th><td style="color: #8A9692">—</td><td style="background: rgba(4,33,29,.04); color: #8A9692">—</td><td>Quarterly (groups of 5–10)</td><td>Monthly</td></tr>
+<tr><th scope="row" style="font-weight: 500">On-campus physical bootcamp</th><td style="color: #8A9692">—</td><td style="background: rgba(4,33,29,.04); color: #8A9692">—</td><td style="color: #8A9692">—</td><td><svg class="tick ck" viewBox="0 0 18 18" fill="none" role="img" aria-label="Included"><path d="M4.5 9.2l3 3 6-6.5" stroke="#7E611B" stroke-width="1.8" stroke-linecap="round"></path></svg></td></tr>
+<tr><th scope="row" style="font-weight: 700">Price</th><td style="font-weight: 600">₹1,500 + 18% GST<br><span style="font-weight: 400; color: #56615E">₹1,770 total</span></td><td style="background: rgba(4,33,29,.04); font-weight: 600">₹3,499 incl. GST</td><td style="font-weight: 600">₹5,499 incl. GST</td><td style="font-weight: 600">Quotation</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 18px 0 0; color: #56615E; font-size: 13.5px; line-height: 1.6; max-width: 860px">Trainer-led sessions, expert webinars and group mentorship run as scheduled live sessions outside the platform. Cadence and calendar are confirmed at onboarding. Schools with a custom price agreed get full access.</p>
+</div>
+</div>
+</section>
+
+<!-- ================= DEMO CTA ================= -->
+<section id="demo" style="padding: clamp(20px, 3vw, 40px) clamp(12px, 2vw, 24px) clamp(40px, 5vw, 60px)">
+<div class="rv blur" style="max-width: 1360px; margin: 0 auto; border-radius: clamp(28px, 3vw, 44px); position: relative; overflow: hidden; background: linear-gradient(112deg, rgba(230,207,142,0) 28%, rgba(230,207,142,.09) 44%, rgba(230,207,142,0) 58%), radial-gradient(70% 90% at 50% 120%, #0A3A2F 0%, #04251E 62%), #04251E; color: #ffffff; text-align: center; box-shadow: inset 0 1px 0 rgba(230,207,142,.35), 0 60px 120px -60px rgba(4,37,30,.7)">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(rgba(230,207,142,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(230,207,142,.06) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 100%, #000, transparent 75%); mask-image: radial-gradient(ellipse 60% 70% at 50% 100%, #000, transparent 75%)"></div>
+<div aria-hidden="true" style="position: absolute; left: 10%; right: 10%; top: 0; height: 1px; background: linear-gradient(90deg, rgba(230,207,142,0), rgba(230,207,142,.7), rgba(230,207,142,0))"></div>
+<div class="wrap" style="position: relative; padding-top: clamp(70px, 9vw, 130px); padding-bottom: clamp(70px, 9vw, 130px); display: flex; flex-direction: column; align-items: center; gap: 22px">
+<div class="mono" style="color: #E6CF8E">Begin · Press start</div>
+<h2 class="disp" style="margin: 0; font-size: clamp(40px, 5.6vw, 82px); line-height: 1; letter-spacing: -.05em; max-width: 1000px">Give your students a journey, <span class="gold-l">not just an event.</span></h2>
+<p class="lede" style="color: #B9C9C4; text-align: center">A 30-minute walkthrough of all five stages — and how growth is tracked from the first spotted problem to a portfolio.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px">
+<a class="btn btn-gold" href="mailto:prashant@youngpreneurs.ai">Book a school demo</a>
+<a class="btn" href="#journey" style="color: #ffffff; border: 1px solid rgba(255,255,255,.25)">See the journey</a>
+</div>
+<div style="color: #9FB5AE; font-size: 14px">or write to <a href="mailto:prashant@youngpreneurs.ai" style="color: #E6CF8E">prashant@youngpreneurs.ai</a></div>
+</div>
+</div>
+</section>
+
+<footer class="wrap" style="padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; color: #56615E; font-size: 13.5px">
+<span>© 2026 Youngpreneurs · youngpreneurs.ai</span>
+<span class="mono" style="font-size: 10.5px">Think · Explore · Create · Build · Lead</span>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"animate":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":8000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { world: 0, tad: 0, surge: 0, tadManual: false, surgeManual: false };
+  }
+  componentDidMount() {
+    this.alive = true;
+    const root = document.querySelector('[data-yp]');
+    this.root = root;
+    if (!root) return;
+    const rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animate = this.props.animate !== false;
+    this.motion = animate && !rm && window.innerHeight < 1700;
+    if (this.motion) root.classList.add('yp-motion');
+    this.cards = Array.prototype.slice.call(root.querySelectorAll('[data-arc]'));
+    this.rv = Array.prototype.slice.call(root.querySelectorAll('.rv'));
+    this.uf = root.querySelector('[data-uf]');
+    this.stack = root.querySelector('[data-ufstack]');
+    this.core = root.querySelector('[data-core]');
+    this.hsec = root.querySelector('[data-hsec]');
+    this.htrack = root.querySelector('[data-htrack]');
+    this.hbar = root.querySelector('[data-hbar]');
+    this.rig = root.querySelector('[data-rig]');
+    this.hero = root.querySelector('[data-hero]');
+    this.lastAct = -9;
+    this.mx = 0; this.my = 0;
+    this.t0 = performance.now();
+    if (!this.motion) this.rv.forEach((e) => e.classList.add('in'));
+    this.onMove = (e) => { this.mx = e.clientX / window.innerWidth - 0.5; this.my = e.clientY / window.innerHeight - 0.5; };
+    window.addEventListener('pointermove', this.onMove, { passive: true });
+    const loop = (now) => {
+      if (!this.alive) return;
+      try { this.frame(now); } catch (err) {}
+      if (this.motion) this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+    if (!this.motion) { this.onResize = () => requestAnimationFrame(loop); window.addEventListener('resize', this.onResize); }
+    if (this.motion) {
+      this.timer = setInterval(() => {
+        const s = this.state;
+        const next = {};
+        if (!s.tadManual) next.tad = (s.tad + 1) % 5;
+        if (!s.surgeManual) next.surge = (s.surge + 1) % 5;
+        if (Object.keys(next).length) this.setState(next);
+      }, 4200);
+    }
+  }
+  componentWillUnmount() {
+    this.alive = false;
+    cancelAnimationFrame(this.raf);
+    clearInterval(this.timer);
+    window.removeEventListener('pointermove', this.onMove);
+    if (this.onResize) window.removeEventListener('resize', this.onResize);
+  }
+  frame(now) {
+    const vh = window.innerHeight, vw = window.innerWidth;
+    const clamp = (x) => Math.max(0, Math.min(1, x));
+    const t = this.motion ? now - this.t0 : 0;
+    const plates = Array.prototype.slice.call(this.root.querySelectorAll('[data-plate]'));
+    const panels = Array.prototype.slice.call(this.root.querySelectorAll('[data-ufp]'));
+    const ticks = Array.prototype.slice.call(this.root.querySelectorAll('[data-uft]'));
+
+    // hero arc
+    if (this.rig && this.cards.length) {
+      const R = Math.max(520, Math.min(1150, vw * 0.8));
+      if (!this.arcPos || this.arcR !== R || this.arcW !== vw) {
+        let acc = 0;
+        this.arcPos = this.cards.map((c) => { const w = c.offsetWidth || 200; const a = acc + w / 2; acc += w + 22; return a; });
+        this.arcTotal = acc; this.arcR = R; this.arcW = vw;
+      }
+      const shift = t * 0.022 + this.arcTotal * 0.5 - (this.arcPos[0] + this.arcPos[2]) / 2;
+      const lim = 1.05;
+      this.cards.forEach((c, i) => {
+        const tot = this.arcTotal;
+        const s = (((this.arcPos[i] + shift) % tot) + tot) % tot - tot / 2;
+        const a = s / R;
+        const op = clamp((lim - Math.abs(a)) / 0.28);
+        c.style.transform = 'translate(-50%,-50%) translateZ(' + R + 'px) rotateY(' + (-a * 57.2958) + 'deg) translateZ(' + (-R) + 'px)';
+        c.style.opacity = op;
+        c.style.visibility = op <= 0.01 ? 'hidden' : 'visible';
+      });
+      let hp = 0;
+      if (this.motion && this.hero) { const hr = this.hero.getBoundingClientRect(); hp = clamp(-hr.top / (hr.height || 1)); }
+      const tiltX = hp * 22 + (this.motion ? this.my * -5 : 0);
+      const tiltY = this.motion ? this.mx * 7 : 0;
+      this.rig.style.transform = 'translateY(' + (hp * 60) + 'px) rotateX(' + tiltX + 'deg) rotateY(' + tiltY + 'deg)';
+    }
+
+    if (this.motion) {
+      for (let i = 0; i < this.rv.length; i++) {
+        const e = this.rv[i];
+        if (e.classList.contains('in')) continue;
+        const r = e.getBoundingClientRect();
+        if (r.top < vh * 0.86 && r.bottom > 0) e.classList.add('in');
+      }
+    }
+
+    // unfold
+    if (this.uf && plates.length) {
+      let p = 1;
+      if (this.motion) { const r = this.uf.getBoundingClientRect(); p = clamp(-r.top / ((r.height - vh) || 1)); }
+      const e0 = this.motion ? clamp(p / 0.13) : 1;
+      const e = e0 * e0 * (3 - 2 * e0);
+      const act = this.motion ? (p < 0.13 ? -1 : Math.min(4, Math.floor((p - 0.13) / 0.172))) : -1;
+      const small = vw < 960;
+      const gap = (small ? 8 : 12) + e * (small ? 34 : Math.min(58, vh * 0.062));
+      const lift = small ? 40 : Math.min(72, vh * 0.075);
+      plates.forEach((pl, i) => {
+        let z = (4 - i) * gap;
+        if (act >= 0) { if (i < act) z += lift; else if (i === act) z += lift * 0.45; }
+        pl.style.transform = 'translateZ(' + z + 'px)';
+        pl.classList.toggle('act', i === act);
+        pl.classList.toggle('dim', act >= 0 && i !== act);
+      });
+      if (this.core) this.core.style.transform = 'translateZ(' + (5 * gap + 10 + e * 30 + (act >= 0 ? lift : 0)) + 'px)';
+      const zTop = 5 * gap + 40 + e * 30 + (act >= 0 ? lift : 0);
+      if (this.stack) this.stack.style.transform = 'translateY(' + (zTop * 0.42) + 'px) rotateX(' + (56 - e * 4) + 'deg) rotateZ(' + (-40 + p * 26) + 'deg)';
+      if (this.motion && act !== this.lastAct) {
+        panels.forEach((pn) => pn.classList.toggle('on', Number(pn.getAttribute('data-ufp')) === act));
+        ticks.forEach((tk) => tk.classList.toggle('on', Number(tk.getAttribute('data-uft')) === act));
+        this.lastAct = act;
+      }
+    }
+
+    // stage 01 horizontal
+    if (this.motion && this.hsec && this.htrack) {
+      const r = this.hsec.getBoundingClientRect();
+      const p = clamp(-r.top / ((r.height - vh) || 1));
+      const last = this.htrack.lastElementChild;
+      const max = last ? Math.max(0, last.offsetLeft + last.offsetWidth - vw + Math.min(120, vw * 0.06)) : 0;
+      this.htrack.style.transform = 'translate3d(' + (-p * max) + 'px,0,0)';
+      if (this.hbar) this.hbar.style.transform = 'scaleX(' + Math.max(0.02, p) + ')';
+    }
+  }
+  renderVals() {
+    const img = {
+      week: './assets/00e549dc087f43c986bd6e567d5647a9.jpg',
+      level: './assets/ba54a59f84a77bdca75ed2c9be861c72.jpg',
+      vault: './assets/c55bea700ac10318d901f9ea66585ea7.jpg',
+      districts: './assets/4d61d002188fb0e10f58f6547c41522a.jpg',
+      admin: './assets/79a6b8222690291062e662299f482150.jpg',
+      ssi: './assets/db9c6d813123a978fee9d7e6c204fb78.jpg',
+      command: './assets/4b58c0f13ba2a259cb7adfbb0285f04b.jpg',
+      close: './assets/2066c22264665666e90066f0c0dfa73d.jpg',
+      founder: './assets/dc9104fde0e1b7736f78e1cdc73ffff7.jpg',
+      today: './assets/2cf57477dc31625a5e45efbdfc5834af.jpg',
+      trywall: './assets/2e4aab1a66a524d89973a84c45a4abd3.jpg',
+      techverse: './assets/7500cf0bedeea6c4b3547aba1175f631.jpg',
+      video: './assets/9f850612f74ae6b4f0092b578f70aa36.jpg',
+      badges: './assets/0b0096b3db37a8a1d0ef0b39e9cc08b4.jpg',
+      coach: './assets/52122768da8a9f60cc52fdf4c35be926.jpg',
+      zunnova: './assets/cd79d08a6418d9973252a8bd121171db.jpg',
+      city: './assets/7d5968185a3a2f1d7766e717b5f8dc75.jpg',
+      profile: './assets/b6abd2bbccdbe1bff1f864f51c54b484.jpg',
+      roadmap: './assets/e60ce17b1a7a46983253b75e8f9ca49b.jpg',
+      missions: './assets/212d1d35c9192bfdab94efe91921e0e8.jpg',
+      roomTech: './assets/29d701885a354fb227b9e37f708d04dd.jpg',
+      roomSocial: './assets/c2c9198edac9eabb7a822527e538418a.jpg',
+      roomCreator: './assets/de5cac7ab3ef83bde708e08b7d7e8996.jpg',
+      artTech: './assets/3cbc51d3be8110ceb35cd58c366615f0.jpg',
+      artSocial: './assets/10716253a70f3a6f04b8c00aec00f648.jpg',
+      artCreator: './assets/36d139676f1de1e6d5147c181516f89b.jpg'
+    };
+    const stages = [
+      { k: 0, num: '01', verb: 'Think', status: 'Innovation Club game · Coming next', product: 'Innovation Club game', line: 'Create a founder, then find problems hidden across a pixel city of six districts — coached by Zunnova.', skills: 'Curiosity · observation', href: '#stage-1', img: img.districts, alt: 'The six districts', c: '#E8735A', bg: '#1A1F2E' },
+      { k: 1, num: '02', verb: 'Explore', status: 'Innovation Club 5.0 · Live · from Titan Core', product: 'Innovation Club 5.0', line: 'A new mission every seven days, in three worlds, all year — Techverse, Social Impact Club and Creator Studio.', skills: 'Problem-solving · consistency', href: '#stage-2', img: img.techverse, alt: 'Techverse world page', c: '#6D5BD0', bg: '#0F1A26' },
+      { k: 2, num: '03', verb: 'Create', status: 'Future Titans™ app · Class 8–12', product: 'Future Titans™ + Zunnova™', line: 'Modules, quizzes and Zunnova coaching with IIT mentorship — from a spotted problem to an MVP.', skills: 'Understanding · resilience', href: '#stage-3', img: img.video, alt: 'Video lesson with chapter quiz', c: '#11463C', bg: '#EEF3F1' },
+      { k: 3, num: '04', verb: 'Build', status: 'Portfolio & national stage', product: 'Portfolio & Future Titans™ Competition', line: 'A shareable profile and a College Readiness report — then the national stage.', skills: 'Confidence · self-belief', href: '#stage-4', img: img.profile, alt: 'Student profile with progress and SSI score', c: '#C9A44C', bg: '#F6F1E3' },
+      { k: 4, num: '05', verb: 'Lead', status: 'oneTAD · 18+', product: 'oneTAD — One Try a Day', line: 'One small try a day at college and at work, for college students, professionals and teams.', skills: 'Initiative · leadership', href: '#stage-5', img: img.today, alt: 'oneTAD Today screen', c: '#0E7C7B', bg: '#10201C' }
+    ];
+    const plates = stages.map((s, i) => ({ c: s.c, img: s.img, lab: s.num + ' · ' + s.verb.toUpperCase(), z: (4 - i) * 84 }));
+
+    const W = [
+      { name: 'Techverse', motto: 'Decode. Build. Innovate.', lead: 'Emerging technologies, innovation and future possibilities.', desc: 'Explore AI, programming, robotics, digital products and systems.', c: '#2F5BFF', dot: '#2F5BFF', soft: 'rgba(47,91,255,.18)', light: '#9DB0FF', glow: 'rgba(61,110,255,.50)', shade: 'rgba(5,10,28,.97)', shade2: 'rgba(5,10,28,.72)', bg: '#070E22', art: img.artTech, card: img.roomTech },
+      { name: 'Social Impact Club', motto: 'Discover. Act. Change.', lead: 'Real-world social and environmental challenges, and meaningful solutions.', desc: 'Investigate real problems, play impact games, build prototypes and make small positive changes.', c: '#1A7F55', dot: '#2FB57A', soft: 'rgba(47,181,122,.18)', light: '#86E3B2', glow: 'rgba(60,200,140,.40)', shade: 'rgba(4,18,16,.97)', shade2: 'rgba(4,18,16,.70)', bg: '#06140F', art: img.artSocial, card: img.roomSocial },
+      { name: 'Creator Studio', motto: 'Imagine. Create. Express.', lead: 'Creative thinking, storytelling, communication and entrepreneurial expression.', desc: 'Explore photography, writing, design, pitching, storytelling and original products.', c: '#6D3FF0', dot: '#8B5CF6', soft: 'rgba(139,92,246,.18)', light: '#C7B0FF', glow: 'rgba(150,100,255,.48)', shade: 'rgba(14,8,30,.97)', shade2: 'rgba(14,8,30,.70)', bg: '#0F0A1F', art: img.artCreator, card: img.roomCreator }
+    ];
+    const wi = this.state.world;
+    const worlds = W.map((w, i) => Object.assign({}, w, { on: i === wi, cls: i === wi ? 'on' : '', pressed: i === wi ? 'true' : 'false', btnBg: i === wi ? w.c : 'transparent', pick: () => this.setState({ world: i }) }));
+    const roomBg = W[wi].bg;
+
+    const phases = ['#9FB8AF', '#6E978A', '#3F7566', '#1F5A4C', '#04251E'];
+    const weeks = [];
+    for (let i = 0; i < 52; i++) weeks.push({ c: phases[Math.min(4, Math.floor(i / 10.4))], dl: (i * 0.018).toFixed(3) + 's' });
+
+    const T = [
+      { name: 'Today', img: img.today, desc: 'Open one small try in the morning — the weekly ring fills as each try closes.' },
+      { name: 'Close', img: img.close, desc: 'Close it at night with Zunnova: did it work, was your guess right, what did you learn?' },
+      { name: 'Try wall', img: img.trywall, desc: 'Every closed try counts, worked or not — the Try wall grows from Explorer to Builder.' },
+      { name: 'Week', img: img.week, desc: 'Your week: compare your guesses with what actually happened.' },
+      { name: 'Coach', img: img.coach, desc: 'Talk it through with Zunnova as a coach, any time.' }
+    ];
+    const ti = this.state.tad;
+    const tads = T.map((x, i) => {
+      const d = i - ti; const ad = Math.abs(d);
+      return {
+        name: x.name, img: x.img,
+        tf: 'translateX(' + (d * 70) + '%) scale(' + (1 - ad * 0.12).toFixed(2) + ') rotateY(' + (-d * 12) + 'deg)',
+        op: ad > 2 ? 0 : (1 - ad * 0.28).toFixed(2), z: 10 - ad, fl: ad === 0 ? 'none' : 'saturate(.6) brightness(.75)',
+        cls: i === ti ? 'on' : '', pressed: i === ti ? 'true' : 'false',
+        pick: () => this.setState({ tad: i, tadManual: true })
+      };
+    });
+
+    const vals = [['Self-Awareness', 50], ['Understanding', 62], ['Resilience', 44], ['Growth', 70], ['Entrepreneurial Leadership', 58]];
+    const ssi = vals.map((v, i) => ({ name: v[0], v: v[1], pct: v[1] + '%', dl: (0.15 + i * 0.12).toFixed(2) + 's' }));
+
+    const S = [
+      { letter: 'S', name: 'Spot & Shift', desc: 'Notice a real, everyday problem.', x: '50%', y: '8%' },
+      { letter: 'U', name: 'Unbundle & Understand', desc: 'Break it into workable parts.', x: '89.9%', y: '37%' },
+      { letter: 'R', name: 'Reframe & Run', desc: 'Find a new angle, test it fast.', x: '74.7%', y: '84%' },
+      { letter: 'G', name: 'Generate & Go', desc: 'Turn the idea into an MVP.', x: '25.3%', y: '84%' },
+      { letter: 'E', name: 'Evaluate & Empower', desc: 'Reflect, measure, lift others.', x: '10.1%', y: '37%' }
+    ];
+    const si = this.state.surge;
+    const surge = S.map((n, i) => Object.assign({}, n, { on: i === si, cls: i === si ? 'on' : '', pressed: i === si ? 'true' : 'false', pick: () => this.setState({ surge: i, surgeManual: true }) }));
+
+    return { img, stages, plates, worlds, roomBg, weeks, tads, tad: T[ti], ssi, surge };
+  }
+}
+</script>
+</body>
+</html>
