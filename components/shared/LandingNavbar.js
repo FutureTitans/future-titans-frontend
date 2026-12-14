@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const NAV_LINKS = [
   { label: 'About', href: '/about-us' },
+  { label: 'Products', href: '/products' },
   { label: 'Future Titans', href: '/future-titans' },
   { label: 'For Parents', href: '/for-parents' },
   { label: 'Schools', href: '/for-schools' },

@@ -6,7 +6,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { removeAuthToken, isStudent, isAdmin } from '@/lib/auth';
 import { auth } from '@/lib/api';
-import { Menu, X, LogOut, User, LayoutDashboard, LayoutGrid, BookOpen, Compass, Flag, GraduationCap, Shield, Newspaper, Lightbulb, Lock } from 'lucide-react';
+import { Menu, X, LogOut, User, LayoutDashboard, LayoutGrid, BookOpen, Compass, Flag, GraduationCap, Shield, Newspaper, Lightbulb, Lock, Package } from 'lucide-react';
 import Image from 'next/image';
 
 const HEX_CLIP = 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)';
@@ -17,6 +17,7 @@ const studentNavItems = [
   { href: '/student/innovation-club', label: 'Innovation Club', Icon: Compass, lockForDemo: true, paidOnly: true },
   { href: '/student/submission', label: 'Build an Idea', Icon: Lightbulb },
   { href: '/student/profile', label: 'My Titan Journey', Icon: Flag },
+  { href: '/products', label: 'Products', Icon: Package },
 ];
 
 export default function Navbar() {
@@ -72,7 +73,7 @@ export default function Navbar() {
 
   const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
 
-  const publicPages = ['/', '/about-us', '/team', '/for-parents', '/for-schools', '/future-titans', '/academy', '/success-stories', '/media', '/contact', '/innovation-club', '/signup'];
+  const publicPages = ['/', '/about-us', '/team', '/for-parents', '/for-schools', '/future-titans', '/academy', '/success-stories', '/media', '/contact', '/innovation-club', '/signup', '/products'];
   // Auth pages are self-contained (own "Back to Home" header) — never show the app navbar,
   // otherwise a stale/valid session renders the logged-in bar over the login form.
   const authPages = ['/login', '/forgot-password', '/reset-password'];
