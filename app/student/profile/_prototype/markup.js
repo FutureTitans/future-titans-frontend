@@ -22,9 +22,11 @@ const I = {
   box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
   trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4m-4 4h8m-6-4h4"/></svg>',
   bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.9 2.3-5 .2 1.6 1 2.6 2 3C11 8.5 11.3 5 12 2z"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
 };
 
-export function buildMarkup() {
+export function buildMarkup({ streak = 0, ssi = 0 } = {}) {
   return `
 <div class="scene"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="orb cursor" id="cursorOrb"></div></div>
 
@@ -37,6 +39,9 @@ export function buildMarkup() {
     <a class="rail-link" href="${R.club}" data-nav title="Innovation Club">${I.users}<span>Innovation Club</span></a>
     <a class="rail-link" href="${R.products}" data-nav title="Products">${I.box}<span>Products</span></a>
     <a class="rail-link" href="${R.dashboard}#game" data-nav title="Catch Zunnova">${I.trophy}<span>Catch Zunnova</span></a>
+    <div class="rail-sep" aria-hidden="true"></div>
+    <a class="rail-stat stat-streak" href="${R.profile}" data-nav title="Learning streak">${I.flame}<b>${streak}</b><span>Day streak</span></a>
+    <a class="rail-stat stat-ssi" href="${R.profile}" data-nav title="SSI score">${I.bolt}<b>${ssi}</b><span>SSI score</span></a>
   </nav>
   <a class="rail-cta" href="${R.submission}" data-nav title="Build an Idea">${I.bulb}<span>Build an Idea</span></a>
 </aside>

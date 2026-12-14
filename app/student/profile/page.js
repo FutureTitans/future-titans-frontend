@@ -62,6 +62,7 @@ function toInitialData(profile, modulesList, submitted, paidOverride) {
     city: profile?.city || '',
     country: profile?.country || '',
     ssi: Math.max(0, Math.min(100, Math.round(Number(profile?.ssiScore) || 0))),
+    streak: Number(profile?.streak?.count) || 0,
     bio: profile?.bio || '',
     photo: profile?.profilePicture || null,
     modulesStarted: started,
@@ -102,7 +103,7 @@ export default function StudentProfilePage() {
       const paid = typeof pay?.isPaid === 'boolean' ? pay.isPaid : undefined;
       dataRef.current = toInitialData(profile || {}, modulesList, submitted, paid);
 
-      setHtml(buildMarkup());
+      setHtml(buildMarkup({ streak: dataRef.current.streak, ssi: dataRef.current.ssi }));
       setReady(true);
     })();
 

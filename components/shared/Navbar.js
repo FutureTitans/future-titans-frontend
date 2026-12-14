@@ -83,6 +83,7 @@ export default function Navbar() {
   if (pathname === '/student/modules') return null; // redesigned Learn page has its own rail + top bar
   if (pathname === '/student/submission') return null; // redesigned Build an Idea page has its own rail + top bar
   if (pathname === '/student/profile') return null; // redesigned My Profile page has its own rail + top bar
+  if (pathname === '/products') return null; // products page uses the portal side rail, not the top navbar
   if (pathname?.startsWith('/p/')) return null; // public portfolio sites render standalone
   if (!mounted) return null;
 

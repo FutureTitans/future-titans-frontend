@@ -144,9 +144,9 @@ export default function StudentDashboard() {
   // Run the prototype behaviour once the markup is in the DOM; clean up on unmount.
   useEffect(() => {
     if (!html || !rootRef.current) return undefined;
-    const cleanup = initDashboard(rootRef.current);
+    const cleanup = initDashboard(rootRef.current, { onNav: (href) => router.push(href) });
     return cleanup;
-  }, [html]);
+  }, [html, router]);
 
   return <div id="yp-dash" ref={rootRef} dangerouslySetInnerHTML={{ __html: html }} />;
 }

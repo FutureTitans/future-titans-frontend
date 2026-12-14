@@ -67,7 +67,9 @@ export default function StudentSubmissionPage() {
       const user = getUser();
       const name = (user?.name || 'Titan').trim().split(' ')[0] || 'Titan';
       const initial = (name[0] || 'T').toUpperCase();
-      setHtml(buildMarkup({ name, initial }));
+      const streak = Number(profile?.streak?.count) || 0;
+      const ssi = Math.max(0, Math.min(100, Math.round(Number(profile?.ssiScore) || 0)));
+      setHtml(buildMarkup({ name, initial, streak, ssi }));
       setReady(true);
     })();
 

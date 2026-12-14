@@ -8,7 +8,7 @@
 // is suppressed on this route (components/shared/Navbar.js), and GlobalAIChat already is.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { modules, payment } from '@/lib/api';
+import { modules, payment, auth } from '@/lib/api';
 import { isStudent } from '@/lib/auth';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import {
@@ -24,6 +24,7 @@ export default function StudentModulesPage() {
   const router = useRouter();
   const [modulesList, setModulesList] = useState([]);
   const [paymentStatus, setPaymentStatus] = useState(null);
+  const [railStats, setRailStats] = useState({ streak: 0, ssi: 0 });
   const [loading, setLoading] = useState(true);
   const containerRef = useRef(null);
 
@@ -40,13 +41,18 @@ export default function StudentModulesPage() {
     let cancelled = false;
     (async () => {
       try {
-        const [modulesData, paymentData] = await Promise.all([
+        const [modulesData, paymentData, profileData] = await Promise.all([
           modules.getAll().catch(() => []),
           payment.getPaymentStatus().catch(() => null),
+          auth.getProfile().catch(() => null),
         ]);
         if (cancelled) return;
         setModulesList(Array.isArray(modulesData) ? modulesData : []);
         setPaymentStatus(paymentData);
+        setRailStats({
+          streak: Number(profileData?.streak?.count) || 0,
+          ssi: Math.max(0, Math.min(100, Math.round(Number(profileData?.ssiScore) || 0))),
+        });
       } catch (err) {
         console.error('Failed to load learn page:', err);
       } finally {
@@ -60,8 +66,8 @@ export default function StudentModulesPage() {
 
   const html = useMemo(() => {
     if (loading) return '';
-    return buildLearnHtml(normalized, { isPaid: !!paymentStatus?.isPaid });
-  }, [loading, normalized, paymentStatus]);
+    return buildLearnHtml(normalized, { isPaid: !!paymentStatus?.isPaid, streak: railStats.streak, ssi: railStats.ssi });
+  }, [loading, normalized, paymentStatus, railStats]);
 
   useEffect(() => {
     if (loading) return undefined;

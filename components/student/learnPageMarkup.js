@@ -76,6 +76,15 @@ export const LEARN_PAGE_STYLE = `
 #yp-learn .rail-link.active svg{color:var(--r-gold-l)}
 #yp-learn .rail-link.active::after{content:"";position:absolute;left:-10px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--r-gold)}
 #yp-learn .rail-cta{background:var(--r-gold-grad);color:var(--r-forest-2);box-shadow:0 8px 20px -8px rgba(212,175,55,.8)}
+#yp-learn .rail-sep{height:1px;margin:10px 8px 6px;background:rgba(14,42,27,.1);flex:none}
+#yp-learn .rail-stat{position:relative;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;font-family:var(--UI);font-weight:800;color:var(--ink-2);white-space:nowrap;transition:background .25s}
+#yp-learn .rail-stat:hover{background:rgba(14,42,27,.06)}
+#yp-learn .rail-stat svg{font-size:19px;flex:none}
+#yp-learn .rail-stat b{font-size:15px;color:var(--r-forest);min-width:12px}
+#yp-learn .rail-stat span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sage,#6b7d71);font-weight:700;opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s var(--ease)}
+#yp-learn .rail:hover .rail-stat span,#yp-learn .rail:focus-within .rail-stat span{opacity:1;transform:none}
+#yp-learn .rail-stat.stat-streak svg{color:#c4683f}
+#yp-learn .rail-stat.stat-ssi svg{color:var(--gold-d,#a8852a)}
 
 /* mobile dock (shown ≤920px) */
 #yp-learn .dock{display:none}
@@ -449,6 +458,8 @@ const SPRITE = `
   <symbol id="yl-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="yl-trophy" viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4m-4 4h8m-6-4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="yl-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="yl-flame" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.9 2.3-5 .2 1.6 1 2.6 2 3C11 8.5 11.3 5 12 2z" fill="currentColor"/></symbol>
+  <symbol id="yl-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></symbol>
 </defs></svg>`;
 
 function railHtml(R) {
@@ -461,6 +472,9 @@ function railHtml(R) {
     <a href="${R.club}" class="rail-link" data-nav title="Innovation Club"><svg><use href="#yl-users"/></svg><span>Innovation Club</span></a>
     <a href="${R.products}" class="rail-link" data-nav title="Products"><svg><use href="#yl-box"/></svg><span>Products</span></a>
     <a href="${R.dashboard}#game" class="rail-link" data-nav title="Catch Zunnova"><svg><use href="#yl-trophy"/></svg><span>Catch Zunnova</span></a>
+    <div class="rail-sep" aria-hidden="true"></div>
+    <a href="${R.profile}" class="rail-stat stat-streak" data-nav title="Learning streak"><svg><use href="#yl-flame"/></svg><b>${streak}</b><span>Day streak</span></a>
+    <a href="${R.profile}" class="rail-stat stat-ssi" data-nav title="SSI score"><svg><use href="#yl-bolt"/></svg><b>${ssi}</b><span>SSI score</span></a>
   </nav>
   <a href="${R.submission}" class="rail-cta" data-nav title="Build an Idea"><svg><use href="#yl-bulb"/></svg><span>Build an Idea</span></a>
 </aside>
@@ -483,7 +497,7 @@ const ROUTES = {
 };
 
 export function buildLearnHtml(norm, opts = {}) {
-  const { isPaid = false } = opts;
+  const { isPaid = false, streak = 0, ssi = 0 } = opts;
   const n = norm.length || 3;
   const doneCount = norm.filter((m) => m.done).length;
   const unlocked = doneCount > 0;

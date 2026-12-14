@@ -427,3 +427,15 @@
   #yp-profile .dock a.active{color:#0e2a1b}
   #yp-profile .dock-main{width:56px;height:56px;margin-top:-30px;border-radius:18px !important;background:linear-gradient(135deg,#f5d76e,#d4af37 50%,#b8952e) !important;color:#0a1e13 !important;display:grid !important;place-items:center;box-shadow:0 12px 26px -8px rgba(212,175,55,.9)}
 }
+
+/* ===== addendum (hand-authored): rail streak + SSI stats ===== */
+#yp-profile .rail-sep{height:1px;margin:10px 8px 6px;background:rgba(15,42,28,.1);flex:none}
+#yp-profile .rail-stat{position:relative;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;font-family:'Rajdhani',system-ui,sans-serif;font-weight:800;color:#34493c;white-space:nowrap;cursor:pointer;width:100%;text-align:left;transition:background .25s}
+#yp-profile .rail-stat:hover{background:rgba(14,42,27,.06)}
+#yp-profile .rail-stat svg{width:19px;height:19px;flex:none}
+#yp-profile .rail-stat b{font-size:15px;color:#0e2a1b;min-width:12px}
+#yp-profile .rail-stat span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b7d71;font-weight:700;opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s var(--ease)}
+#yp-profile .rail:hover .rail-stat span,#yp-profile .rail:focus-within .rail-stat span{opacity:1;transform:none}
+#yp-profile .rail-stat.stat-streak svg{color:#c4683f}
+#yp-profile .rail-stat.stat-ssi svg{color:#a8852a}
+@media (max-width:760px){#yp-profile .rail-stat,#yp-profile .rail-sep{display:none}}
