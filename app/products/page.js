@@ -1,23 +1,24 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { payment, auth } from '@/lib/api';
 import { isStudent } from '@/lib/auth';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import PortalRail from '@/components/student/PortalRail';
+import { mountProductsDesign } from '@/components/student/productsDesign';
 
-// Animated product page. The design is a self-contained canvas export (React runtime +
-// Mustache bindings + scroll/carousel animation) that can't be inlined as a plain string, so
-// its own files are served statically from public/products-design/ (with the design's own top
-// nav stripped) and embedded in a frame. We keep the app's PortalRail on the left — the frame
-// fills the area beside it. All of the design's links are in-page (#) anchors / mailto:.
+// Animated product page. The design is a canvas export with its own React runtime (Mustache
+// bindings, scroll/carousel animation); it's inlined into the page and driven by its own runtime
+// (see productsDesign.js) rather than framed — the app sets X-Frame-Options: DENY, which blocks
+// even same-origin iframes. Its own top nav was stripped; we keep the app's PortalRail on the
+// left and the design fills the area beside it. All design links are in-page (#) / mailto:.
 // Gated: logged-in PAID students only (unauth → /login, unpaid → /student/plans).
-const DESIGN_SRC = '/products-design/index.html';
 export default function Products() {
   const router = useRouter();
   const [status, setStatus] = useState('checking'); // 'checking' | 'ok'
   const [railStats, setRailStats] = useState({ streak: 0, ssi: 0 });
+  const hostRef = useRef(null);
 
   useEffect(() => {
     document.title = 'Products | Youngpreneurs';
@@ -43,6 +44,17 @@ export default function Products() {
     return () => { cancelled = true; };
   }, [router]);
 
+  // Inline the animated design + run its own runtime once the page is authorized.
+  useEffect(() => {
+    if (status !== 'ok' || !hostRef.current) return undefined;
+    let cancelled = false;
+    let detach = () => {};
+    mountProductsDesign(hostRef.current)
+      .then((d) => { if (cancelled) d(); else detach = d; })
+      .catch(() => { /* runtime/network failure — host stays empty */ });
+    return () => { cancelled = true; detach(); };
+  }, [status]);
+
   if (status !== 'ok') {
     return (
       <div style={{ minHeight: '100vh', background: '#ffffff', display: 'grid', placeItems: 'center' }}>
@@ -52,15 +64,12 @@ export default function Products() {
   }
 
   return (
-    <div style={{ height: '100vh', overflow: 'hidden', background: '#ffffff' }}>
+    <div style={{ minHeight: '100vh', background: '#ffffff' }}>
       <PortalRail active="products" streak={railStats.streak} ssi={railStats.ssi} />
-      <div className="pd-frame-wrap">
-        <iframe title="Youngpreneurs product tour" src={DESIGN_SRC} loading="eager" />
-      </div>
+      <div ref={hostRef} className="pd-host-wrap" />
       <style jsx>{`
-        .pd-frame-wrap { position: fixed; inset: 0; padding-left: 84px; background: #ffffff; }
-        .pd-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; background: #ffffff; }
-        @media (max-width: 760px) { .pd-frame-wrap { padding-left: 0; padding-bottom: 72px; } }
+        .pd-host-wrap { padding-left: 84px; background: #ffffff; min-height: 100vh; }
+        @media (max-width: 760px) { .pd-host-wrap { padding-left: 0; padding-bottom: 72px; } }
       `}</style>
     </div>
   );
