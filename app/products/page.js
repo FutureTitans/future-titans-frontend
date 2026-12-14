@@ -1,20 +1,48 @@
-import LandingNavbar from '@/components/shared/LandingNavbar';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { payment } from '@/lib/api';
+import { isStudent } from '@/lib/auth';
+import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { PRODUCTS_HTML } from '@/components/landing/productsMarkup';
 
-export const metadata = {
-  title: 'Products | Youngpreneurs',
-  description:
-    'One progressive journey from Class 8 to career — the Innovation Club, Future Titans app, portfolio and oneTAD. Five stages, one student, growing the whole way.',
-};
-
 // Dark-green product/journey page built from the approved design export.
-// Markup lives in components/landing/productsMarkup.js (HTML string), injected here per the
-// marketing-page convention. The shared LandingNavbar replaces the design's own top nav; the
-// design keeps its own dark footer. In-page anchors resolve to section ids inside the markup.
+// Gated: logged-in PAID students only. Not a public page — unauthenticated users are sent to
+// /login, logged-in-but-unpaid users to the /student/plans paywall. The markup lives in
+// components/landing/productsMarkup.js (HTML string) and is injected per the marketing-page
+// convention; in-page anchors resolve to section ids inside it.
 export default function Products() {
+  const router = useRouter();
+  const [status, setStatus] = useState('checking'); // 'checking' | 'ok'
+
+  useEffect(() => {
+    document.title = 'Products | Youngpreneurs';
+    if (!isStudent()) { router.replace('/login'); return; }
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await payment.getPaymentStatus();
+        if (cancelled) return;
+        if (data?.isPaid) setStatus('ok');
+        else router.replace('/student/plans');
+      } catch {
+        if (!cancelled) router.replace('/student/plans');
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [router]);
+
+  if (status !== 'ok') {
+    return (
+      <div style={{ minHeight: '100vh', background: '#071F1B', display: 'grid', placeItems: 'center' }}>
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
   return (
     <div style={{ minHeight: '100vh', background: '#071F1B' }}>
-      <LandingNavbar />
       <link
         rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
