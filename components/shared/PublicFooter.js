@@ -38,6 +38,7 @@ const COLUMNS = [
       { label: 'Our Team', href: '/team' },
       { label: 'Media', href: '/media' },
       { label: 'Contact', href: '/contact' },
+      { label: 'Privacy Policy', href: '/privacy-policy' },
     ],
   },
 ];
