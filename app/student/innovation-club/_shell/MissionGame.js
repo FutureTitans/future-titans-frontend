@@ -147,6 +147,33 @@ function QuizGame({ cfg, onAnswer }) {
   );
 }
 
+// Numeric-entry challenge (Social Impact Lab): fill one number per labelled field;
+// the server checks each against its hidden target. answer = { fieldId: number }.
+function NumberGame({ cfg, onAnswer }) {
+  const fields = cfg.fields || [];
+  const [vals, setVals] = useState({});
+  const set = (id, v) => {
+    const next = { ...vals, [id]: v };
+    setVals(next);
+    const complete = fields.every((f) => next[f.id] !== undefined && String(next[f.id]).trim() !== '');
+    onAnswer(complete ? Object.fromEntries(fields.map((f) => [f.id, Number(next[f.id])])) : null);
+  };
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 }}>
+      {fields.map((f) => (
+        <label key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <span style={{ color: T.muted, fontSize: 12.5 }}>{f.label}</span>
+          <input
+            type="number" inputMode="numeric" value={vals[f.id] ?? ''}
+            onChange={(e) => set(f.id, e.target.value)}
+            style={{ background: T.panel, border: `1px solid ${T.line2}`, borderRadius: 10, color: T.ink, padding: '10px 12px', font: "500 14px 'Instrument Sans'" }}
+          />
+        </label>
+      ))}
+    </div>
+  );
+}
+
 // Optimisation sim: tune controls to cut a computed objective by a target % within limits.
 function OptimizeGame({ cfg, onAnswer }) {
   const [state, setState] = useState(() => Object.fromEntries(cfg.scenarios.map((sc) => [sc.id, Object.fromEntries(sc.controls.map((c) => [c.key, c.baseline]))])));
@@ -2080,6 +2107,7 @@ export default function MissionGame({ mission, onComplete }) {
     : cfg.engine === 'triage' ? TriageGame
     : cfg.engine === 'categorize' ? CategorizeGame
     : cfg.engine === 'quiz' ? QuizGame
+    : cfg.engine === 'number' ? NumberGame
     : cfg.engine === 'choice' ? ChoiceGame
     : null;
   const solved = result?.correct;
@@ -2091,7 +2119,7 @@ export default function MissionGame({ mission, onComplete }) {
   );
 
   return (
-    <section className="tvx tv-lab">
+    <section className="tv-lab">
       <h3 className="tv-sec-label">Interactive challenge</h3>
       {cfg.prompt && <p className="tv-lab-prompt">{cfg.prompt}</p>}
 

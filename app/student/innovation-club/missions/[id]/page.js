@@ -10,7 +10,8 @@ import { upload } from '@vercel/blob/client';
 import { studentIC } from '@/lib/api';
 import { T } from '../../_shell/IC5Shell';
 import MissionGame from '../../_shell/MissionGame';
-import { TechverseStyles, STAGE_NAME, DIFF_LABEL, coverSrc, pad2, fmtDate } from '../../_shell/techverse';
+import { TechverseStyles, STAGE_NAME, DIFF_LABEL, coverSrc, pad2, fmtDate, CLUBS_WITH_COVERS } from '../../_shell/techverse';
+import { SocialStyles } from '../../_shell/social';
 
 const BADGE = {
   available: { fg: T.gold, label: 'Available' },
@@ -106,7 +107,10 @@ export default function MissionDetailPage() {
   const editable = ['available', 'in_progress', 'needs_revision'].includes(m.status);
   const done = m.status === 'complete';
   const reviewing = m.status === 'under_review';
-  const isTech = m.clubKey === 'techverse';
+  const isSocial = m.clubKey === 'social-impact';
+  const Skin = isSocial ? SocialStyles : TechverseStyles;
+  const wrap = isSocial ? 'six' : 'tvx';
+  const hasCover = CLUBS_WITH_COVERS.has(m.clubKey);
 
   const save = async (submit) => {
     setBusy(true); setMsg(null);
@@ -126,8 +130,8 @@ export default function MissionDetailPage() {
 
   if (m.status === 'locked') {
     return (
-      <div className="tvx">
-        <TechverseStyles />
+      <div className={wrap}>
+        <Skin />
         <div style={{ textAlign: 'center', padding: '60px 0' }}>
           <div style={{ fontSize: 34, marginBottom: 10 }}>🔒</div>
           <h1 style={{ font: "700 24px 'Space Grotesk', sans-serif", color: T.ink }}>Something new is loading</h1>
@@ -139,14 +143,14 @@ export default function MissionDetailPage() {
   }
 
   return (
-    <div className="tvx">
-      <TechverseStyles />
+    <div className={wrap}>
+      <Skin />
       <div className="tv-detail">
         <button className="tv-back" onClick={() => router.back()}>← Back to missions</button>
 
         {/* Cover banner */}
-        <div className="tv-cover" style={!isTech ? { background: 'radial-gradient(ellipse at 75% 10%,#16465f,#0d2331 55%,#07131d)' } : undefined}>
-          {isTech && <img src={coverSrc(m.weekNumber)} alt="" aria-hidden />}
+        <div className="tv-cover" style={!hasCover ? { background: 'radial-gradient(ellipse at 75% 10%,#16465f,#0d2331 55%,#07131d)' } : undefined}>
+          {hasCover && <img src={coverSrc(m.weekNumber, m.clubKey)} alt="" aria-hidden />}
           <span className="tv-status-pill" style={{ color: st.fg, border: `1px solid ${st.fg}` }}>{st.label}</span>
           <div className="tv-cover-cap">
             <div className="tv-label">Week {pad2(m.weekNumber)} · {m.format}</div>

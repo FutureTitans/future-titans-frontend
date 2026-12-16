@@ -1,9 +1,10 @@
 'use client';
 
-// Shared portal side rail (green/gold glass, always visible, hover-to-expand), matching the
-// rail on the dashboard / Learn / Build / Profile redesigns. Uses Next <Link>, so moving
-// between pages is a client-side SPA transition (no full reload). Mount it as a sibling of a
-// page's content and give that content `padding-left` (desktop) so it isn't covered.
+// Shared portal navbar (green/gold glass, always visible as a horizontal bar across the top on
+// desktop; collapses to the bottom .dock on mobile), matching the nav on the dashboard / Learn /
+// Build / Profile redesigns. Uses Next <Link>, so moving between pages is a client-side SPA
+// transition (no full reload). Mount it as a sibling of a page's content and give that content
+// `padding-top` (desktop) so it isn't covered.
 //
 // Props: active — which item to highlight ('dashboard'|'learn'|'journey'|'club'|'products'|'game'|'build');
 //        streak, ssi — the student's real stats for the rail footer.
@@ -69,52 +70,48 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
       </nav>
 
       <style jsx>{`
+        /* Horizontal top navbar: always visible, no hover-expand. Mobile falls back to .dock below. */
         .rail {
-          position: fixed; left: 12px; top: 16px; bottom: 16px; width: 64px; z-index: 60;
-          border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between;
-          padding: 12px 10px; gap: 0; overflow: hidden;
-          transition: width .45s cubic-bezier(.22,1,.36,1), box-shadow .3s;
+          position: fixed; top: 12px; left: 12px; right: 12px; height: 60px; z-index: 60;
+          border-radius: 18px; display: flex; flex-direction: row; align-items: center;
+          gap: 6px; padding: 0 12px 0 16px; overflow: visible;
           background: rgba(255, 255, 255, .82);
           backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
           border: 1px solid rgba(15, 42, 28, .08);
-          box-shadow: 0 24px 50px -24px rgba(15, 42, 28, .5), inset 0 1px 0 #fff;
+          box-shadow: 0 18px 44px -24px rgba(15, 42, 28, .5), inset 0 1px 0 #fff;
         }
-        .rail:hover, .rail:focus-within { width: 224px; box-shadow: 0 30px 70px -20px rgba(15, 42, 28, .6); }
-        .rail nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .rail nav { display: flex; flex-direction: row; align-items: center; gap: 4px; flex: 1; min-width: 0; }
         .rail :global(.rail-link), .rail :global(.rail-cta), .rail :global(.rail-stat) {
-          position: relative; display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 12px;
-          border-radius: 12px; font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 700; font-size: 15px;
-          letter-spacing: .04em; color: #34493c; white-space: nowrap; text-decoration: none; transition: background .25s, color .25s, filter .25s;
+          position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
+          border-radius: 11px; font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 700; font-size: 14.5px;
+          letter-spacing: .03em; color: #34493c; white-space: nowrap; text-decoration: none; transition: background .25s, color .25s, filter .25s;
         }
         .rail :global(svg) { width: 20px; height: 20px; flex: none; }
-        .rail :global(.rail-link span), .rail :global(.rail-cta span), .rail :global(.rail-stat span) {
-          opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .3s cubic-bezier(.22,1,.36,1);
-        }
-        .rail:hover :global(span), .rail:focus-within :global(span) { opacity: 1; transform: none; }
         .rail :global(.rail-link:hover) { background: rgba(14, 42, 27, .06); color: #0e2a1b; }
         .rail :global(.rail-link.active) { background: #0e2a1b; color: #e5c872; box-shadow: 0 8px 20px -8px rgba(14, 42, 27, .6); }
         .rail :global(.rail-link.active svg) { color: #e5c872; }
-        .rail :global(.rail-link.active)::after { content: ""; position: absolute; left: -10px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: #d4af37; }
-        .rail :global(.rail-cta) { background: linear-gradient(135deg, #f5d76e 0%, #d4af37 50%, #b8952e 100%); color: #0a1e13; box-shadow: 0 8px 20px -8px rgba(212, 175, 55, .8); height: 48px; margin-top: 6px; }
+        .rail :global(.rail-cta) { background: linear-gradient(135deg, #f5d76e 0%, #d4af37 50%, #b8952e 100%); color: #0a1e13; box-shadow: 0 8px 20px -8px rgba(212, 175, 55, .8); height: 42px; }
         .rail :global(.rail-cta:hover) { filter: brightness(1.04); }
         .rail :global(.rail-logout) {
-          position: relative; display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 12px;
-          border-radius: 12px; font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 700; font-size: 15px;
-          letter-spacing: .04em; color: #34493c; white-space: nowrap; cursor: pointer; border: 0; width: 100%;
-          text-align: left; background: none; margin-top: 6px; transition: background .25s, color .25s;
+          position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
+          border-radius: 11px; font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 700; font-size: 14.5px;
+          letter-spacing: .03em; color: #34493c; white-space: nowrap; cursor: pointer; border: 0;
+          background: none; transition: background .25s, color .25s;
         }
         .rail :global(.rail-logout svg) { width: 20px; height: 20px; flex: none; }
-        .rail :global(.rail-logout span) { opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .3s cubic-bezier(.22,1,.36,1); }
-        .rail:hover :global(.rail-logout span), .rail:focus-within :global(.rail-logout span) { opacity: 1; transform: none; }
         .rail :global(.rail-logout:hover) { background: rgba(220, 38, 38, .1); color: #b91c1c; }
-        .rail :global(.rail-sep) { height: 1px; margin: 10px 8px 6px; background: rgba(15, 42, 28, .1); flex: none; }
-        .rail :global(.rail-stat) { height: 40px; gap: 10px; font-weight: 800; }
+        .rail :global(.rail-sep) { flex: 1 1 auto; width: auto; height: 0; min-width: 6px; margin: 0; background: none; }
+        .rail :global(.rail-stat) { height: 38px; gap: 7px; font-weight: 800; padding: 0 10px; }
         .rail :global(.rail-stat:hover) { background: rgba(14, 42, 27, .06); }
-        .rail :global(.rail-stat svg) { width: 19px; height: 19px; }
+        .rail :global(.rail-stat svg) { width: 18px; height: 18px; }
         .rail :global(.rail-stat b) { font-size: 15px; color: #0e2a1b; min-width: 12px; }
-        .rail :global(.rail-stat span) { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #6b7d71; font-weight: 700; }
+        .rail :global(.rail-stat span) { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #6b7d71; font-weight: 700; }
         .rail :global(.stat-streak svg) { color: #c4683f; }
         .rail :global(.stat-ssi svg) { color: #a8852a; }
+        /* progressively drop labels so the bar never overflows on smaller desktops */
+        @media (max-width: 1250px) { .rail :global(.rail-stat span) { display: none; } }
+        @media (max-width: 1120px) { .rail :global(.rail-logout span) { display: none; } }
+        @media (max-width: 1024px) { .rail :global(.rail-link span), .rail :global(.rail-cta span) { display: none; } }
 
         .dock { display: none; }
         @media (max-width: 760px) {

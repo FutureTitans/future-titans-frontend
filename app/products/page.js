@@ -11,8 +11,8 @@ import { mountProductsDesign } from '@/components/student/productsDesign';
 // Animated product page. The design is a canvas export with its own React runtime (Mustache
 // bindings, scroll/carousel animation); it's inlined into the page and driven by its own runtime
 // (see productsDesign.js) rather than framed — the app sets X-Frame-Options: DENY, which blocks
-// even same-origin iframes. Its own top nav was stripped; we keep the app's PortalRail on the
-// left and the design fills the area beside it. All design links are in-page (#) / mailto:.
+// even same-origin iframes. Its own top nav was stripped; we keep the app's PortalRail across the
+// top and the design fills the area below it. All design links are in-page (#) / mailto:.
 // Gated: logged-in PAID students only (unauth → /login, unpaid → /student/plans).
 export default function Products() {
   const router = useRouter();
@@ -68,8 +68,8 @@ export default function Products() {
       <PortalRail active="products" streak={railStats.streak} ssi={railStats.ssi} />
       <div ref={hostRef} className="pd-host-wrap" />
       <style jsx>{`
-        .pd-host-wrap { padding-left: 84px; background: #ffffff; min-height: 100vh; }
-        @media (max-width: 760px) { .pd-host-wrap { padding-left: 0; padding-bottom: 72px; } }
+        .pd-host-wrap { padding-top: 84px; background: #ffffff; min-height: 100vh; }
+        @media (max-width: 760px) { .pd-host-wrap { padding-top: 0; padding-bottom: 72px; } }
       `}</style>
     </div>
   );

@@ -446,3 +446,23 @@
 #yp-profile .rail-logout span{opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s var(--ease)}
 #yp-profile .rail:hover .rail-logout span,#yp-profile .rail:focus-within .rail-logout span{opacity:1;transform:none}
 #yp-profile .rail-logout:hover{background:rgba(220,38,38,.1);color:#b91c1c}
+
+/* ===== addendum (hand-authored): rail as a horizontal TOP navbar (always visible, no hover-expand) =====
+   Desktop only (>=761px, where the left rail used to show); below that the mobile dock still takes over. */
+@media (min-width:761px){
+  #yp-profile .rail{top:12px;left:12px;right:12px;bottom:auto;width:auto;height:60px;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;padding:0 12px 0 16px;overflow:visible}
+  #yp-profile .rail:hover,#yp-profile .rail:focus-within,#yp-profile .rail.pinned{width:auto;background:rgba(255,255,255,.82)}
+  #yp-profile .rail nav{flex-direction:row;align-items:center;gap:4px;flex:1;min-width:0}
+  #yp-profile .rail-link,#yp-profile .rail-cta,#yp-profile .rail-logout,#yp-profile .rail-stat{width:auto;height:40px;margin-top:0;text-decoration:none}
+  #yp-profile .rail-cta{height:42px}
+  #yp-profile .rail-link span,#yp-profile .rail-cta span,#yp-profile .rail-logout span,#yp-profile .rail-stat span{opacity:1;transform:none}
+  #yp-profile .rail-link.active::after{display:none}
+  #yp-profile .rail-sep{flex:1 1 auto;width:auto;height:0;min-width:6px;margin:0;background:none}
+  #yp-profile .rail-stat{width:auto;height:38px;padding:0 10px;gap:7px}
+  #yp-profile .rail-stat span{font-size:10px}
+  #yp-profile .page{padding-top:92px!important;padding-left:40px!important}
+  #yp-profile.pinned .page{padding-left:40px!important}
+}
+@media (min-width:761px) and (max-width:1250px){#yp-profile .rail-stat span{display:none}}
+@media (min-width:761px) and (max-width:1120px){#yp-profile .rail-logout span{display:none}}
+@media (min-width:761px) and (max-width:1024px){#yp-profile .rail-link span,#yp-profile .rail-cta span{display:none}}

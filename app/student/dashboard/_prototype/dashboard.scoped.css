@@ -643,3 +643,27 @@
 #yp-dash .rail-logout span{opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s var(--ease)}
 #yp-dash .rail:hover .rail-logout span{opacity:1;transform:none}
 #yp-dash .rail-logout:hover{background:rgba(220,38,38,.1);color:#b91c1c}
+
+/* ===== addendum (hand-authored): rail as a horizontal TOP navbar (always visible, no hover-expand) =====
+   Desktop only (>=921px, where the left rail used to show); below that the mobile dock still takes over.
+   Keeps the glass background/border from the base .rail rule; just re-lays it out left-to-right at the top. */
+@media (min-width:921px){
+  #yp-dash .rail{top:12px;left:12px;right:12px;bottom:auto;width:auto;height:60px;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;padding:0 12px 0 16px;overflow:visible}
+  #yp-dash .rail:hover{width:auto}
+  #yp-dash .rail nav{flex-direction:row;align-items:center;gap:4px;flex:1;min-width:0}
+  #yp-dash .rail-link,#yp-dash .rail-cta,#yp-dash .rail-logout{width:auto;height:40px;margin-top:0}
+  #yp-dash .rail-cta{height:42px}
+  #yp-dash .rail-link span,#yp-dash .rail-cta span,#yp-dash .rail-logout span,#yp-dash .rail-stat span{opacity:1;transform:none}
+  #yp-dash .rail-link.active::after{display:none}
+  #yp-dash .rail-sep{flex:1 1 auto;width:auto;height:0;min-width:6px;margin:0;background:none}
+  #yp-dash .rail-stat{width:auto;height:38px;padding:0 10px;gap:7px;margin:0}
+  #yp-dash .rail-stat span{font-size:10px}
+  /* content clears the nav (row 1) + the existing topbar, which drops to row 2 */
+  #yp-dash{--rail:0px}
+  #yp-dash .topbar{top:84px}
+  #yp-dash main{padding-top:156px}
+}
+/* progressively drop labels so the bar never overflows on smaller desktops */
+@media (min-width:921px) and (max-width:1250px){#yp-dash .rail-stat span{display:none}}
+@media (min-width:921px) and (max-width:1120px){#yp-dash .rail-logout span{display:none}}
+@media (min-width:921px) and (max-width:1024px){#yp-dash .rail-link span,#yp-dash .rail-cta span{display:none}}

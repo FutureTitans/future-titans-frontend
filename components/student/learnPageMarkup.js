@@ -317,6 +317,26 @@ export const LEARN_PAGE_STYLE = `
   #yp-learn .drawer{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:88vh;transform:translateY(calc(100% + 20px))}
 }
 @media (prefers-reduced-motion:reduce){#yp-learn *{animation:none!important;transition:none!important}}
+
+/* ===== addendum: rail as a horizontal TOP navbar (always visible, no hover-expand) =====
+   Desktop only (>=921px); below that the mobile dock still takes over. */
+@media (min-width:921px){
+  #yp-learn .rail{top:12px;left:12px;right:12px;bottom:auto;width:auto;height:60px;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;padding:0 12px 0 16px;overflow:visible}
+  #yp-learn .rail:hover,#yp-learn .rail:focus-within{width:auto;box-shadow:var(--shadow)}
+  #yp-learn .rail nav{flex-direction:row;align-items:center;gap:4px;flex:1;min-width:0}
+  #yp-learn .rail-link,#yp-learn .rail-cta,#yp-learn .rail-logout{width:auto;height:40px;margin-top:0}
+  #yp-learn .rail-cta{height:42px}
+  #yp-learn .rail-link span,#yp-learn .rail-cta span,#yp-learn .rail-logout span,#yp-learn .rail-stat span{opacity:1;transform:none}
+  #yp-learn .rail-link.active::after{display:none}
+  #yp-learn .rail-sep{flex:1 1 auto;width:auto;height:0;min-width:6px;margin:0;background:none}
+  #yp-learn .rail-stat{width:auto;height:38px;padding:0 10px;gap:7px}
+  #yp-learn .rail-stat span{font-size:10px}
+  #yp-learn{--rail:0px}
+  #yp-learn .page{padding-top:92px!important}
+}
+@media (min-width:921px) and (max-width:1250px){#yp-learn .rail-stat span{display:none}}
+@media (min-width:921px) and (max-width:1120px){#yp-learn .rail-logout span{display:none}}
+@media (min-width:921px) and (max-width:1024px){#yp-learn .rail-link span,#yp-learn .rail-cta span{display:none}}
 `;
 
 /* =========================================================================

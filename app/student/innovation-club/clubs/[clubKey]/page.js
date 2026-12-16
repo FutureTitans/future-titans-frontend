@@ -9,8 +9,9 @@ import { studentIC } from '@/lib/api';
 import { T } from '../../_shell/IC5Shell';
 import {
   TechverseStyles, PHASES, DIFF_LABEL, DIFF_CLASS, diffForWeek,
-  coverSrc, pad2, countdown, fmtDate, stateLabel, CLUB_HERO, clubArt,
+  coverSrc, pad2, countdown, fmtDate, stateLabel, CLUB_HERO, clubArt, CLUBS_WITH_COVERS,
 } from '../../_shell/techverse';
+import { SocialStyles } from '../../_shell/social';
 
 const ARROW = ' →';
 
@@ -27,7 +28,10 @@ export default function ClubRoomPage() {
     studentIC.listClubMissions(clubKey).then(setData).catch(() => {}).finally(() => setLoading(false));
   }, [clubKey]);
 
-  const isTech = clubKey === 'techverse';
+  const isSocial = clubKey === 'social-impact';
+  const Skin = isSocial ? SocialStyles : TechverseStyles;
+  const wrap = isSocial ? 'six' : 'tvx';
+  const hasCover = CLUBS_WITH_COVERS.has(clubKey);
   const missions = data?.missions || [];
   const completed = useMemo(() => missions.filter((m) => m.status === 'complete').length, [missions]);
 
@@ -51,8 +55,8 @@ export default function ClubRoomPage() {
   // Join gate (pre-activation).
   if (!joined) {
     return (
-      <div className="tvx">
-        <TechverseStyles />
+      <div className={wrap}>
+        <Skin />
         <section className="tv-hero" style={{ minHeight: 420 }}>
           <img src={hero.art} alt="" aria-hidden />
           <div className="tv-hero-copy">
@@ -76,8 +80,8 @@ export default function ClubRoomPage() {
   const shown = phase === 0 ? PHASES : [PHASES[phase - 1]];
 
   return (
-    <div className="tvx">
-      <TechverseStyles />
+    <div className={wrap}>
+      <Skin />
 
       {/* Hero */}
       <section className="tv-hero">
@@ -139,7 +143,7 @@ export default function ClubRoomPage() {
             </div>
             <div className="tv-mission-grid">
               {arr.map((m) => (
-                <MissionCard key={m._id} m={m} isTech={isTech} isCurrent={current?._id === m._id} onOpen={() => go(m)} />
+                <MissionCard key={m._id} m={m} hasCover={hasCover} clubKey={clubKey} isCurrent={current?._id === m._id} onOpen={() => go(m)} />
               ))}
             </div>
           </div>
@@ -149,7 +153,7 @@ export default function ClubRoomPage() {
   );
 }
 
-function MissionCard({ m, isTech, isCurrent, onOpen }) {
+function MissionCard({ m, hasCover, clubKey, isCurrent, onOpen }) {
   const locked = m.status === 'locked';
   const complete = m.status === 'complete';
   const label = stateLabel(m);
@@ -165,8 +169,8 @@ function MissionCard({ m, isTech, isCurrent, onOpen }) {
       tabIndex={locked ? undefined : 0}
       onKeyDown={(e) => { if (!locked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen(); } }}
     >
-      <div className="tv-art" style={!isTech ? { background: 'radial-gradient(ellipse at 80% 10%,#16465f,#0d2331 50%,#07131d)' } : undefined}>
-        {isTech && <img src={coverSrc(m.weekNumber)} alt="" aria-hidden loading="lazy" />}
+      <div className="tv-art" style={!hasCover ? { background: 'radial-gradient(ellipse at 80% 10%,#16465f,#0d2331 50%,#07131d)' } : undefined}>
+        {hasCover && <img src={coverSrc(m.weekNumber, clubKey)} alt="" aria-hidden loading="lazy" />}
         <span className="tv62-art-label">{pad2(m.weekNumber)}</span>
         <span className="tv-art-status">{locked ? '🔒 ' : ''}{label}</span>
       </div>

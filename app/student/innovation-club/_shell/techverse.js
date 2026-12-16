@@ -50,13 +50,23 @@ export const CLUB_HERO = {
     meta: 'CODE / AI / SYSTEMS / CREATION',
     art: '/ic5/tech.webp',
   },
+  'social-impact': {
+    kicker: 'WORLD 02 / SOCIAL IMPACT & SUSTAINABILITY',
+    title: 'Social Impact Lab',
+    blurb: 'Spot real problems, prototype kinder solutions and take action. Turn empathy into design, one mission at a time.',
+    meta: 'PEOPLE / PLANET / DESIGN / ACTION',
+    art: '/ic5/impact.webp',
+  },
 };
 export const clubArt = (clubKey) =>
   ({ techverse: '/ic5/tech.webp', 'social-impact': '/ic5/impact.webp', 'creator-studio': '/ic5/creator.webp' }[clubKey] ||
     '/ic5/hero.webp');
 
-// Circuit cover art shipped to /public/ic5/techverse/W01.svg … W52.svg.
-export const coverSrc = (week) => `/ic5/techverse/W${String(week).padStart(2, '0')}.svg`;
+// Per-club week cover art, shipped to /public/ic5/<clubKey>/W01.svg … W52.svg
+// (Techverse circuit covers; Social Impact Lab illustrated covers).
+export const coverSrc = (week, clubKey = 'techverse') => `/ic5/${clubKey}/W${String(week).padStart(2, '0')}.svg`;
+// Clubs that have per-week cover art shipped (others fall back to a gradient tile).
+export const CLUBS_WITH_COVERS = new Set(['techverse', 'social-impact']);
 export const pad2 = (n) => String(n).padStart(2, '0');
 
 // Human countdown to an ISO unlock date.
