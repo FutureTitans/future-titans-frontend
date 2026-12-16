@@ -10,7 +10,7 @@
 // behaviour = ./learnPageBehavior.js. The global Navbar + GlobalAIChat are suppressed
 // on /student/modules (they already are for GlobalAIChat; Navbar gets a hide line).
 
-import { ssiBandName } from '@/lib/ssiBand';
+import { ssiBandName, ssiBandDots } from '@/lib/ssiBand';
 
 /* =========================================================================
    STYLES
@@ -502,7 +502,7 @@ function railHtml(R, streak = 0, ssi = 0) {
     <a href="${R.dashboard}#game" class="rail-link" data-nav title="Catch Zunnova"><svg><use href="#yl-trophy"/></svg><span>Catch Zunnova</span></a>
     <div class="rail-sep" aria-hidden="true"></div>
     <a href="${R.profile}" class="rail-stat stat-streak" data-nav title="Learning streak"><svg><use href="#yl-flame"/></svg><b>${streak}</b><span>Day streak</span></a>
-    <a href="${R.profile}" class="rail-stat stat-ssi" data-nav title="Founder Path band"><svg><use href="#yl-bolt"/></svg><b>${ssiBandName(ssi)}</b><span>Founder Path</span></a>
+    <a href="${R.profile}" class="rail-stat stat-ssi" data-nav title="Founder Path: ${ssiBandName(ssi)}"><svg><use href="#yl-bolt"/></svg><b style="color:#c9a227;letter-spacing:2px;font-size:13px">${ssiBandDots(ssi)}</b><span>Founder Path</span></a>
   </nav>
   <a href="${R.submission}" class="rail-cta" data-nav title="Build an Idea"><svg><use href="#yl-bulb"/></svg><span>Build an Idea</span></a>
   <button class="rail-logout" data-logout type="button" title="Log out"><svg><use href="#yl-logout"/></svg><span>Log out</span></button>

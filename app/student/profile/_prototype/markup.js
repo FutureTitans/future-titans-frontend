@@ -6,7 +6,7 @@
 // editor (no backend field) and the Remove-photo control (backend can't clear a photo) are
 // omitted. Nav links point at the app's own routes.
 
-import { ssiBandName } from '@/lib/ssiBand';
+import { ssiBandName, ssiBandDots } from '@/lib/ssiBand';
 
 const R = {
   dashboard: '/student/dashboard',
@@ -44,7 +44,7 @@ export function buildMarkup({ streak = 0, ssi = 0 } = {}) {
     <a class="rail-link" href="${R.dashboard}#game" data-nav title="Catch Zunnova">${I.trophy}<span>Catch Zunnova</span></a>
     <div class="rail-sep" aria-hidden="true"></div>
     <a class="rail-stat stat-streak" href="${R.profile}" data-nav title="Learning streak">${I.flame}<b>${streak}</b><span>Day streak</span></a>
-    <a class="rail-stat stat-ssi" href="${R.profile}" data-nav title="Founder Path band">${I.bolt}<b>${ssiBandName(ssi)}</b><span>Founder Path</span></a>
+    <a class="rail-stat stat-ssi" href="${R.profile}" data-nav title="Founder Path: ${ssiBandName(ssi)}">${I.bolt}<b style="color:#c9a227;letter-spacing:2px;font-size:13px">${ssiBandDots(ssi)}</b><span>Founder Path</span></a>
   </nav>
   <a class="rail-cta" href="${R.submission}" data-nav title="Build an Idea">${I.bulb}<span>Build an Idea</span></a>
   <button class="rail-logout" data-logout type="button" title="Log out">${I.logout}<span>Log out</span></button>
