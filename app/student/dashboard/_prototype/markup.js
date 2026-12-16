@@ -3,6 +3,8 @@
 // app/student/dashboard/page.js; styling lives in dashboard.scoped.css, behaviour in
 // behavior.js. Only the handful of real-data values are interpolated; everything else is
 // 1:1 with the prototype. Links point at the app's own routes.
+import { ssiBandName } from '@/lib/ssiBand';
+
 const ROUTES = {
   modules: '/student/modules',
   submission: '/student/submission',
@@ -100,7 +102,7 @@ export function dashboardMarkup(d = {}) {
     <a href="#game" class="rail-link" data-spy="game"><svg><use href="#i-trophy"/></svg><span>Catch Zunnova</span></a>
     <div class="rail-sep" aria-hidden="true"></div>
     <a href="${R.profile}" class="rail-stat stat-streak" title="Learning streak"><svg><use href="#i-flame"/></svg><b>${streak}</b><span>Day streak</span></a>
-    <a href="${R.profile}" class="rail-stat stat-ssi" title="SSI score"><svg><use href="#i-bolt"/></svg><b>${ssi}</b><span>SSI score</span></a>
+    <a href="${R.profile}" class="rail-stat stat-ssi" title="Founder Path band"><svg><use href="#i-bolt"/></svg><b>${ssiBandName(ssi)}</b><span>Founder Path</span></a>
   </nav>
   <a href="${R.submission}" class="rail-cta"><svg><use href="#i-bulb"/></svg><span>Build an Idea</span></a>
   <button class="rail-logout" data-logout type="button" title="Log out"><svg><use href="#i-logout"/></svg><span>Log out</span></button>
@@ -122,7 +124,7 @@ export function dashboardMarkup(d = {}) {
           <div class="level-info">
             <div class="level-row">
               <b>Level 1 · Rookie Titan</b>
-              <span><b data-count="${ssi}">0</b> / 100 SSI</span>
+              <span><b>${ssiBandName(ssi)}</b> · Founder Path</span>
             </div>
             <div class="xp-bar"><i style="--w:${xpPct}%"></i><span class="xp-glow"></span></div>
             <small>Finish Module 01 to reach <b>Level 2 · Builder</b></small>
@@ -146,12 +148,12 @@ export function dashboardMarkup(d = {}) {
           <div class="orbit o1"><i></i></div>
           <div class="orbit o2"><i></i></div>
           <div class="orb-core">
-            <small>YOUR SSI SCORE</small>
-            <strong data-count="${ssi}">0</strong>
-            <span>POINTS</span>
+            <small>YOUR FOUNDER PATH</small>
+            <strong style="font-size:26px;line-height:1.1">${ssiBandName(ssi)}</strong>
+            <span>BAND</span>
           </div>
         </div>
-        <p class="orb-caption">SSI adds up module progress, badges and Catch Zunnova points.</p>
+        <p class="orb-caption">Your Founder Path advances with module progress, badges and Catch Zunnova points.</p>
         <div class="orb-split">
           <div><b>Modules</b><span>${modsDone} / ${modsTotal}</span></div>
           <div><b>Badges</b><span>${badgesEarned}</span></div>
@@ -480,9 +482,9 @@ ${isPaid ? '' : `
         <div class="leader glass reveal" style="--d:2">
           <div class="leader-head"><b>Top Titans</b><span class="pill">By SSI</span></div>
           <div id="leader-list" class="leader-list">${leaderboard.length ? leaderboard.map((l) => `
-            <div class="leader-row"><span>${l.rank}</span><b>${esc(l.name)}</b><em>${l.ssiScore} pts</em></div>`).join('') : `
+            <div class="leader-row"><span>${l.rank}</span><b>${esc(l.name)}</b><em>${ssiBandName(l.ssiScore)}</em></div>`).join('') : `
             <div class="leader-empty">No rankings yet<br /><small>Earn SSI to climb the leaderboard</small></div>`}</div>
-          <div class="leader-you"><span>${userRank || '–'}</span><b>You</b><em>${userSsi} pts</em></div>
+          <div class="leader-you"><span>${userRank || '–'}</span><b>You</b><em>${ssiBandName(userSsi)}</em></div>
           <small class="leader-note">Complete modules and chat with Zunnova to raise your SSI.</small>
         </div>
       </div>

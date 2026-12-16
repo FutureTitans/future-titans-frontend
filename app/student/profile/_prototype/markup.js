@@ -6,6 +6,8 @@
 // editor (no backend field) and the Remove-photo control (backend can't clear a photo) are
 // omitted. Nav links point at the app's own routes.
 
+import { ssiBandName } from '@/lib/ssiBand';
+
 const R = {
   dashboard: '/student/dashboard',
   modules: '/student/modules',
@@ -42,7 +44,7 @@ export function buildMarkup({ streak = 0, ssi = 0 } = {}) {
     <a class="rail-link" href="${R.dashboard}#game" data-nav title="Catch Zunnova">${I.trophy}<span>Catch Zunnova</span></a>
     <div class="rail-sep" aria-hidden="true"></div>
     <a class="rail-stat stat-streak" href="${R.profile}" data-nav title="Learning streak">${I.flame}<b>${streak}</b><span>Day streak</span></a>
-    <a class="rail-stat stat-ssi" href="${R.profile}" data-nav title="SSI score">${I.bolt}<b>${ssi}</b><span>SSI score</span></a>
+    <a class="rail-stat stat-ssi" href="${R.profile}" data-nav title="Founder Path band">${I.bolt}<b>${ssiBandName(ssi)}</b><span>Founder Path</span></a>
   </nav>
   <a class="rail-cta" href="${R.submission}" data-nav title="Build an Idea">${I.bulb}<span>Build an Idea</span></a>
   <button class="rail-logout" data-logout type="button" title="Log out">${I.logout}<span>Log out</span></button>
@@ -84,7 +86,7 @@ export function buildMarkup({ streak = 0, ssi = 0 } = {}) {
         <div class="level-card">
           <div class="lvl-hex hex" id="lvlNum">1</div>
           <div style="flex:1;min-width:0;width:100%">
-            <div class="t"><div id="lvlName">Level 1 · Rookie Titan</div><span><b id="lvlSsi">0</b> / 100 SSI</span></div>
+            <div class="t"><div id="lvlName">Level 1 · Rookie Titan</div><span><b id="lvlSsi">—</b> · Founder Path</span></div>
             <div class="lbar"><i id="lvlBar"></i></div>
             <p id="lvlNext">Finish a module to level up</p>
           </div>
@@ -215,7 +217,7 @@ export function buildMarkup({ streak = 0, ssi = 0 } = {}) {
       <section class="glass pad reveal ssi">
         <div class="sec-head" style="align-self:stretch">
           <div class="ic hex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 15 9l7 .7-5.3 4.7L18 22l-6-3.6L6 22l1.3-7.6L2 9.7 9 9z"/></svg></div>
-          <h2>SSI Score</h2>
+          <h2>Founder Path</h2>
         </div>
         <div class="gauge">
           <svg viewBox="0 0 250 136" width="250" height="136">
@@ -223,10 +225,10 @@ export function buildMarkup({ streak = 0, ssi = 0 } = {}) {
             <path id="gArc" d="M20 126 A105 105 0 0 1 230 126" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="329.9" stroke-dashoffset="329.9" style="transition:stroke-dashoffset 1.2s"/>
             <defs><linearGradient id="gg"><stop offset="0" stop-color="#d1ad45"/><stop offset="1" stop-color="#8fbf1f"/></linearGradient></defs>
           </svg>
-          <b id="ssiNum">0</b>
+          <b id="ssiNum" style="font-size:30px">—</b>
         </div>
-        <div class="scale"><span>0</span><span>100</span></div>
-        <p>Your score grows as you finish modules and build ideas. Finish your first lesson to get on the board.</p>
+        <div class="scale"><span>Spark</span><span>Trailblazer</span></div>
+        <p>Your Founder Path advances as you finish modules and build ideas. Finish your first lesson to get on the board.</p>
       </section>
 
       <section class="glass pad reveal">

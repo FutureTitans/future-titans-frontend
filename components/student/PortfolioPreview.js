@@ -8,6 +8,8 @@
    inside the student editor's live preview (editor + visibility props).
 ────────────────────────────────────────────────────────────────────────── */
 
+import { ssiBand } from '@/lib/ssiBand';
+
 const C = {
   header: '#0E3B2A', // deep forest green header bar
   gold: '#B8902A', // brass gold (text accents)
@@ -112,6 +114,8 @@ export default function PortfolioPreview({ data, visibility = {}, editor = false
   // College-readiness indicator (derived from the overall SSI score, 5 bands).
   const score = ssi.assessed ? Math.round(ssi.score || 0) : 0;
   const filled = ssi.assessed ? Math.min(5, Math.max(1, Math.ceil(score / 20))) : 0;
+  // Founder Path band shown to students in place of the raw SSI number.
+  const overallBand = ssiBand(ssi.score, ssi.assessed);
 
   // Skill level word from recorded activity.
   const solvedCount = missionsSolved.length || journey?.counters?.missionsCompleted || 0;
@@ -277,49 +281,56 @@ export default function PortfolioPreview({ data, visibility = {}, editor = false
                     style={{ background: C.ssiBg, border: `1px solid ${C.ssiBorder}` }}
                   >
                     <div className="text-[12px] font-bold" style={{ color: C.ink }}>
-                      Overall assessment score
+                      Overall Founder Path band
                     </div>
-                    <div className="mt-1 flex items-end justify-between">
-                      <div className="flex items-end gap-1">
-                        <span className="text-4xl font-extrabold leading-none" style={{ color: C.ink }}>
-                          {score}
-                        </span>
-                        <span className="mb-0.5 text-[15px]" style={{ color: C.muted }}>
-                          / 100
-                        </span>
-                      </div>
-                      <span className="text-3xl font-extrabold leading-none" style={{ color: '#17857A' }}>
-                        {score}%
+                    <div className="mt-1 flex items-end justify-between gap-3">
+                      <span className="text-3xl font-extrabold leading-none" style={{ color: C.ink }}>
+                        {overallBand.name}
+                      </span>
+                      <span className="mb-0.5 shrink-0 whitespace-nowrap text-[13px] font-semibold" style={{ color: C.muted }}>
+                        Band {overallBand.index} of {overallBand.total}
                       </span>
                     </div>
-                    <div className="mt-3 h-1.5 overflow-hidden rounded-full" style={{ background: '#D7E4D6' }}>
-                      <div className="h-full rounded-full" style={{ width: `${score}%`, background: C.goldBar }} />
+                    <div className="mt-3 flex gap-1">
+                      {Array.from({ length: overallBand.total }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="h-1.5 flex-1 rounded-full"
+                          style={{ background: i < overallBand.index ? C.goldBar : '#D7E4D6' }}
+                        />
+                      ))}
                     </div>
+                    <p className="mt-2 text-[12px] leading-snug" style={{ color: C.muted }}>
+                      {overallBand.blurb}
+                    </p>
                   </div>
 
                   <div className="mt-5 space-y-4">
                     {SSI_DIMS.map(([key, label, color]) => {
-                      const v = Math.round(ssi.breakdown?.[key] ?? 0);
+                      const db = ssiBand(ssi.breakdown?.[key]);
                       return (
                         <div key={key}>
                           <div className="flex items-center justify-between">
                             <span className="text-[14px] font-bold" style={{ color: C.ink }}>
                               {label}
                             </span>
-                            <span className="text-[13px]" style={{ color: C.muted }}>
-                              {v}/100* · {v}%*
+                            <span className="text-[13px] font-semibold" style={{ color }}>
+                              {db.name}
                             </span>
                           </div>
-                          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full" style={{ background: C.track }}>
-                            <div className="h-full rounded-full" style={{ width: `${Math.min(100, v)}%`, background: color }} />
+                          <div className="mt-1.5 flex gap-1">
+                            {Array.from({ length: db.total }).map((_, i) => (
+                              <div
+                                key={i}
+                                className="h-1.5 flex-1 rounded-full"
+                                style={{ background: i < db.index ? color : C.track }}
+                              />
+                            ))}
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                  <p className="mt-4 text-[12px] leading-snug" style={{ color: C.muted }}>
-                    *Dimension percentages assume a 100-point scale; scale not confirmed in source.
-                  </p>
                 </>
               ) : (
                 <p className="mt-4 text-[14px]" style={{ color: C.muted }}>

@@ -11,6 +11,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
+import { ssiBandName } from '@/lib/ssiBand';
 
 const ICONS = {
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />,
@@ -55,7 +56,7 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
           <Link className={cls('game')} href={`${R.dashboard}#game`} title="Catch Zunnova"><Ico k="trophy" /><span>Catch Zunnova</span></Link>
           <div className="rail-sep" aria-hidden="true" />
           <Link className="rail-stat stat-streak" href={R.profile} title="Learning streak"><Ico k="flame" /><b>{streak}</b><span>Day streak</span></Link>
-          <Link className="rail-stat stat-ssi" href={R.profile} title="SSI score"><Ico k="bolt" /><b>{ssi}</b><span>SSI score</span></Link>
+          <Link className="rail-stat stat-ssi" href={R.profile} title="Founder Path band"><Ico k="bolt" /><b>{ssiBandName(ssi)}</b><span>Founder Path</span></Link>
         </nav>
         <Link className={`rail-cta${active === 'build' ? ' on' : ''}`} href={R.submission} title="Build an Idea"><Ico k="bulb" /><span>Build an Idea</span></Link>
         <button type="button" className="rail-logout" onClick={handleLogout} title="Log out"><Ico k="logout" /><span>Log out</span></button>

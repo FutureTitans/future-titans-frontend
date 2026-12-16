@@ -7,6 +7,7 @@ import { stripMarkdown } from '@/lib/utils';
 import { Send, Loader, Volume2, VolumeX, CheckCircle, Trophy, Bot, Sparkles, User } from 'lucide-react';
 import ZunnovaAvatar from './ZunnovaAvatar';
 import TopupPopup from './TopupPopup';
+import { ssiBandName } from '@/lib/ssiBand';
 
 const AUTO_SURGE_SEED = '__AUTO_SURGE_START__';
 
@@ -313,8 +314,8 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
         {/* Score Card within header (from image) */}
         <div className="bg-[#333333] rounded-xl p-4 w-full flex flex-col border border-[#444]">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-[10px] font-bold tracking-widest text-gray-300 uppercase">PERSONAL SCORE (SSI)</span>
-            <span className="text-xs font-bold text-[#D4AF37]">{ssiScore ? ssiScore.overall : 0}/100</span>
+            <span className="text-[10px] font-bold tracking-widest text-gray-300 uppercase">FOUNDER PATH</span>
+            <span className="text-xs font-bold text-[#D4AF37]">{ssiBandName(ssiScore ? ssiScore.overall : 0)}</span>
           </div>
           <div className="w-full bg-[#222] rounded-full h-1.5 overflow-hidden">
             <div 

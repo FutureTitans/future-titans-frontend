@@ -13,6 +13,8 @@
 //   - BASE is the real profile passed in as `initialData`. Journey stages and achievement
 //     badges are derived from real state (modules started/completed, idea submitted, IC access).
 
+import { ssiBandName } from '@/lib/ssiBand';
+
 const BADGES = [
   { k: 'story', t: 'Storyteller', d: 'Write a bio of 60+ characters', ic: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>' },
   { k: 'face', t: 'Face of a Titan', d: 'Upload a profile photo', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' },
@@ -122,7 +124,7 @@ export function initProfile(root, opts = {}) {
     $('#lvlNum').textContent = idx + 1;
     $('#lvlName').textContent = `Level ${idx + 1} · ${lv.n}`;
     $('#lvlNext').innerHTML = lv.next ? `Keep going to reach <b>Level ${idx + 2} · ${lv.next}</b>` : 'You’ve reached the top level. Keep building!';
-    $('#lvlSsi').textContent = state.ssi;
+    $('#lvlSsi').textContent = ssiBandName(state.ssi);
     later(() => { $('#lvlBar').style.width = state.ssi + '%'; }, 500);
   }
 
@@ -155,11 +157,11 @@ export function initProfile(root, opts = {}) {
       { n: state.modulesStarted, l: 'Modules Started', h: 'Keep the streak going →', ic: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>', go: '#progress', p: 100 },
       { n: state.modulesCompleted, l: 'Modules Completed', h: remain ? `${remain} lessons to your next finish →` : 'Nice work, keep it up →', ic: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', go: '#progress', p: m.lessonsTotal ? (m.lessonsDone / m.lessonsTotal) * 100 : 0 },
       { n: ach, l: 'Achievements', h: 'See what you can unlock →', ic: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>', go: '#badges', p: (ach / BADGES.length) * 100 },
-      { n: state.ssi, l: 'SSI Score', h: 'How to raise your score →', ic: '<path d="M12 2 15 9l7 .7-5.3 4.7L18 22l-6-3.6L6 22l1.3-7.6L2 9.7 9 9z"/>', go: '.ssi', p: state.ssi, gold: true },
+      { text: ssiBandName(state.ssi), l: 'Founder Path', h: 'How your Founder Path grows →', ic: '<path d="M12 2 15 9l7 .7-5.3 4.7L18 22l-6-3.6L6 22l1.3-7.6L2 9.7 9 9z"/>', go: '.ssi', p: state.ssi, gold: true },
     ];
     $('#stats').innerHTML = items.map((s, i) => `
       <div class="glass stat reveal ${s.gold ? 'gold' : ''}" data-go="${s.go}" style="transition-delay:${i * 70}ms,${i * 70}ms,0s">
-        <div class="top"><div class="num" data-to="${s.n}">0</div><div class="ic hex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${s.ic}</svg></div></div>
+        <div class="top"><div class="num"${s.text ? ' style="font-size:22px;line-height:1.15"' : ` data-to="${s.n}"`}>${s.text || '0'}</div><div class="ic hex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${s.ic}</svg></div></div>
         <div class="lbl">${s.l}</div>
         <div class="hint">${s.h}</div>
         <div class="bar" data-w="${s.p}"></div>
@@ -238,7 +240,7 @@ export function initProfile(root, opts = {}) {
     $('#badges').innerHTML = BADGES.map((b) => `<button type="button" class="bdg ${on2.includes(b.k) ? 'on' : ''}"><div class="bh hexv"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${b.ic}</svg><span class="lock"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#9fb3a6" stroke-width="3"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></div><b>${b.t}</b><span class="tip">${on2.includes(b.k) ? 'Unlocked! ' : '🔒 '}${b.d}</span></button>`).join('');
   }
   function renderSSI() {
-    $('#ssiNum').textContent = state.ssi;
+    $('#ssiNum').textContent = ssiBandName(state.ssi);
     later(() => { $('#gArc').style.strokeDashoffset = 329.9 * (1 - state.ssi / 100); }, 400);
   }
 
