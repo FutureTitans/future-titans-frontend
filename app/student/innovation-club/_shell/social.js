@@ -177,6 +177,62 @@ const CSS = `
   .six .tv-phase{ flex-direction:column; align-items:flex-start; gap:4px; }
   .six .tv-phase small{ white-space:normal; }
 }
+
+/* ============================================================
+   Mission game interiors — faithful port of the vendor prototype's
+   bespoke interactives (design lab, boards, graph, numgrid, …).
+   These classes are Social-Impact-only; Techverse never emits them.
+   ============================================================ */
+.six{ --ink:#f3f7f6; --gold:#e1bf76; --muted:#a4bab4; --line:#557482; }
+.six .sg-caps{ text-transform:uppercase; letter-spacing:2px; font-size:10px; font-weight:700; color:var(--gold); }
+.six .sg-smalltext{ font-size:12px; color:var(--muted); }
+.six .sg-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.six .sg-row.wrap{ flex-wrap:wrap; }
+.six .designlab{ display:grid; grid-template-columns:1.05fr 1fr; gap:14px; align-items:stretch; }
+.six .previewpanel,.six .testcard,.six .evidencepanel{ background:#0e1b25; border:1px solid #55748255; border-radius:18px; padding:16px; }
+.six .previewpanel svg,.six .evidencepanel svg{ width:100%; display:block; }
+.six .partgroups{ display:grid; gap:14px; }
+.six .partgroups .tile{ flex:1; font-size:13px; }
+.six .tile{ min-height:48px; border:1px solid #a5d3bd32; border-radius:11px; color:#dfeee3; background:#27463f65; padding:10px; text-align:left; overflow-wrap:anywhere; cursor:pointer; font:inherit; }
+.six button.tile{ font-size:13px; }
+.six .tile:hover,.six .tile.active{ background:#346b58; border-color:#a6dfbb; }
+.six .tile.active{ border-color:#d3bc82 !important; background:#244338 !important; }
+.six .tile:focus-visible{ outline:3px solid #99c5e7; outline-offset:2px; }
+.six .tile[disabled]{ opacity:.5; cursor:default; }
+.six .tilegrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.six .tray{ display:flex; gap:8px; flex-wrap:wrap; min-height:74px; padding:12px; border:1px dashed #9bcab675; border-radius:13px; background:#0d242b; margin:12px 0; color:var(--muted); align-items:flex-start; }
+.six .tray .tile{ min-height:36px; padding:7px 10px; color:#dfeee3; }
+.six .testcards{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+.six .testcard h3{ margin:6px 0; font-size:17px; color:var(--ink); }
+.six .testcard p{ color:var(--muted); font-size:13px; }
+.six .testcard strong{ display:block; margin-top:10px; color:#dbcb9c; }
+.six .numgrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.six .field{ display:grid; gap:6px; margin:11px 0; }
+.six .field label{ color:#d2e1d5; font-size:12px; }
+.six .field input,.six .field select,.six .field textarea{ width:100%; color:var(--ink); background:#091e26; border:1px solid #8ab5a14d; padding:11px; border-radius:10px; font:inherit; }
+.six .statsline{ display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+.six .statsline span{ padding:7px 11px; background:#223d3d; border-radius:8px; font-size:12.5px; color:#cfe0d7; }
+.six .statsline span.bad{ background:#4a2b2b; color:#f0cbbd; }
+.six .gridboard{ display:grid; gap:6px; margin:10px 0; }
+.six .cell{ min-height:56px; border:1px solid #7ba39750; border-radius:7px; background:#1a3738; color:#d5e2d9; padding:5px; font-size:11px; overflow-wrap:anywhere; cursor:pointer; font:inherit; }
+.six .cell.route{ background:#39755d; border-color:#b0c6a5; }
+.six .cell.block{ background:#5d4240; color:#f0cbbd; cursor:not-allowed; }
+.six .cell.clear{ background:#1d4c46; border-style:dashed; }
+.six .cell.placed{ background:#52694c; color:#faf5da; }
+.six .workspace-graph{ padding:12px; border:1px solid var(--line); border-radius:17px; background:linear-gradient(140deg,#112433,#0b1620); margin:4px 0; }
+.six .question{ margin:16px 0; padding-bottom:15px; border-bottom:1px solid var(--line); border-width:0 0 1px; }
+.six .question legend{ font-weight:650; padding:0 0 8px; color:var(--ink); }
+.six .question label{ display:flex; align-items:center; gap:9px; padding:8px; margin:5px 0; background:#1e3738; border-radius:8px; cursor:pointer; color:#dfeee3; }
+.six .question input{ accent-color:#80c7aa; }
+.six .timeline{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:12px; }
+.six .timeline .hour{ padding:8px 4px; text-align:center; border-radius:8px; background:#172a33; border:1px solid #2c4a4a; font-size:11px; color:#9fb3bd; }
+.six .timeline .hour.lit{ background:#2e6a52; border-color:#7bd3b2; color:#eafaf1; }
+.six .timeline .hour.need{ outline:2px dashed #d3bc82; }
+.six .sg-ghost{ background:#1a2f38; border:1px solid var(--line); color:#cfe0d7; border-radius:9px; padding:7px 12px; cursor:pointer; font:inherit; font-size:12.5px; }
+@media(max-width:640px){
+  .six .designlab,.six .testcards,.six .numgrid,.six .tilegrid{ grid-template-columns:1fr; }
+  .six .cell{ min-height:42px; font-size:10px; }
+}
 `;
 
 // Scoped to `.six`; rendering it on more than one Social Impact page is harmless.

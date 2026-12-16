@@ -5,6 +5,7 @@
 import { useState, useEffect, useRef, Component } from 'react';
 import { studentIC } from '@/lib/api';
 import { T as BASE_T } from './IC5Shell';
+import { socialEngine } from './socialGames';
 
 // Guards a single engine's render: a mission flagged interactiveType:'game' may
 // carry an incomplete interactiveConfig (missing engine key or data arrays). Any
@@ -2288,7 +2289,8 @@ export default function MissionGame({ mission, onComplete }) {
   };
 
   const Engine =
-    cfg.engine === 'sequence' ? SequenceGame
+    (cfg.render && socialEngine(cfg.render)) ? socialEngine(cfg.render)
+    : cfg.engine === 'sequence' ? SequenceGame
     : cfg.engine === 'gravity' ? GravityGame
     : cfg.engine === 'pong' ? PongGame
     : cfg.engine === 'runner' ? RunnerGame
