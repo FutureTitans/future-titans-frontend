@@ -174,6 +174,220 @@ function NumberGame({ cfg, onAnswer }) {
   );
 }
 
+// Conceptual placement board (Social Impact Lab): drop every labelled piece onto an
+// R×C grid while keeping the hatched "reserved corridor" cells clear and not stacking
+// pieces. No hidden solution — the server checks the constraints. answer = { placements:{ itemId: cellIndex } }.
+function GridGame({ cfg, onAnswer }) {
+  const { rows, cols, items = [] } = cfg;
+  const reserved = new Set((cfg.reserved || []).map(Number));
+  const total = rows * cols;
+  const [placed, setPlaced] = useState({}); // itemId -> cellIndex
+  const [sel, setSel] = useState(null); // selected palette itemId
+  const cellOf = {};
+  Object.entries(placed).forEach(([id, c]) => { cellOf[c] = id; });
+  const emit = (next) => {
+    const complete = items.every((it) => Number.isInteger(next[it.id]));
+    onAnswer(complete ? { placements: next } : null);
+  };
+  const clickCell = (c) => {
+    if (reserved.has(c)) return;
+    const occupant = cellOf[c];
+    if (occupant) { const next = { ...placed }; delete next[occupant]; setPlaced(next); emit(next); return; }
+    if (sel == null) return;
+    const next = { ...placed, [sel]: c }; setPlaced(next); setSel(null); emit(next);
+  };
+  const unplaced = items.filter((it) => !Number.isInteger(placed[it.id]));
+  const selLabel = items.find((i) => i.id === sel)?.label;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {cfg.note && <p style={{ color: T.muted2, fontSize: 12.5, margin: 0 }}>{cfg.note}</p>}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        {items.map((it) => {
+          const done = Number.isInteger(placed[it.id]);
+          return (
+            <button key={it.id} disabled={done} onClick={() => setSel(it.id)} style={{
+              padding: '7px 12px', borderRadius: 999, cursor: done ? 'default' : 'pointer',
+              background: done ? 'rgba(120,160,140,.10)' : sel === it.id ? 'rgba(242,199,121,.18)' : T.panel,
+              border: `1px solid ${sel === it.id ? T.gold : T.line2}`, color: done ? T.muted2 : T.ink, opacity: done ? 0.55 : 1,
+              font: "600 12.5px 'Space Grotesk'",
+            }}>{it.label}{done ? ' ✓' : ''}</button>
+          );
+        })}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gap: 6, maxWidth: 380 }}>
+        {Array.from({ length: total }).map((_, c) => {
+          const res = reserved.has(c);
+          const occ = cellOf[c];
+          const label = occ ? items.find((i) => i.id === occ)?.label : '';
+          return (
+            <button key={c} onClick={() => clickCell(c)} disabled={res} style={{
+              aspectRatio: '1', borderRadius: 8, cursor: res ? 'not-allowed' : 'pointer', padding: 2, lineHeight: 1.1,
+              background: res ? 'repeating-linear-gradient(45deg,rgba(255,255,255,.05),rgba(255,255,255,.05) 5px,transparent 5px,transparent 10px)' : occ ? 'rgba(242,199,121,.14)' : T.panel,
+              border: `1px solid ${occ ? T.gold : T.line2}`, color: T.ink, font: "600 9.5px 'Space Grotesk'",
+              display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
+            }}>{res ? '' : label}</button>
+          );
+        })}
+      </div>
+      <p style={{ color: T.muted2, fontSize: 12, margin: 0 }}>
+        {sel ? `Placing “${selLabel}” — tap a free cell.` : unplaced.length ? 'Tap a piece, then a free cell. Hatched cells are the reserved corridor; tap a placed piece to remove it.' : 'All pieces placed — submit when ready.'}
+      </p>
+    </div>
+  );
+}
+
+// Step-free path trace (Social Impact Lab wk4): build an orthogonal route from start
+// to end on a lettered grid (rows A.., cols 1..), through required waypoints, avoiding
+// blocked cells. No hidden solution — the server checks the walk. answer = { path:[cells] }.
+const gpParse = (lab) => [lab.charCodeAt(0) - 65, parseInt(lab.slice(1), 10) - 1];
+const gpAdj = (a, b) => { const [ar, ac] = gpParse(a); const [br, bc] = gpParse(b); return Math.abs(ar - br) + Math.abs(ac - bc) === 1; };
+function GridPathGame({ cfg, onAnswer }) {
+  const { rows, cols, start, end } = cfg;
+  const blocked = new Set(cfg.blocked || []);
+  const waypoints = cfg.waypoints || [];
+  const [path, setPath] = useState([start]);
+  const emit = (p) => onAnswer(p[p.length - 1] === end ? { path: p } : null);
+  const click = (lab) => {
+    if (blocked.has(lab)) return;
+    const idx = path.indexOf(lab);
+    if (idx !== -1) { if (idx === 0) return; const p = path.slice(0, idx + 1); setPath(p); emit(p); return; }
+    if (gpAdj(path[path.length - 1], lab)) { const p = [...path, lab]; setPath(p); emit(p); }
+  };
+  const label = (r, c) => String.fromCharCode(65 + r) + (c + 1);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gap: 6, maxWidth: 360 }}>
+        {Array.from({ length: rows }).flatMap((_, r) => Array.from({ length: cols }).map((__, c) => {
+          const lab = label(r, c);
+          const step = path.indexOf(lab);
+          const isBlocked = blocked.has(lab);
+          const isWp = waypoints.includes(lab);
+          const bg = isBlocked ? 'repeating-linear-gradient(45deg,rgba(255,80,80,.14),rgba(255,80,80,.14) 5px,transparent 5px,transparent 10px)'
+            : step !== -1 ? 'rgba(242,199,121,.18)' : lab === end ? 'rgba(120,200,160,.14)' : T.panel;
+          return (
+            <button key={lab} onClick={() => click(lab)} disabled={isBlocked} style={{
+              aspectRatio: '1', borderRadius: 8, cursor: isBlocked ? 'not-allowed' : 'pointer',
+              background: bg, border: `1px solid ${step !== -1 ? T.gold : isWp ? T.green || T.gold : T.line2}`,
+              color: T.ink, font: "600 10px 'JetBrains Mono', monospace", position: 'relative',
+            }}>
+              {lab === start ? 'START' : lab === end ? 'END' : isWp ? '★' : lab}
+              {step > 0 && <span style={{ position: 'absolute', top: 2, right: 3, fontSize: 8, color: T.gold }}>{step}</span>}
+            </button>
+          );
+        }))}
+      </div>
+      <p style={{ color: T.muted2, fontSize: 12, margin: 0 }}>
+        Tap adjacent free cells to extend the route from START to END through ★. Tap a cell on the route to backtrack. Moves: {path.length - 1}.
+      </p>
+    </div>
+  );
+}
+
+// Constraint picker (Social Impact Lab wk14): choose one option per group so the running
+// totals stay within budget/weight and meet the protection floor. answer = { picks:{ groupId:optionId } }.
+function PackageGame({ cfg, onAnswer }) {
+  const groups = cfg.groups || [];
+  const [picks, setPicks] = useState({});
+  const pick = (gid, oid) => {
+    const next = { ...picks, [gid]: oid }; setPicks(next);
+    onAnswer(groups.every((g) => next[g.id] != null) ? { picks: next } : null);
+  };
+  const chosen = groups.map((g) => g.options.find((o) => o.id === picks[g.id])).filter(Boolean);
+  const cost = chosen.reduce((s, o) => s + o.cost, 0);
+  const weight = chosen.reduce((s, o) => s + o.weight, 0);
+  const prot = chosen.reduce((s, o) => s + o.protection, 0);
+  const meter = (ok, text) => <span style={{ color: ok ? (T.green || '#7ad0a8') : '#e59b9b', font: "600 12px 'JetBrains Mono', monospace" }}>{text}</span>;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {groups.map((g) => (
+        <div key={g.id}>
+          <p style={{ color: T.muted2, fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '.08em', margin: '0 0 6px' }}>{g.label}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {g.options.map((o) => {
+              const on = picks[g.id] === o.id;
+              return (
+                <button key={o.id} onClick={() => pick(g.id, o.id)} style={{
+                  cursor: 'pointer', padding: '8px 12px', borderRadius: 10, textAlign: 'left',
+                  background: on ? 'rgba(242,199,121,.14)' : T.panel, border: `1px solid ${on ? T.gold : T.line2}`,
+                  color: T.ink, font: "500 13px 'Instrument Sans'",
+                }}>{o.name}<br /><span style={{ color: T.muted2, fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}>${o.cost} · {o.weight}g · shield {o.protection}</span></button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', borderTop: `1px solid ${T.line2}`, paddingTop: 10 }}>
+        {meter(cost <= cfg.budget, `cost ${cost}/${cfg.budget}`)}
+        {meter(weight <= cfg.maxWeight, `weight ${weight}/${cfg.maxWeight}g`)}
+        {meter(prot >= cfg.minProtection, `shield ${prot}≥${cfg.minProtection}`)}
+      </div>
+    </div>
+  );
+}
+
+// Weighted delivery routing (Social Impact Lab wk22): build a node route per round from an
+// edge list, visiting the delivery nodes in order within each round's time budget and open
+// edges. No hidden solution — the server checks each walk. answer = { paths:[[round1],[round2]] }.
+function RouteGraphGame({ cfg, onAnswer }) {
+  const rounds = cfg.rounds || [];
+  const edges = cfg.edges || [];
+  const [paths, setPaths] = useState(rounds.map((r) => [r.start]));
+  const closedKey = (a, b) => [a, b].sort().join('|');
+  const edgeW = (a, b, closed) => {
+    if (closed.some((e) => closedKey(e[0], e[1]) === closedKey(a, b))) return null;
+    const e = edges.find((x) => closedKey(x.a, x.b) === closedKey(a, b));
+    return e ? e.w : null;
+  };
+  const cost = (p, closed) => p.slice(1).reduce((s, n, i) => s + (edgeW(p[i], n, closed) || 0), 0);
+  const emit = (next) => {
+    const done = next.every((p, i) => p[p.length - 1] && rounds[i].deliver.every((d) => p.includes(d)) && p.length > 1);
+    onAnswer(done ? { paths: next } : null);
+  };
+  const extend = (ri, node) => {
+    const p = paths[ri]; const closed = rounds[ri].closed || [];
+    const idx = p.indexOf(node);
+    let np;
+    if (idx !== -1 && idx !== 0 && idx === p.length - 1) np = p.slice(0, -1); // tap the tip to backtrack
+    else if (edgeW(p[p.length - 1], node, closed) != null) np = [...p, node];
+    else return;
+    if (np.length === 0) np = [rounds[ri].start];
+    const next = paths.map((x, i) => (i === ri ? np : x));
+    setPaths(next); emit(next);
+  };
+  const nodes = Array.from(new Set(edges.flatMap((e) => [e.a, e.b]).concat(rounds.map((r) => r.start))));
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ color: T.muted2, fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace" }}>
+        Edges: {edges.map((e) => `${e.a}–${e.b}:${e.w}`).join('   ')}
+      </div>
+      {rounds.map((r, ri) => {
+        const closed = r.closed || [];
+        const c = cost(paths[ri], closed);
+        const ok = c <= r.budget && r.deliver.every((d) => paths[ri].includes(d));
+        return (
+          <div key={ri} style={{ border: `1px solid ${T.line2}`, borderRadius: 12, padding: '10px 12px' }}>
+            <p style={{ color: T.ink, fontSize: 13, margin: '0 0 8px', fontWeight: 600 }}>
+              Round {ri + 1} — deliver {r.deliver.join(' → ')} within {r.budget}{closed.length ? `  ·  closed: ${closed.map((e) => `${e[0]}–${e[1]}`).join(', ')}` : ''}
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+              {nodes.map((n) => (
+                <button key={n} onClick={() => extend(ri, n)} style={{
+                  cursor: 'pointer', padding: '6px 11px', borderRadius: 999,
+                  background: paths[ri].includes(n) ? 'rgba(242,199,121,.16)' : T.panel,
+                  border: `1px solid ${paths[ri].includes(n) ? T.gold : T.line2}`, color: T.ink, font: "600 12px 'JetBrains Mono', monospace",
+                }}>{n}</button>
+              ))}
+            </div>
+            <p style={{ margin: 0, font: "600 12px 'JetBrains Mono', monospace", color: ok ? (T.green || '#7ad0a8') : '#e59b9b' }}>
+              {paths[ri].join(' → ')}   ({c}/{r.budget})
+            </p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // Optimisation sim: tune controls to cut a computed objective by a target % within limits.
 function OptimizeGame({ cfg, onAnswer }) {
   const [state, setState] = useState(() => Object.fromEntries(cfg.scenarios.map((sc) => [sc.id, Object.fromEntries(sc.controls.map((c) => [c.key, c.baseline]))])));
@@ -2108,6 +2322,10 @@ export default function MissionGame({ mission, onComplete }) {
     : cfg.engine === 'categorize' ? CategorizeGame
     : cfg.engine === 'quiz' ? QuizGame
     : cfg.engine === 'number' ? NumberGame
+    : cfg.engine === 'grid' ? GridGame
+    : cfg.engine === 'gridpath' ? GridPathGame
+    : cfg.engine === 'package' ? PackageGame
+    : cfg.engine === 'routegraph' ? RouteGraphGame
     : cfg.engine === 'choice' ? ChoiceGame
     : null;
   const solved = result?.correct;
