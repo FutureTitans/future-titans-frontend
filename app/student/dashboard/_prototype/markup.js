@@ -3,7 +3,7 @@
 // app/student/dashboard/page.js; styling lives in dashboard.scoped.css, behaviour in
 // behavior.js. Only the handful of real-data values are interpolated; everything else is
 // 1:1 with the prototype. Links point at the app's own routes.
-import { ssiBandName, ssiBandDots } from '@/lib/ssiBand';
+import { ssiBandName } from '@/lib/ssiBand';
 
 const ROUTES = {
   modules: '/student/modules',
@@ -102,7 +102,7 @@ export function dashboardMarkup(d = {}) {
     <a href="#game" class="rail-link" data-spy="game"><svg><use href="#i-trophy"/></svg><span>Catch Zunnova</span></a>
     <div class="rail-sep" aria-hidden="true"></div>
     <a href="${R.profile}" class="rail-stat stat-streak" title="Learning streak"><svg><use href="#i-flame"/></svg><b>${streak}</b><span>Day streak</span></a>
-    <a href="${R.profile}" class="rail-stat stat-ssi" title="Founder Path: ${ssiBandName(ssi)}"><svg><use href="#i-bolt"/></svg><b style="color:#c9a227;letter-spacing:2px;font-size:13px">${ssiBandDots(ssi)}</b><span>Founder Path</span></a>
+    <a href="${R.profile}" class="rail-stat stat-ssi" title="Founder Path band"><svg><use href="#i-bolt"/></svg><b>${ssiBandName(ssi)}</b><span>Founder Path</span></a>
   </nav>
   <a href="${R.submission}" class="rail-cta"><svg><use href="#i-bulb"/></svg><span>Build an Idea</span></a>
   <button class="rail-logout" data-logout type="button" title="Log out"><svg><use href="#i-logout"/></svg><span>Log out</span></button>
