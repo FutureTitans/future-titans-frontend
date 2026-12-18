@@ -289,38 +289,38 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
 
   return (
     <>
-    <div className="flex flex-col glass-panel rounded-3xl border border-white/40 shadow-xl overflow-hidden h-full">
+    <div className="flex flex-col rounded-3xl border border-[#e7c860]/25 shadow-xl overflow-hidden h-full bg-[#06120b]" style={{ fontFamily: 'var(--font-rajdhani),system-ui,sans-serif' }}>
       {/* Dark Premium Bot Header */}
-      <div className="bg-[#212121] text-white px-5 py-4 flex flex-col justify-center relative overflow-hidden shrink-0">
+      <div className="bg-gradient-to-br from-[#0f2a1c] to-[#08160d] text-white px-5 py-4 flex flex-col justify-center relative overflow-hidden shrink-0 border-b border-[#e7c860]/15">
         <div className="flex items-center gap-3 relative z-10 w-full mb-3">
-          <div className="w-10 h-10 bg-[#D4AF37] rounded-lg flex items-center justify-center text-[#212121] flex-shrink-0">
+          <div className="w-10 h-10 bg-gradient-to-br from-[#e7c860] to-[#b8932f] rounded-lg flex items-center justify-center text-[#0b2016] flex-shrink-0">
             <Bot className="w-6 h-6" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-bold tracking-tight whitespace-nowrap text-white">
+            <h3 className="text-base font-bold tracking-tight whitespace-nowrap text-white" style={{ fontFamily: 'var(--font-oxanium),sans-serif' }}>
               Zunnova AI
             </h3>
-            <p className="text-[11px] text-gray-400">Mentorship Assistant</p>
+            <p className="text-[11px] text-[#9fb3a6]">Mentorship Assistant</p>
           </div>
           <button
             type="button"
             onClick={() => setTtsEnabled((v) => !v)}
-            className="text-gray-400 hover:text-white transition"
+            className="text-[#9fb3a6] hover:text-[#e7c860] transition"
           >
             {ttsEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
           </button>
         </div>
 
         {/* Score Card within header (from image) */}
-        <div className="bg-[#333333] rounded-xl p-4 w-full flex flex-col border border-[#444]">
+        <div className="bg-[#08160d]/70 rounded-xl p-4 w-full flex flex-col border border-[#e7c860]/20">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-[10px] font-bold tracking-widest text-gray-300 uppercase">FOUNDER PATH</span>
-            <span className="text-xs font-bold text-[#D4AF37]">{ssiBandName(ssiScore ? ssiScore.overall : 0)}</span>
+            <span className="text-[10px] font-bold tracking-widest text-[#9fb3a6] uppercase">FOUNDER PATH</span>
+            <span className="text-xs font-bold text-[#e7c860]" style={{ fontFamily: 'var(--font-oxanium),sans-serif' }}>{ssiBandName(ssiScore ? ssiScore.overall : 0)}</span>
           </div>
-          <div className="w-full bg-[#222] rounded-full h-1.5 overflow-hidden">
-            <div 
-              className="bg-[#D4AF37] h-1.5 rounded-full transition-all duration-1000"
-              style={{ width: `${ssiScore ? ssiScore.overall : 0}%` }}
+          <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
+            <div
+              className="h-1.5 rounded-full transition-all duration-1000"
+              style={{ width: `${ssiScore ? ssiScore.overall : 0}%`, background: 'linear-gradient(90deg,#d1ad45,#f5e3a1)' }}
             />
           </div>
         </div>
@@ -333,15 +333,15 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
       )}
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto px-4 py-5 space-y-5 bg-[#FAF8F3]/60 scroll-smooth">
+      <div className="flex-1 overflow-y-auto px-4 py-5 space-y-5 bg-[#06120b] scroll-smooth">
         {filteredMessages.length === 0 ? (
           <div className="flex items-center justify-center h-full text-center px-4 animate-fade-in-up">
-            <div className="bg-white/60 p-8 rounded-3xl max-w-sm border border-white/60 shadow-sm">
-              <div className="w-16 h-16 bg-[#D4AF37]/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Bot className="w-8 h-8 text-[#D4AF37]" />
+            <div className="p-8 rounded-3xl max-w-sm border border-[#e7c860]/15 shadow-sm" style={{ background: 'linear-gradient(162deg,rgba(18,42,28,.7),rgba(9,22,15,.7))' }}>
+              <div className="w-16 h-16 bg-[#e7c860]/10 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-[#e7c860]/20">
+                <Bot className="w-8 h-8 text-[#e7c860]" />
               </div>
-              <p className="text-gray-900 font-bold mb-2 text-lg">Hello from Zunnova!</p>
-              <p className="text-sm text-gray-500 font-medium leading-relaxed">I'm here to help you reflect on this module and build your SSI framework. Please say hi to Sign Up.</p>
+              <p className="text-white font-bold mb-2 text-lg" style={{ fontFamily: 'var(--font-oxanium),sans-serif' }}>Hello from Zunnova!</p>
+              <p className="text-sm text-[#9fb3a6] font-medium leading-relaxed">I'm here to help you reflect on this module and build your SSI framework.</p>
             </div>
           </div>
         ) : (
@@ -359,8 +359,8 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
 
               <div
                 className={`max-w-[85%] px-5 py-3.5 shadow-sm text-sm md:text-base leading-relaxed break-words whitespace-pre-wrap ${msg.role === 'user'
-                  ? 'bg-gradient-to-br from-[#D4AF37] to-[#B8952E] text-white rounded-2xl rounded-tr-md shadow-[#D4AF37]/20'
-                  : 'bg-white text-gray-800 rounded-2xl rounded-tl-md border border-black/5'
+                  ? 'bg-gradient-to-br from-[#e7c860] to-[#b8932f] text-[#0b2016] font-medium rounded-2xl rounded-tr-md'
+                  : 'bg-[#0f2a1c] text-[#dce6df] rounded-2xl rounded-tl-md border border-[#e7c860]/15'
                   }`}
               >
                 {msg.role === 'assistant' ? stripMarkdown(msg.message) : msg.message}
@@ -380,10 +380,10 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#F5D76E] flex items-center justify-center mr-3 flex-shrink-0 shadow-md shadow-[#D4AF37]/20 border border-white/50">
               <Bot className="w-4 h-4 text-white" />
             </div>
-            <div className="bg-white px-5 py-4 rounded-2xl rounded-tl-md border border-black/5 shadow-sm">
+            <div className="bg-[#0f2a1c] px-5 py-4 rounded-2xl rounded-tl-md border border-[#e7c860]/15 shadow-sm">
               <div className="flex items-center gap-2.5">
-                <div className="w-5 h-5 rounded-full border-[2.5px] border-dotted border-[#D4AF37] animate-spin" style={{ animationDuration: '1.2s' }}></div>
-                <span className="text-sm text-gray-500 font-medium italic">Zunnova is thinking...</span>
+                <div className="w-5 h-5 rounded-full border-[2.5px] border-dotted border-[#e7c860] animate-spin" style={{ animationDuration: '1.2s' }}></div>
+                <span className="text-sm text-[#9fb3a6] font-medium italic">Zunnova is thinking...</span>
               </div>
             </div>
           </div>
@@ -393,13 +393,13 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
 
       {/* Input Area */}
       {!isCompleted ? (
-        <div className="bg-white/80 backdrop-blur-md p-4 border-t border-black/5 shrink-0 relative">
+        <div className="bg-[#08160d]/90 backdrop-blur-md p-4 border-t border-[#e7c860]/15 shrink-0 relative">
           {wordBalance !== null && (
             <div className="flex items-center justify-between mb-2">
-              <span className={`text-[10px] md:text-xs font-semibold ${isBalanceExhausted ? 'text-red-500' : wordBalance <= 500 ? 'text-orange-500' : 'text-gray-500'}`}>
+              <span className={`text-[10px] md:text-xs font-semibold ${isBalanceExhausted ? 'text-red-400' : wordBalance <= 500 ? 'text-orange-400' : 'text-[#9fb3a6]'}`}>
                 {isBalanceExhausted ? 'Word balance exhausted' : `${wordBalance.toLocaleString()} words remaining`}
               </span>
-              <button type="button" onClick={() => setShowTopup(true)} className="text-[10px] md:text-xs font-bold text-[#D4AF37] hover:underline">
+              <button type="button" onClick={() => setShowTopup(true)} className="text-[10px] md:text-xs font-bold text-[#e7c860] hover:underline">
                 {isBalanceExhausted ? 'Top Up' : 'View Packages'}
               </button>
             </div>
@@ -408,7 +408,7 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
             <button
               type="button"
               onClick={() => setShowTopup(true)}
-              className="w-full py-3.5 bg-gradient-to-r from-[#D4AF37] to-[#B8952E] text-white rounded-2xl font-semibold text-sm hover:shadow-lg transition-all"
+              className="w-full py-3.5 bg-gradient-to-r from-[#e7c860] to-[#b8932f] text-[#0b2016] rounded-2xl font-bold text-sm hover:shadow-lg transition-all"
             >
               Top Up to Continue Chatting
             </button>
@@ -423,11 +423,11 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
                     if (words.length <= 50) setInput(e.target.value);
                   }}
                   placeholder="Ask Zunnova anything..."
-                  className="w-full px-5 py-3.5 pr-16 bg-white border border-black/10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:border-[#D4AF37] transition-all text-sm md:text-base shadow-sm placeholder-gray-400 font-medium"
+                  className="w-full px-5 py-3.5 pr-16 bg-[#0f2a1c] border border-[#e7c860]/20 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#e7c860] focus:border-[#e7c860] transition-all text-sm md:text-base shadow-sm placeholder-[#6f8677] font-medium"
                   disabled={isLoading}
                 />
                 <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold ${
-                  (input.trim().split(/\s+/).filter(Boolean).length || 0) >= 45 ? 'text-orange-500' : 'text-gray-400'
+                  (input.trim().split(/\s+/).filter(Boolean).length || 0) >= 45 ? 'text-orange-400' : 'text-[#6f8677]'
                 }`}>
                   {input.trim() ? input.trim().split(/\s+/).filter(Boolean).length : 0}/50
                 </span>
@@ -435,7 +435,7 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
               <button
                 type="submit"
                 disabled={isLoading || !input.trim()}
-                className="bg-gradient-to-r from-[#D4AF37] to-[#B8952E] text-white w-14 h-14 rounded-2xl hover:shadow-lg hover:shadow-[#D4AF37]/30 disabled:opacity-50 disabled:hover:shadow-none transition-all flex items-center justify-center flex-shrink-0 border border-white/20"
+                className="bg-gradient-to-r from-[#e7c860] to-[#b8932f] text-[#0b2016] w-14 h-14 rounded-2xl hover:shadow-lg hover:shadow-[#e7c860]/30 disabled:opacity-50 disabled:hover:shadow-none transition-all flex items-center justify-center flex-shrink-0 border border-[#f5e3a1]/40"
               >
                 <Send className="w-5 h-5 ml-1" />
               </button>
@@ -443,11 +443,11 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
           )}
 
           {messages.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-black/5">
+            <div className="mt-4 pt-4 border-t border-[#e7c860]/12">
               <button
                 onClick={handleFinishChapter}
                 disabled={finishing || isLoading}
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#1A1A1A] to-[#333333] text-white px-4 py-3 rounded-xl hover:shadow-lg disabled:opacity-50 transition-all font-semibold text-sm tracking-wide"
+                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#0b2016] to-[#0f2a1c] text-[#e7c860] border border-[#e7c860]/30 px-4 py-3 rounded-xl hover:shadow-lg hover:border-[#e7c860]/60 disabled:opacity-50 transition-all font-semibold text-sm tracking-wide"
               >
                 <CheckCircle className="w-4 h-4" />
                 {finishing ? 'Finishing...' : 'Submit Reflection & Finalize'}
@@ -456,26 +456,26 @@ export default function AIChatComponent({ moduleId, chapterId, module }) {
           )}
         </div>
       ) : (
-        <div className="bg-[#1A1A1A] text-white p-5 border-t border-black/5 shrink-0 text-center">
+        <div className="bg-[#06120b] text-white p-5 border-t border-[#e7c860]/15 shrink-0 text-center">
           {allModulesCompleted ? (
             <div>
               <div className="flex justify-center mb-3">
-                <Trophy className="w-8 h-8 text-[#D4AF37]" />
+                <Trophy className="w-8 h-8 text-[#e7c860]" />
               </div>
-              <p className="font-bold text-[#F5D76E] mb-1">Module Complete!</p>
-              <p className="text-xs text-gray-400 mb-4">You have successfully finished all chapters for this module.</p>
+              <p className="font-bold text-[#f5e3a1] mb-1" style={{ fontFamily: 'var(--font-oxanium),sans-serif' }}>Module Complete!</p>
+              <p className="text-xs text-[#9fb3a6] mb-4">You have successfully finished all chapters for this module.</p>
               <button
                 onClick={() => router.push('/student/submission')}
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#D4AF37] to-[#B8952E] text-white px-4 py-3 rounded-xl hover:shadow-lg transition-all font-semibold shadow-[#D4AF37]/20 border border-white/20"
+                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#e7c860] to-[#b8932f] text-[#0b2016] px-4 py-3 rounded-xl hover:shadow-lg transition-all font-bold border border-[#f5e3a1]/40"
               >
                 Submit Your Idea
               </button>
             </div>
           ) : (
             <div className="py-2">
-              <CheckCircle className="w-8 h-8 text-[#D4AF37] mx-auto mb-3" />
+              <CheckCircle className="w-8 h-8 text-[#e7c860] mx-auto mb-3" />
               <p className="text-sm font-bold text-white mb-1">Session Complete</p>
-              <p className="text-xs text-gray-400 font-medium">Your final SSI score is logged.</p>
+              <p className="text-xs text-[#9fb3a6] font-medium">Your final SSI score is logged.</p>
             </div>
           )}
         </div>

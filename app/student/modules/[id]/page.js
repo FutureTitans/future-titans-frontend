@@ -17,7 +17,7 @@ const LESSON_STYLE = `
   --bg0:#08180f;--bg1:#0e2618;--g900:#0b2016;--g800:#0f2a1c;
   --gold6:#b8932f;--gold5:#d1ad45;--gold4:#e7c860;--gold2:#f5e3a1;
   --text:#f2f5f1;--muted:#9fb3a6;--dim:#6f8677;--line:rgba(231,200,96,.16);
-  position:relative;background:var(--bg0);color:var(--text);
+  position:relative;isolation:isolate;background:var(--bg0);color:var(--text);
   font-family:var(--font-rajdhani),system-ui,sans-serif;
 }
 #yp-lesson::before{
@@ -28,7 +28,7 @@ const LESSON_STYLE = `
     repeating-linear-gradient(45deg, rgba(255,255,255,.016) 0 2px, transparent 2px 9px),
     linear-gradient(162deg,var(--bg1),var(--bg0) 72%);
 }
-#yp-lesson>*{position:relative;z-index:1}
+#yp-lesson>*{position:relative}
 #yp-lesson .disp{font-family:var(--font-oxanium),var(--font-rajdhani),sans-serif}
 #yp-lesson .panel{
   background:linear-gradient(162deg,rgba(18,42,28,.94),rgba(9,22,15,.94));
@@ -37,7 +37,7 @@ const LESSON_STYLE = `
   clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
 }
 #yp-lesson .panel-sm{clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px)}
-#yp-lesson .subbar{background:rgba(8,24,15,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+#yp-lesson .subbar{background:rgba(7,20,13,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 #yp-lesson .track{background:rgba(255,255,255,.09);overflow:hidden}
 #yp-lesson .track>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--gold5),var(--gold2))}
 #yp-lesson .btn-gold{background:linear-gradient(135deg,var(--gold4),var(--gold6));color:var(--g900);box-shadow:0 16px 32px -14px rgba(209,173,69,.8),inset 0 1px 0 rgba(255,255,255,.45);font-weight:800;transition:filter .2s,transform .2s}
@@ -695,8 +695,8 @@ export default function ModulePlayerPage() {
 
         {/* Right Sidebar: AI Chat — only after quiz or on revisit */}
         {showAIChat && isCompleted && ZunnovaAvailable && !showQuiz && (
-          <div className="w-full lg:w-[360px] xl:w-[400px] flex-shrink-0 flex flex-col h-[500px] sm:h-[600px] lg:h-[calc(100vh-180px)] lg:sticky lg:top-[150px]">
-            <div className="bg-white rounded-3xl flex-1 flex flex-col overflow-hidden border border-[rgba(231,200,96,.28)] shadow-[0_26px_64px_-30px_rgba(0,0,0,.85)] ring-1 ring-[rgba(231,200,96,.1)]">
+          <div className="w-full lg:w-[360px] xl:w-[400px] flex-shrink-0 flex flex-col h-[500px] sm:h-[600px] lg:h-[calc(100vh-180px)] lg:sticky lg:top-[160px] z-30">
+            <div className="rounded-3xl flex-1 flex flex-col overflow-hidden shadow-[0_26px_64px_-30px_rgba(0,0,0,.9)]">
               <AIChatComponent
                 moduleId={moduleId}
                 chapterId={currentChapterData._id}
