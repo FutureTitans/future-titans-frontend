@@ -182,7 +182,7 @@ export const LEARN_PAGE_STYLE = `
 #yp-learn .node.rec .you{opacity:1;transform:translateX(-50%)}
 
 /* module cards */
-#yp-learn .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
+#yp-learn .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
 #yp-learn .mcard{display:flex;flex-direction:column;padding:12px;border-radius:28px;transition:transform .3s,box-shadow .3s,border-color .3s,opacity .6s,translate .7s;transform-style:preserve-3d}
 #yp-learn .mcard.lit{border-color:rgba(209,173,69,.7);box-shadow:0 1px 2px rgba(15,42,28,.04),0 30px 70px -26px rgba(168,133,42,.45)}
 #yp-learn .cards.focus .mcard:not(.rec){opacity:.5}
@@ -323,22 +323,23 @@ export const LEARN_PAGE_STYLE = `
 /* ===== addendum: rail as a horizontal TOP navbar (always visible, no hover-expand) =====
    Desktop only (>=921px); below that the mobile dock still takes over. */
 @media (min-width:921px){
-  #yp-learn .rail{top:12px;left:12px;right:12px;bottom:auto;width:auto;height:60px;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;padding:0 12px 0 16px;overflow:visible}
+  #yp-learn .rail{top:12px;left:12px;right:12px;bottom:auto;width:auto;height:60px;flex-direction:row;justify-content:flex-start;align-items:center;gap:3px;padding:0 10px 0 12px;overflow:visible}
   #yp-learn .rail:hover,#yp-learn .rail:focus-within{width:auto;box-shadow:var(--shadow)}
-  #yp-learn .rail nav{flex-direction:row;align-items:center;gap:4px;flex:1;min-width:0}
-  #yp-learn .rail-link,#yp-learn .rail-cta,#yp-learn .rail-logout{width:auto;height:40px;margin-top:0}
+  #yp-learn .rail nav{flex-direction:row;align-items:center;gap:1px;flex:1;min-width:0}
+  #yp-learn .rail-link,#yp-learn .rail-cta,#yp-learn .rail-logout{width:auto;height:40px;margin-top:0;padding:0 9px;gap:8px}
   #yp-learn .rail-cta{height:42px}
   #yp-learn .rail-link span,#yp-learn .rail-cta span,#yp-learn .rail-logout span,#yp-learn .rail-stat span{opacity:1;transform:none}
   #yp-learn .rail-link.active::after{display:none}
   #yp-learn .rail-sep{flex:1 1 auto;width:auto;height:0;min-width:6px;margin:0;background:none}
   #yp-learn .rail-stat{width:auto;height:38px;padding:0 10px;gap:7px}
-  #yp-learn .rail-stat span{font-size:10px}
+  #yp-learn .rail-stat span{display:none}
   #yp-learn{--rail:0px}
   #yp-learn .page{padding-top:92px!important}
 }
 @media (min-width:921px) and (max-width:1250px){#yp-learn .rail-stat span{display:none}}
 @media (min-width:921px) and (max-width:1120px){#yp-learn .rail-logout span{display:none}}
-@media (min-width:921px) and (max-width:1024px){#yp-learn .rail-link span,#yp-learn .rail-cta span{display:none}}
+@media (min-width:921px) and (max-width:1340px){#yp-learn .rail-link span{display:none}}
+@media (min-width:921px) and (max-width:1024px){#yp-learn .rail-cta span{display:none}}
 `;
 
 /* =========================================================================

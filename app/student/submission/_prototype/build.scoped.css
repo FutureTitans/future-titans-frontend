@@ -910,19 +910,20 @@
 /* ===== addendum (hand-authored): rail as a horizontal TOP navbar (always visible, no hover-expand) =====
    Desktop only (>=761px, where the left rail used to show); below that the mobile dock still takes over. */
 @media (min-width:761px){
-  #yp-build .rail{top:12px;left:12px;right:12px;bottom:auto;width:auto;height:60px;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;padding:0 12px 0 16px;overflow:visible}
+  #yp-build .rail{top:12px;left:12px;right:12px;bottom:auto;width:auto;height:60px;flex-direction:row;justify-content:flex-start;align-items:center;gap:3px;padding:0 10px 0 12px;overflow:visible}
   #yp-build .rail:hover,#yp-build .rail:focus-within,#yp-build .rail.pinned{width:auto;box-shadow:0 24px 50px -24px rgba(15,42,28,.3),inset 0 1px 0 #fff}
-  #yp-build .rail nav{flex-direction:row;align-items:center;gap:4px;flex:1;min-width:0}
-  #yp-build .rail-link,#yp-build .rail-cta,#yp-build .rail-logout,#yp-build .rail-stat{width:auto;height:40px;margin-top:0;text-decoration:none}
+  #yp-build .rail nav{flex-direction:row;align-items:center;gap:1px;flex:1;min-width:0}
+  #yp-build .rail-link,#yp-build .rail-cta,#yp-build .rail-logout,#yp-build .rail-stat{width:auto;height:40px;margin-top:0;text-decoration:none;padding:0 9px;gap:8px}
   #yp-build .rail-cta{height:42px}
   #yp-build .rail-link span,#yp-build .rail-cta span,#yp-build .rail-logout span,#yp-build .rail-stat span{opacity:1;transform:none}
   #yp-build .rail-link.active::after{display:none}
   #yp-build .rail-sep{flex:1 1 auto;width:auto;height:0;min-width:6px;margin:0;background:none}
   #yp-build .rail-stat{width:auto;height:38px;padding:0 10px;gap:7px}
-  #yp-build .rail-stat span{font-size:10px}
+  #yp-build .rail-stat span{display:none}
   #yp-build .page{padding-top:92px!important;padding-left:40px!important}
   #yp-build.pinned .page{padding-left:40px!important}
 }
 @media (min-width:761px) and (max-width:1250px){#yp-build .rail-stat span{display:none}}
 @media (min-width:761px) and (max-width:1120px){#yp-build .rail-logout span{display:none}}
-@media (min-width:761px) and (max-width:1024px){#yp-build .rail-link span,#yp-build .rail-cta span{display:none}}
+@media (min-width:761px) and (max-width:1340px){#yp-build .rail-link span{display:none}}
+@media (min-width:761px) and (max-width:1024px){#yp-build .rail-cta span{display:none}}

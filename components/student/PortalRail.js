@@ -75,15 +75,15 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
         .rail {
           position: fixed; top: 12px; left: 12px; right: 12px; height: 60px; z-index: 60;
           border-radius: 18px; display: flex; flex-direction: row; align-items: center;
-          gap: 6px; padding: 0 12px 0 16px; overflow: visible;
+          gap: 3px; padding: 0 10px 0 12px; overflow: visible;
           background: rgba(255, 255, 255, .82);
           backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
           border: 1px solid rgba(15, 42, 28, .08);
           box-shadow: 0 18px 44px -24px rgba(15, 42, 28, .5), inset 0 1px 0 #fff;
         }
-        .rail nav { display: flex; flex-direction: row; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+        .rail nav { display: flex; flex-direction: row; align-items: center; gap: 1px; flex: 1; min-width: 0; }
         .rail :global(.rail-link), .rail :global(.rail-cta), .rail :global(.rail-stat) {
-          position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
+          position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 9px;
           border-radius: 11px; font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 700; font-size: 14.5px;
           letter-spacing: .03em; color: #34493c; white-space: nowrap; text-decoration: none; transition: background .25s, color .25s, filter .25s;
         }
@@ -94,7 +94,7 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
         .rail :global(.rail-cta) { background: linear-gradient(135deg, #f5d76e 0%, #d4af37 50%, #b8952e 100%); color: #0a1e13; box-shadow: 0 8px 20px -8px rgba(212, 175, 55, .8); height: 42px; }
         .rail :global(.rail-cta:hover) { filter: brightness(1.04); }
         .rail :global(.rail-logout) {
-          position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
+          position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 9px;
           border-radius: 11px; font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 700; font-size: 14.5px;
           letter-spacing: .03em; color: #34493c; white-space: nowrap; cursor: pointer; border: 0;
           background: none; transition: background .25s, color .25s;
@@ -109,10 +109,12 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
         .rail :global(.rail-stat span) { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #6b7d71; font-weight: 700; }
         .rail :global(.stat-streak svg) { color: #c4683f; }
         .rail :global(.stat-ssi svg) { color: #a8852a; }
-        /* progressively drop labels so the bar never overflows on smaller desktops */
-        @media (max-width: 1250px) { .rail :global(.rail-stat span) { display: none; } }
+        /* stat captions stay hidden in the top bar (icon + value only) so a word-length
+           Founder Path band never overflows under the Build-an-Idea CTA */
+        .rail :global(.rail-stat span) { display: none; }
+        @media (max-width: 1340px) { .rail :global(.rail-link span) { display: none; } }
         @media (max-width: 1120px) { .rail :global(.rail-logout span) { display: none; } }
-        @media (max-width: 1024px) { .rail :global(.rail-link span), .rail :global(.rail-cta span) { display: none; } }
+        @media (max-width: 1024px) { .rail :global(.rail-cta span) { display: none; } }
 
         .dock { display: none; }
         @media (max-width: 760px) {
