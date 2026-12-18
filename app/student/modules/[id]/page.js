@@ -37,7 +37,8 @@ const LESSON_STYLE = `
   clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
 }
 #yp-lesson .panel-sm{clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px)}
-#yp-lesson .subbar{background:rgba(7,20,13,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+#yp-lesson .subbar{position:fixed;top:0;left:0;right:0;z-index:40;padding-top:80px;background:#07140d;border-bottom:1px solid var(--line)}
+@media (max-width:760px){#yp-lesson .subbar{padding-top:0}}
 #yp-lesson .track{background:rgba(255,255,255,.09);overflow:hidden}
 #yp-lesson .track>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--gold5),var(--gold2))}
 #yp-lesson .btn-gold{background:linear-gradient(135deg,var(--gold4),var(--gold6));color:var(--g900);box-shadow:0 16px 32px -14px rgba(209,173,69,.8),inset 0 1px 0 rgba(255,255,255,.45);font-weight:800;transition:filter .2s,transform .2s}
@@ -455,8 +456,8 @@ export default function ModulePlayerPage() {
     <>
       <PortalRail active="learn" streak={railStats.streak} ssi={railStats.ssi} />
       <style dangerouslySetInnerHTML={{ __html: LESSON_STYLE }} />
-      <div id="yp-lesson" className="min-h-dvh pb-12 pt-[80px] max-[760px]:pt-0 max-[760px]:pb-28 flex flex-col">
-      <div className="subbar sticky top-[80px] max-[760px]:top-0 z-40">
+      <div id="yp-lesson" className="min-h-dvh pb-12 pt-[162px] max-[760px]:pt-[80px] max-[760px]:pb-28 flex flex-col">
+      <div className="subbar">
         <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-3 sm:py-4 flex justify-between items-center gap-3 sm:gap-4">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <button
