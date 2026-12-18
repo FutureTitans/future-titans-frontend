@@ -80,7 +80,7 @@ export default function Navbar() {
   if (publicPages.includes(pathname) || authPages.includes(pathname) || pathname?.startsWith('/school-poc') || pathname?.startsWith('/association') || pathname?.startsWith('/careers')) return null;
   if (pathname?.startsWith('/student/innovation-club')) return null;
   if (pathname === '/student/dashboard') return null; // redesigned dashboard has its own top bar
-  if (pathname === '/student/modules') return null; // redesigned Learn page has its own rail + top bar
+  if (pathname?.startsWith('/student/modules')) return null; // Learn list + module interior have their own white-glass top bar
   if (pathname === '/student/submission') return null; // redesigned Build an Idea page has its own rail + top bar
   if (pathname === '/student/profile') return null; // redesigned My Profile page has its own rail + top bar
   if (pathname === '/products') return null; // products page uses the portal side rail, not the top navbar
