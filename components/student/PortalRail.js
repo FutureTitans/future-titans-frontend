@@ -83,7 +83,7 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
         }
         .rail nav { display: flex; flex-direction: row; align-items: center; gap: 1px; flex: 1; min-width: 0; }
         .rail :global(.rail-link), .rail :global(.rail-cta), .rail :global(.rail-stat) {
-          position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 9px;
+          position: relative; display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 8px;
           border-radius: 11px; font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 700; font-size: 14.5px;
           letter-spacing: .03em; color: #34493c; white-space: nowrap; text-decoration: none; transition: background .25s, color .25s, filter .25s;
         }
@@ -94,7 +94,7 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
         .rail :global(.rail-cta) { background: linear-gradient(135deg, #f5d76e 0%, #d4af37 50%, #b8952e 100%); color: #0a1e13; box-shadow: 0 8px 20px -8px rgba(212, 175, 55, .8); height: 42px; }
         .rail :global(.rail-cta:hover) { filter: brightness(1.04); }
         .rail :global(.rail-logout) {
-          position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 9px;
+          position: relative; display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 8px;
           border-radius: 11px; font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 700; font-size: 14.5px;
           letter-spacing: .03em; color: #34493c; white-space: nowrap; cursor: pointer; border: 0;
           background: none; transition: background .25s, color .25s;
@@ -102,7 +102,7 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
         .rail :global(.rail-logout svg) { width: 20px; height: 20px; flex: none; }
         .rail :global(.rail-logout:hover) { background: rgba(220, 38, 38, .1); color: #b91c1c; }
         .rail :global(.rail-sep) { flex: 1 1 auto; width: auto; height: 0; min-width: 6px; margin: 0; background: none; }
-        .rail :global(.rail-stat) { height: 38px; gap: 7px; font-weight: 800; padding: 0 10px; }
+        .rail :global(.rail-stat) { height: 38px; gap: 7px; font-weight: 800; padding: 0 9px; }
         .rail :global(.rail-stat:hover) { background: rgba(14, 42, 27, .06); }
         .rail :global(.rail-stat svg) { width: 18px; height: 18px; }
         .rail :global(.rail-stat b) { font-size: 15px; color: #0e2a1b; min-width: 12px; }
@@ -112,9 +112,14 @@ export default function PortalRail({ active = 'products', streak = 0, ssi = 0 })
         /* stat captions stay hidden in the top bar (icon + value only) so a word-length
            Founder Path band never overflows under the Build-an-Idea CTA */
         .rail :global(.rail-stat span) { display: none; }
-        @media (max-width: 1340px) { .rail :global(.rail-link span) { display: none; } }
-        @media (max-width: 1120px) { .rail :global(.rail-logout span) { display: none; } }
-        @media (max-width: 1024px) { .rail :global(.rail-cta span) { display: none; } }
+        /* As the bar narrows, shed the SECONDARY labels first (Founder Path word → Log out
+           → Build an Idea) so the PRIMARY nav labels (Dashboard, Learn, …) stay visible on
+           1366-class panels and display-scaled touch laptops (e.g. 1920px @ 150% = 1280 CSS px),
+           which otherwise collapsed the whole bar to icons. */
+        @media (max-width: 1300px) { .rail :global(.stat-ssi b) { display: none; } }
+        @media (max-width: 1180px) { .rail :global(.rail-logout span) { display: none; } }
+        @media (max-width: 1060px) { .rail :global(.rail-cta span) { display: none; } }
+        @media (max-width: 940px)  { .rail :global(.rail-link span) { display: none; } }
 
         .dock { display: none; }
         @media (max-width: 760px) {
