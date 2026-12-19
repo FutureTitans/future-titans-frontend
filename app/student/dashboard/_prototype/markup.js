@@ -51,8 +51,8 @@ export function dashboardMarkup(d = {}) {
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e9c27a"/><stop offset="55%" stop-color="#cd9232"/><stop offset="100%" stop-color="#a9741f"/></linearGradient>
-    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2555b8"/><stop offset="100%" stop-color="#2555b8"/></linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5d76e"/><stop offset="55%" stop-color="#d4af37"/><stop offset="100%" stop-color="#b8952e"/></linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2e7d46"/><stop offset="100%" stop-color="#1e5233"/></linearGradient>
   </defs>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
@@ -80,20 +80,19 @@ export function dashboardMarkup(d = {}) {
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="bot" viewBox="0 0 64 64">
-    <line x1="32" y1="4" x2="32" y2="12" stroke="#cd9232" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="32" cy="4" r="3.5" fill="#e9c27a"/>
-    <rect x="8" y="12" width="48" height="40" rx="16" fill="url(#greenGrad)" stroke="#e2ae55" stroke-width="2"/>
-    <rect x="14" y="22" width="36" height="18" rx="9" fill="#0a1530"/>
-    <circle cx="24" cy="31" r="4" fill="#e9c27a"/><circle cx="40" cy="31" r="4" fill="#e9c27a"/>
-    <path d="M26 46q6 4 12 0" stroke="#e2ae55" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <rect x="3" y="26" width="5" height="12" rx="2.5" fill="#cd9232"/><rect x="56" y="26" width="5" height="12" rx="2.5" fill="#cd9232"/>
+    <line x1="32" y1="4" x2="32" y2="12" stroke="#d4af37" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="32" cy="4" r="3.5" fill="#f5d76e"/>
+    <rect x="8" y="12" width="48" height="40" rx="16" fill="url(#greenGrad)" stroke="#e5c872" stroke-width="2"/>
+    <rect x="14" y="22" width="36" height="18" rx="9" fill="#0a1e13"/>
+    <circle cx="24" cy="31" r="4" fill="#f5d76e"/><circle cx="40" cy="31" r="4" fill="#f5d76e"/>
+    <path d="M26 46q6 4 12 0" stroke="#e5c872" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="3" y="26" width="5" height="12" rx="2.5" fill="#d4af37"/><rect x="56" y="26" width="5" height="12" rx="2.5" fill="#d4af37"/>
   </symbol>
 </svg>
 
 <!-- TOP BAR -->
 <!-- SIDE RAIL -->
 <aside class="rail glass" aria-label="Main navigation">
-  <a class="rail-logo" href="${R.dashboard}" aria-label="Youngpreneurs home"><img src="/youngpreneurs-wordmark.png" alt="Youngpreneurs" /></a>
   <nav>
     <a href="${R.dashboard}" class="rail-link active" data-spy="top"><svg><use href="#i-home"/></svg><span>Dashboard</span></a>
     <a href="${R.modules}" class="rail-link" data-spy="quests"><svg><use href="#i-book"/></svg><span>Learn</span></a>
@@ -189,13 +188,13 @@ export function dashboardMarkup(d = {}) {
 ${isPaid ? '' : `
   <!-- UNLOCK FULL ACCESS (shown only when the account is not paid) -->
   <section class="section" style="padding-top:0">
-    <div class="glass-dark reveal" data-spot style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 28px;padding:clamp(22px,3vw,34px);position:relative;overflow:hidden;border:1px solid rgba(205,146,50,.28)">
-      <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(circle at 88% 120%,rgba(205,146,50,.16),transparent 55%);pointer-events:none"></div>
+    <div class="glass-dark reveal" data-spot style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 28px;padding:clamp(22px,3vw,34px);position:relative;overflow:hidden;border:1px solid rgba(201,168,76,.28)">
+      <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(circle at 88% 120%,rgba(201,168,76,.16),transparent 55%);pointer-events:none"></div>
       <div style="position:relative;display:flex;align-items:flex-start;gap:16px;max-width:640px">
-        <span style="flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:rgba(205,146,50,.16);color:#e2ae55"><svg style="width:22px;height:22px"><use href="#i-lock"/></svg></span>
+        <span style="flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:rgba(201,168,76,.16);color:#E5C872"><svg style="width:22px;height:22px"><use href="#i-lock"/></svg></span>
         <div>
-          <h3 style="font-family:'Oxanium',sans-serif;color:#e2ae55;font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.01em;margin:0 0 6px">Unlock Full Access</h3>
-          <p style="color:#9aa6c0;font-size:14.5px;line-height:1.6;margin:0">All modules, unlimited Zunnova AI, the Innovation Club and IIT mentorship — everything below is waiting for you.</p>
+          <h3 style="font-family:'Oxanium',sans-serif;color:#E5C872;font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.01em;margin:0 0 6px">Unlock Full Access</h3>
+          <p style="color:#9FB5A6;font-size:14.5px;line-height:1.6;margin:0">All modules, unlimited Zunnova AI, the Innovation Club and IIT mentorship — everything below is waiting for you.</p>
         </div>
       </div>
       <a href="${R.plans}" class="btn btn-gold magnetic" style="position:relative;flex:none"><svg><use href="#i-bolt"/></svg>Choose your plan</a>
